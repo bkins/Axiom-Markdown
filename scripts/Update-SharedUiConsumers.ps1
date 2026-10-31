@@ -84,6 +84,6 @@ if ($Verify)
             throw "Built consumer does not load the pinned component: $($consumer.Root)"
         }
     }
-    Write-Output "Both source tests and consumers validated; shared assembly SHA-256: $assemblyHash"
+    Write-Output "Supplied consumers validated; shared assembly SHA-256: $assemblyHash"
 }
 Write-Output "Consumers reference Axiom.Ui $($manifest.informationalVersion). No app or remote feed was published."

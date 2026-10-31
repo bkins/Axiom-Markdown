@@ -3,8 +3,10 @@
     <Project Path="src/Axiom.Core/Axiom.Core.csproj" />
     <Project Path="src/Axiom.Infrastructure/Axiom.Infrastructure.csproj" />
     <Project Path="src/Axiom.App/Axiom.App.csproj" />
+    <Project Path="src/Axiom.Ui/Axiom.Ui.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Axiom.Markdown.Tests/Axiom.Markdown.Tests.csproj" />
+    <Project Path="tests/Axiom.Ui.Tests/Axiom.Ui.Tests.csproj" />
   </Folder>
 </Solution>

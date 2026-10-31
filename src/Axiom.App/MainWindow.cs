@@ -78,7 +78,6 @@ public sealed partial class MainWindow : Window
     private readonly AutomaticUpdateService _updates = new(preferences => new VelopackUpdateClient(preferences));
     private readonly List<(Window Window, GitTerminalView View)> _terminals = [];
     private readonly List<(Window Window, WorkspaceGitView View)> _gitWindows = [];
-    private readonly List<(MenuItem Item, OptionalFeature Feature)> _featureMenuItems = [];
     private readonly Queue<string?> _externalRequests = new();
     private bool _startupReady;
     private bool _openingExternal;

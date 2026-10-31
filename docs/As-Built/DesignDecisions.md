@@ -1,5 +1,9 @@
 # Design decisions
 
+## One shared UI implementation with pinned consumers
+
+ENH-280 starts `Axiom.Ui` here. Both applications consume the same immutable exact-version package from repository-local feeds; component tests build source directly. Hosts supply capabilities, availability/policy and callbacks; the library owns reusable menu/icon behavior and contains no excluded services. This avoids sibling-checkout build dependencies and application build properties recompiling the shared DLL. [Ownership, provenance and remaining extraction](SharedUiFoundation.md).
+
 ## Separate product and explicit optional capabilities
 
 Axiom Markdown has fresh repository history, its own application identity/state/update target, and physically selected source. CP, AI, semantic/classification/relationship and management features are excluded. Updates/downloads, conversion, Git and terminal remain available with local settings and fixed machine-policy denials. Terminal policy is an application gate, not an operating-system sandbox.

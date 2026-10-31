@@ -1,0 +1,29 @@
+# Shared UI foundation
+
+ENH-280, first implementation slice; October 30, 2026 Pacific. The approved 98-row inventory remains the scope baseline. This is a development checkpoint, not a new review candidate or completion of the shared-shell/parity workstream.
+
+## Responsibilities
+
+`src/Axiom.Ui` is the single canonical component source. It references Avalonia 12.1.0 only. Separate files own command definitions, availability, registration/execution, menu controls, grouped-menu composition/keyboard opening, icon rendering and the common vector catalog. Host callbacks own operational behavior and error handling; the component has no application, infrastructure, state, renderer, network or process dependency.
+
+`WorkbenchCommandRegistry` registers only commands whose required installed capability is present. Unknown commands have no invocation route. Availability is evaluated at menu creation/refresh and again before execution; policy/context denial keeps a command visible and explains why it is disabled. Action services continue to enforce policy independently. Registration rejects duplicate supported IDs.
+
+Markdown supplies stable IDs for existing main-menu actions and capabilities for optional features physically included in that host. Menus refresh from effective policy when opened and during the existing settings lifecycle. Full Axiom adapts its existing dispatcher/context for Workspace Actions; main-menu groups also use common composition and section opening. Both hosts use the common vector renderer/catalog. Full Axiom's other static menu leaves and both window coordinators remain host-owned.
+
+## Distribution and maintenance
+
+Both applications reference exactly `[0.1.1]` from their own `dependencies/ui-feed`. Component identity is **0.1.1+15ed317c6335**, source commit `15ed317c6335e7ec7590bf018dd937916003d948`, package SHA-256 `97C7442ECF461CD96971896CA797897C7BCF3580FE68C6B43E568B874410BE11`. Repository-local manifests retain source hashes and provenance. NuGet source mapping restricts `Axiom.Ui` to the local feed; other dependencies use nuget.org. Older component versions are retained.
+
+`Publish-SharedUi.ps1` requires committed component/package-script source and emits an immutable package plus source/commit/hash manifest. `Update-SharedUiConsumers.ps1` preflights consumers, refuses replacement of a different same-version package, updates exact references, and optionally tests every supplied solution and compares output DLLs with the package assembly. Ordinary builds require no sibling checkout or global feed change.
+
+The component test project builds canonical source directly. Both applications load the same packaged DLL, so their informational-version build properties cannot silently recompile or stamp different shared assemblies. Source commits are local until pushed; a provenance URL alone does not establish remote publication.
+
+## Verification and boundaries
+
+Six shared tests exercise feature-present/absent configurations, empty-group collapse/order, duplicate IDs, denial after menu creation, availability/reason refresh and live icon foreground/caption sizing. Both host regression suites and owned-window native probes supplement these checks; see the canonical development checkpoint for exact results. Automated standards checks supplement a separate responsibility review.
+
+The component contains no CP/AI/classification/relationship service implementation. Markdown policy, sanitization/trust notices, included services and physical exclusions remain host-owned. Identities, state directories, feeds, registration/defaults and retained review candidates are unchanged. Native probe evidence is not physical visual/accessibility/DPI acceptance or organizational Security approval.
+
+## Remaining work
+
+ENH-280 still owns shared window/frame/title/caption composition, toolbar layout/customization, theme/settings composition and complete menu/context/shortcut convergence. ENH-281 tabs/navigation/authoring/preview/Help gaps are not delivered by this foundation. Future slices use the same package and consumer-validation workflow before distinct exact application candidate handoffs.

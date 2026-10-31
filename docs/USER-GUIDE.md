@@ -71,3 +71,7 @@ Drag a file or folder onto another folder, then review and confirm Move. Drop on
 Save affected documents and resolve conflicts before moving them. Existing destinations, moves outside the workspace, linked paths, self/descendant moves and version-control metadata are rejected. Moving a folder includes its contents; open clean tabs follow the new paths. Relative Markdown and image links are **not automatically rewritten** and may need adjustment after a move. Cancel leaves the operation unapplied.
 
 Recycle requires explicit confirmation and sends items to the Windows Recycle Bin; restore them there. Dirty/conflicted open documents block recycling. Caption icons are now centered; normal native window actions and unsaved-close protection still apply.
+
+## Shared UI development
+
+The development branch uses original Axiom's common vector icons and menu-opening controls. Organization-disabled features stay visible with an explanation; functionality absent from an edition contributes no control. Existing editing, Save shortcuts and safety prompts keep their current behavior. This foundation does not yet add the missing toolbar, tab, authoring or Help conveniences, and retained review builds are unchanged.

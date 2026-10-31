@@ -94,38 +94,39 @@ public sealed partial class MainWindow
                        };
         commands.Children.Add(IconButton("New document"
                                        , "New unsaved document — Ctrl+N"
-                                       , "M12 5V19 M5 12H19"
+                                       , WorkbenchIcons.GeometryFor("new")
                                        , NewAsync));
         commands.Children.Add(IconButton("Open document"
                                        , "Open Markdown — Ctrl+O"
-                                       , "M3 7H10L12 9H21V20H3Z M3 7V4H10L12 7"
+                                       , WorkbenchIcons.GeometryFor("open")
                                        , OpenPickerAsync));
         commands.Children.Add(IconButton("Save document"
                                        , "Save document — Ctrl+S"
-                                       , "M4 3H17L21 7V21H3V3Z M7 3V10H17V3 M7 21V14H17V21"
+                                       , WorkbenchIcons.GeometryFor("save")
                                        , () => SaveAsync(Current
                                                        , false)));
         _readingMode = IconButton("Toggle reading mode"
                                 , "Reading mode — Ctrl+Shift+R"
-                                , "M2 12Q12 0 22 12Q12 24 2 12 M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12"
+                                , WorkbenchIcons.GeometryFor("eye")
                                 , ToggleReadingModeAsync);
         commands.Children.Add(_readingMode);
         commands.Children.Add(IconButton("Application settings"
                                        , "Editor and appearance settings"
-                                       , "M12 3V6 M12 18V21 M3 12H6 M18 12H21 M5 5L7 7 M17 17L19 19 M5 19L7 17 M17 7L19 5 M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12"
+                                       , WorkbenchIcons.GeometryFor("settings")
                                        , ShowEditorSettingsAsync));
-        var menu = new MenuFlyout();
         var groups = BuildMenu();
         foreach (var group in groups.Items.OfType<MenuItem>().ToArray())
         {
             groups.Items.Remove(group);
             _commandGroups.Add(group);
-            menu.Items.Add(group);
         }
+
+        var menu = WorkbenchMenu.Compose(_commandGroups);
+        menu.Opening += (_, _) => _sharedMenuBuilder.Refresh();
 
         _mainMenuButton = new Button
                           {
-                              Content = new WorkbenchIcon("M4 6H20 M4 12H20 M4 18H20")
+                              Content = new WorkbenchIcon(WorkbenchIcons.GeometryFor("menu"))
                             , Flyout  = menu
                           };
         _mainMenuButton.Classes.Add("toolbar-icon");
@@ -164,9 +165,9 @@ public sealed partial class MainWindow
     {
         var geometry = role switch
         {
-            WindowDecorationsElementRole.MinimizeButton => "M4 12H20",
-            WindowDecorationsElementRole.MaximizeButton => "M5 5H19V19H5Z",
-            _ => "M5 5L19 19 M19 5L5 19"
+            WindowDecorationsElementRole.MinimizeButton => WorkbenchIcons.GeometryFor("minimize"),
+            WindowDecorationsElementRole.MaximizeButton => WorkbenchIcons.GeometryFor("maximize"),
+            _ => WorkbenchIcons.GeometryFor("close")
         };
         var button = new Button
                      {
@@ -192,18 +193,10 @@ public sealed partial class MainWindow
 
     private void OpenMainMenu(int section = -1)
     {
-        _mainMenuButton.Focus();
-        _mainMenuButton.Flyout?.ShowAt(_mainMenuButton);
-        if (section < 0)
-        {
-            return;
-        }
-
-        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-        {
-            _commandGroups[section].Focus();
-            _commandGroups[section].IsSubMenuOpen = true;
-        });
+        var title = section >= 0 && section < _commandGroups.Count
+            ? _commandGroups[section].Header?.ToString()?.Replace("_", "")
+            : null;
+        WorkbenchMenu.Open(_mainMenuButton, title);
     }
 
     private Button IconButton(string     name
