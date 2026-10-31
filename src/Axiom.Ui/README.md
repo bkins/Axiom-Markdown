@@ -1,9 +1,11 @@
 # Axiom.Ui
 
-One maintained Avalonia UI component source for Axiom and Axiom Markdown. The initial
-0.1.1 foundation owns vector icon rendering, grouped menu composition/keyboard
-opening, command-menu controls and capability/availability routing. This is the
-first ENH-280 slice, not the complete shared window or ENH-281 parity delivery.
+One maintained Avalonia UI component source for Axiom and Axiom Markdown. Version
+0.2.0 extends the 0.1.1 menu/icon foundation with shared title-bar regions, native
+caption actions/compact-title fallback, common command/caption styles, toolbar
+placement/visibility and the customization dialog. Host services, preferences and
+available command contributions remain separate. ENH-280 extraction and ENH-281
+parity delivery are still in progress.
 
 The library references Avalonia only. Hosts supply command callbacks, installed
 capabilities, contextual availability and policy decisions. Missing capabilities
