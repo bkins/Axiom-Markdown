@@ -1,7 +1,9 @@
 # Axiom.Ui
 
 One maintained Avalonia UI component source for Axiom and Axiom Markdown. Version
-0.2.0 extends the 0.1.1 menu/icon foundation with shared title-bar regions, native
+0.3.0 adds shared outer-shell/body-grid composition and a common appearance/settings
+dialog with host validation and temporary nested toolbar choices. Version 0.2.0
+extended the 0.1.1 menu/icon foundation with shared title-bar regions, native
 caption actions/compact-title fallback, common command/caption styles, toolbar
 placement/visibility and the customization dialog. Host services, preferences and
 available command contributions remain separate. ENH-280 extraction and ENH-281
