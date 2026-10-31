@@ -49,6 +49,19 @@ public sealed partial class MainWindow
                   .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await operation;
             checks["SharedSettingsCancelRetainsAppliedPreferences"] = _preferences == applied && new EditorPreferencesStore(_paths.Root).Load() == applied;
+            checks["SharedPaletteTracksExplicitTheme"] = true;
+            foreach (var appearance in new[] { AppearancePreference.Light, AppearancePreference.Dark })
+            {
+                _preferences = _preferences with { Appearance = appearance };
+                ApplyPreferences();
+                var palette = WorkbenchAppearance.Resolve(appearance.ToString(), ActualThemeVariant);
+                checks["SharedPaletteTracksExplicitTheme"] &= Equals(Background, palette.Page) && Equals(Foreground, palette.Text)
+                                                               && Equals(tab.Editor.Background, palette.Page) && Equals(_statusBar.BorderBrush, palette.Border);
+            }
+            var statusControls = _statusBar.GetLogicalDescendants().ToArray();
+            checks["SharedStatusContributionsRetained"] = statusControls.Contains(_status) && statusControls.Contains(_statistics)
+                                                          && statusControls.Contains(_recoveryStatus) && statusControls.Contains(_buildIdentity)
+                                                          && !string.IsNullOrWhiteSpace(_buildIdentity.Text);
             checks["SharedSettingsRetainEditorState"] = ReferenceEquals(Current, tab) && tab.Session.Text == text && tab.Session.IsDirty == dirty
                                                        && tab.Editor.CaretOffset == caret && tab.Editor.CanUndo == undo;
         }

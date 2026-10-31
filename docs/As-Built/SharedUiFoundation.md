@@ -51,3 +51,7 @@ Both hosts consume **Axiom.Ui 0.3.0+7dd94a6cfe77**, source `7dd94a6cfe7796ba666a
 Tests cover cancelled drafts, typed host results, rejected common/host fields, nested toolbar cancellation, shell region order/document retention, and preservation of full-only preference fields. Total passing regression cases: 726 (Full 581, Markdown 127, shared 18). Native results: Markdown 48; full personalization/settings 12. Both hosts verify Apply/persistence, Cancel retention and text/dirty/caret/Undo preservation. Physical input, accessibility/DPI and ENH-282 remain separate review scopes.
 
 This extends the retained 0.1.1/0.2.0 evidence rather than changing their packages. ENH-280 remains open for remaining theme/status and command-surface convergence; ENH-281 parity remains pending. No new application candidate or remote publication is introduced.
+
+## October 31, 2026 — shared appearance and status regions (ENH-286)
+
+Axiom.Ui 0.4.0 adds one immutable palette for System/Light/Dark and a contributed status-bar layout. Both hosts retain existing messages, recovery/version/statistics, progress and details actions; application services and persistence remain host-owned. Explicit choices override system appearance; the System choice follows the effective theme. Native checks verify both explicit themes and retained status contributions without changing editor state. This continues ENH-280; command contribution convergence remains active.

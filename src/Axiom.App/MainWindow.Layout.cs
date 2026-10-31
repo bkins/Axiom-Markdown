@@ -110,20 +110,7 @@ public sealed partial class MainWindow
         _status.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
         _status.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;
         _buildIdentity.Text  = ApplicationBuildIdentity.FromAssembly(typeof(MainWindow).Assembly).InformationalVersion;
-        var layout = new Grid
-                     {
-                         RowDefinitions    = new RowDefinitions("Auto,Auto")
-                       , ColumnDefinitions = new ColumnDefinitions("*,Auto")
-                     };
-        layout.Children.Add(_status);
-        layout.Children.Add(_recoveryStatus);
-        Grid.SetColumn(layout.Children[1], 1);
-        layout.Children.Add(_statistics);
-        Grid.SetRow(_statistics, 1);
-        layout.Children.Add(_buildIdentity);
-        Grid.SetRow(_buildIdentity, 1);
-        Grid.SetColumn(_buildIdentity, 1);
-        _statusBar.Child = layout;
+        _statusBar.Compose(_status, [_recoveryStatus], [_statistics], _buildIdentity);
         AutomationProperties.SetName(_statistics, "Source words and caret position");
         AutomationProperties.SetName(_buildIdentity, "Application version");
     }

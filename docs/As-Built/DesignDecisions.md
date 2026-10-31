@@ -37,3 +37,7 @@ ENH-273 adapts the original compact command bar, theme palette, menu treatments,
 ## Retained-scope interaction restoration
 
 ENH-274 groups existing commands under one hamburger and restores focused editor/explorer context actions. All explorer move entry points share a narrow filesystem service and affected-document gate; no full management/mutation dependency is introduced. Dirty/conflicted documents block moves, and relative references are explicitly retained rather than automatically rewritten. Caption glyphs use measured centered vectors. See ContextMenusAndExplorerMoves.md for responsibilities, guards and verification limits.
+
+## October 31, 2026 — shared appearance and status regions (ENH-286)
+
+Axiom.Ui 0.4.0 adds one immutable palette for System/Light/Dark and a contributed status-bar layout. Both hosts retain existing messages, recovery/version/statistics, progress and details actions; application services and persistence remain host-owned. Explicit choices override system appearance; the System choice follows the effective theme. Native checks verify both explicit themes and retained status contributions without changing editor state. This continues ENH-280; command contribution convergence remains active.

@@ -30,15 +30,7 @@ public sealed partial class MainWindow
                                                                          , 0)
                                          , Padding         = new Thickness(8)
                                        };
-    private readonly Border _statusBar = new()
-                                         {
-                                             BorderThickness = new Thickness(0
-                                                                           , 1
-                                                                           , 0
-                                                                           , 0)
-                                           , Padding         = new Thickness(8
-                                                                           , 5)
-                                         };
+    private readonly WorkbenchStatusBar _statusBar = new();
     private readonly Border _noticeBar = new()
                                          {
                                              Padding   = new Thickness(10
