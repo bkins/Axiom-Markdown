@@ -41,3 +41,9 @@ ENH-274 groups existing commands under one hamburger and restores focused editor
 ## October 31, 2026 — shared appearance and status regions (ENH-286)
 
 Axiom.Ui 0.4.0 adds one immutable palette for System/Light/Dark and a contributed status-bar layout. Both hosts retain existing messages, recovery/version/statistics, progress and details actions; application services and persistence remain host-owned. Explicit choices override system appearance; the System choice follows the effective theme. Native checks verify both explicit themes and retained status contributions without changing editor state. This continues ENH-280; command contribution convergence remains active.
+
+## October 31, 2026 — shared command contributions and complete formatting catalog (ENH-288)
+
+Axiom.Ui 0.5.0 supplies one presenter for menus/buttons/context commands, attached host contributions, exact shortcut matching and the 17-action common Markdown formatting catalog. Full Axiom contributes 115 existing declarative controls and its context snapshots through the original CommandDispatcher; busy, mutation, identity, policy and effective shortcut guards remain authoritative. Markdown menus, five toolbar actions, editor/folder contexts and folder actions use the same presenter. Stale folder contexts cannot invoke a different folder. Native editor Undo/Redo behavior and full shortcut overrides remain unchanged.
+
+Both Format menus now expose the common catalog. This delivers approved UI-051 source parity (inline code, paragraph/H3, rule, callout and strikethrough) through existing edit services; human acceptance remains separate. ENH-280 shell extraction is complete; ENH-281 parity continues with palette/shortcut editor and tabs/files next. Intrinsic pane state and domain operations remain host contributions.

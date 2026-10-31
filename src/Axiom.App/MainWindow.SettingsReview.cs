@@ -64,6 +64,34 @@ public sealed partial class MainWindow
                                                           && !string.IsNullOrWhiteSpace(_buildIdentity.Text);
             checks["SharedSettingsRetainEditorState"] = ReferenceEquals(Current, tab) && tab.Session.Text == text && tab.Session.IsDirty == dirty
                                                        && tab.Editor.CaretOffset == caret && tab.Editor.CanUndo == undo;
+            var formatMenu = _commandGroups.Single(group => Equals(group.Header, "F_ormat"));
+            checks["SharedFormattingCatalogAvailable"] = WorkbenchMarkdownActions.All.All(contribution =>
+                formatMenu.Items.OfType<MenuItem>().Any(item => Equals(item.Tag, contribution.CommandId))
+                && _sharedCommands.Find(contribution.CommandId) is not null);
+            var bodyOffset = tab.Editor.Text.IndexOf("Ordinary", StringComparison.Ordinal);
+            tab.Editor.Select(bodyOffset, "Ordinary".Length);
+            formatMenu.Items.OfType<MenuItem>().Single(item => Equals(item.Tag, "editor.format.strikethrough"))
+                      .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            await Task.Delay(100);
+            var formatted = tab.Editor.Text.Contains("~~Ordinary~~", StringComparison.Ordinal);
+            await _sharedCommands.ExecuteAsync("editor.undo");
+            checks["SharedMenuCommandFormatsAndUndoRetainsSource"] = formatted && tab.Session.Text == text && tab.Session.IsDirty == dirty;
+            var capturedFolder = _folder;
+            var contextMenu = BuildExplorerContextMenu(null);
+            var newFolder = contextMenu.Items.OfType<MenuItem>().Single(item => Equals(item.Tag, "workspace.manage.createfolder"));
+            var ownedCount = OwnedWindows.Count;
+            try
+            {
+                _folder = null;
+                newFolder.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                checks["StaleExplorerContextCannotInvokeAgainstAnotherFolder"] = OwnedWindows.Count == ownedCount && !newFolder.IsEnabled;
+            }
+            finally
+            {
+                _folder = capturedFolder;
+            }
+            tab.Editor.CaretOffset = caret;
+
         }
         finally
         {

@@ -40,17 +40,15 @@ public sealed partial class MainWindow
         menu.Open(target);
     }
 
-    private MenuItem ContextAction(string     label
-                                 , Func<Task> action
-                                 , bool       enabled = true)
+    private MenuItem ContextAction(string                                  commandId
+                                 , string                                  label
+                                 , Func<Task>                              action
+                                 , Func<WorkbenchCommandAvailability>       availability)
     {
-        var item = new MenuItem
-                   {
-                       Header    = label
-                     , IsEnabled = enabled
-                   };
-        item.Click += async (_, _) => await RunAsync(action);
-        return item;
+        var source = new WorkbenchCommandSource(id => id == commandId
+            ? new WorkbenchCommand(commandId, label, () => RunAsync(action), availability)
+            : null);
+        return new WorkbenchCommandPresenter(source).CreateMenuItem(commandId)!;
     }
 
     private void WireEditorContextMenu(EditorTab tab)
@@ -76,54 +74,25 @@ public sealed partial class MainWindow
     private ContextMenu BuildEditorContextMenu(TextEditor editor)
     {
         var menu = new ContextMenu();
-        void Add(string label
-               , Action action
-               , bool   enabled = true)
+        var presenter = new WorkbenchCommandPresenter(_sharedCommands);
+        menu.Items.Add(presenter.CreateMenuItem("editor.undo", "Undo")!);
+        menu.Items.Add(presenter.CreateMenuItem("editor.redo", "Redo")!);
+        menu.Items.Add(new Separator());
+        foreach (var commandId in new[] { "editor.cut", "editor.copy", "editor.paste", "editor.selectAll" })
         {
-            menu.Items.Add(ContextAction(label
-                                       , () =>
-            {
-                action();
-                editor.Focus();
-                return Task.CompletedTask;
-            }
-                                       , enabled));
+            menu.Items.Add(presenter.CreateMenuItem(commandId)!);
         }
-
-        Add("Undo", () => editor.Undo(), editor.Document.UndoStack.CanUndo);
-        Add("Redo", () => editor.Redo(), editor.Document.UndoStack.CanRedo);
         menu.Items.Add(new Separator());
-        Add("Cut", editor.Cut, editor.SelectionLength > 0);
-        Add("Copy", editor.Copy, editor.SelectionLength > 0);
-        Add("Paste", editor.Paste);
-        Add("Select all", editor.SelectAll);
-        menu.Items.Add(new Separator());
-        menu.Items.Add(ContextAction("Find and replace…", FindAsync));
+        menu.Items.Add(presenter.CreateMenuItem("editor.find", "Find and replace…")!);
         var formatting = new MenuItem { Header = "Format" };
-        foreach (var entry in new[]
+        foreach (var contribution in WorkbenchMarkdownActions.All)
         {
-            ("Bold", MarkdownEditKind.Bold)
-          , ("Italic", MarkdownEditKind.Italic)
-          , ("Heading 1", MarkdownEditKind.Heading1)
-          , ("Heading 2", MarkdownEditKind.Heading2)
-          , ("Bulleted list", MarkdownEditKind.UnorderedList)
-          , ("Numbered list", MarkdownEditKind.OrderedList)
-          , ("Task list", MarkdownEditKind.TaskList)
-          , ("Link", MarkdownEditKind.Link)
-          , ("Code block", MarkdownEditKind.FencedCode)
-          , ("Table", MarkdownEditKind.Table)
-        }
-
-        )
-        {
-            formatting.Items.Add(ContextAction(entry.Item1
-                                             , () =>
+            var item = presenter.CreateMenuItem(contribution.CommandId, contribution.Title);
+            if (item is not null)
             {
-                Format(entry.Item2);
-                return Task.CompletedTask;
-            }));
+                formatting.Items.Add(item);
+            }
         }
-
         menu.Items.Add(formatting);
         return menu;
     }
@@ -150,32 +119,37 @@ public sealed partial class MainWindow
     private ContextMenu BuildExplorerContextMenu(WorkspaceTreeNode? node)
     {
         var menu = new ContextMenu();
-        void Add(string     title
-               , Func<Task> action)
+        var capturedFolder = _folder;
+        void Add(string commandId, string title, Func<Task> action)
         {
-            menu.Items.Add(ContextAction(title, action, _folder is not null));
+            menu.Items.Add(ContextAction(commandId, title, action, () =>
+            {
+                var available = capturedFolder is not null && string.Equals(capturedFolder, _folder, StringComparison.OrdinalIgnoreCase)
+                                && !_busy && !_closing;
+                return new WorkbenchCommandAvailability(available, available ? null : "Open the same folder and finish the current operation first.");
+            }));
         }
 
         if (node is { IsDocument: true })
         {
-            Add("Open", () => OpenExplorerNodeAsync(node));
+            Add("workspace.openItem", "Open", () => OpenExplorerNodeAsync(node));
         }
 
-        Add("New file…", () => CreateExplorerItemAsync(node, false));
-        Add("New folder…", () => CreateExplorerItemAsync(node, true));
+        Add("workspace.createDocument", "New file…", () => CreateExplorerItemAsync(node, false));
+        Add("workspace.manage.createfolder", "New folder…", () => CreateExplorerItemAsync(node, true));
         if (node is not null)
         {
             menu.Items.Add(new Separator());
-            Add("Rename…", () => RenameExplorerItemAsync(node));
-            Add("Move…", () => ChooseExplorerMoveAsync(node));
+            Add("workspace.manage.rename", "Rename…", () => RenameExplorerItemAsync(node));
+            Add("workspace.manage.move", "Move…", () => ChooseExplorerMoveAsync(node));
             if (node.IsDocument)
             {
-                Add("Duplicate…", () => DuplicateExplorerDocumentAsync(node));
+                Add("workspace.manage.duplicate", "Duplicate…", () => DuplicateExplorerDocumentAsync(node));
             }
 
-            Add("Recycle…", () => RecycleExplorerItemAsync(node));
+            Add("workspace.manage.recycle", "Recycle…", () => RecycleExplorerItemAsync(node));
             menu.Items.Add(new Separator());
-            Add("Copy path"
+            Add("workspace.copyPath", "Copy path"
               , async () =>
             {
                 if (Clipboard is { } clipboard)
@@ -183,10 +157,10 @@ public sealed partial class MainWindow
                     await clipboard.SetTextAsync(Path.Combine(_folder!, node.RelativePath));
                 }
             });
-            Add("Show in File Explorer", () => RevealExplorerItemAsync(node));
+            Add("workspace.showInExplorer", "Show in File Explorer", () => RevealExplorerItemAsync(node));
         }
 
-        Add("Refresh"
+        Add("workspace.refresh", "Refresh"
           , async () =>
         {
             if (_folder is { } root)

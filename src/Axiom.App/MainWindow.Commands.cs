@@ -21,11 +21,13 @@ public sealed partial class MainWindow
 {
     private readonly WorkbenchCommandRegistry _sharedCommands = new(Enum.GetNames<OptionalFeature>());
     private WorkbenchMenuBuilder _sharedMenuBuilder = null!;
+    private WorkbenchCommandPresenter _sharedPresenter = null!;
 
     private Menu BuildMenu()
     {
         var menu = new Menu();
         _sharedMenuBuilder = new WorkbenchMenuBuilder(_sharedCommands);
+        _sharedPresenter = new WorkbenchCommandPresenter(_sharedCommands);
         MenuItem Group(string label)
         {
             var group = new MenuItem { Header = label };
@@ -42,7 +44,7 @@ public sealed partial class MainWindow
             _sharedCommands.Register(new WorkbenchCommand(commandId
                                                        , label
                                                        , () => RunAsync(action)
-                                                       , () => GetMenuAvailability(feature)
+                                                       , () => GetMenuAvailability(commandId, feature)
                                                        , feature?.ToString()));
             _sharedMenuBuilder.AddAction(group, commandId);
         }
@@ -51,6 +53,10 @@ public sealed partial class MainWindow
         Item(file, "document.new", "New     Ctrl+N", () => NewAsync());
         Item(file, "document.open", "Open…     Ctrl+O", OpenPickerAsync);
         Item(file, "folder.open", "Open folder…", OpenFolderAsync);
+        Item(file, "folder.refresh", "Refresh folder", async () =>
+        {
+            if (_folder is { } root) await SetFolderAsync(root);
+        });
         Item(file, "document.save", "Save     Ctrl+S", () => SaveAsync(Current, false));
         Item(file, "document.saveAs", "Save As…", () => SaveAsync(Current, true));
         Item(file, "document.saveAll", "Save all     Ctrl+Shift+S", SaveAllAsync);
@@ -80,32 +86,21 @@ public sealed partial class MainWindow
             Current?.Editor.Redo();
             return Task.CompletedTask;
         });
+        Item(edit, "editor.cut", "Cut", () => EditCurrentAsync(editor => editor.Cut()));
+        Item(edit, "editor.copy", "Copy", () => EditCurrentAsync(editor => editor.Copy()));
+        Item(edit, "editor.paste", "Paste", () => EditCurrentAsync(editor => editor.Paste()));
+        Item(edit, "editor.selectAll", "Select all", () => EditCurrentAsync(editor => editor.SelectAll()));
         Item(edit, "editor.find", "Find and replace…     Ctrl+F", FindAsync);
         var format = Group("F_ormat");
-        foreach (var(label, kind)in new[]
+        foreach (var contribution in WorkbenchMarkdownActions.All)
         {
-            ("Bold", MarkdownEditKind.Bold)
-          , ("Italic", MarkdownEditKind.Italic)
-          , ("Heading 1", MarkdownEditKind.Heading1)
-          , ("Heading 2", MarkdownEditKind.Heading2)
-          , ("Bulleted list", MarkdownEditKind.UnorderedList)
-          , ("Numbered list", MarkdownEditKind.OrderedList)
-          , ("Task list", MarkdownEditKind.TaskList)
-          , ("Link", MarkdownEditKind.Link)
-          , ("Code block", MarkdownEditKind.FencedCode)
-          , ("Table", MarkdownEditKind.Table)
-          , ("Hard line break", MarkdownEditKind.HardBreak)
-        }
-
-        )
-            Item(format
-               , "editor.format." + kind.ToString().ToLowerInvariant()
-               , label
-               , () =>
+            var kind = Enum.Parse<MarkdownEditKind>(contribution.Kind);
+            Item(format, contribution.CommandId, contribution.Title, () =>
             {
                 Format(kind);
                 return Task.CompletedTask;
             });
+        }
         var tools = Group("_Tools");
         Item(tools, "workspace.git", "Git changes…"
            , OpenGitAsync
@@ -241,6 +236,7 @@ public sealed partial class MainWindow
         }
 
         _busy = true;
+        RefreshFeatureMenus();
         try
         {
             await action();
@@ -260,22 +256,43 @@ public sealed partial class MainWindow
         finally
         {
             _busy = false;
+            RefreshFeatureMenus();
         }
     }
 
     private void RefreshFeatureMenus()
     {
-        _sharedMenuBuilder.Refresh();
+        _sharedMenuBuilder?.Refresh();
+        _sharedPresenter?.Refresh();
     }
 
-    private static WorkbenchCommandAvailability GetMenuAvailability(OptionalFeature? feature)
+    private WorkbenchCommandAvailability GetMenuAvailability(string commandId, OptionalFeature? feature)
     {
-        if (feature is not { } value)
+        if (_busy || _closing)
         {
-            return WorkbenchCommandAvailability.Available;
+            return new(false, "Wait for the current operation to finish.");
         }
-
-        var decision = FeatureAccess.Evaluate(value);
-        return new WorkbenchCommandAvailability(decision.Allowed, decision.Reason);
+        if (feature is { } value)
+        {
+            var decision = FeatureAccess.Evaluate(value);
+            if (!decision.Allowed)
+            {
+                return new(false, decision.Reason);
+            }
+        }
+        if (commandId.StartsWith("editor.", StringComparison.Ordinal) && Current is not { })
+        {
+            return new(false, "Open a document first.");
+        }
+        return commandId switch
+        {
+            "folder.refresh" => new(_folder is not null, _folder is not null ? null : "Open a folder first.")
+          , "editor.cut"  => new(Current?.Editor.CanCut == true, Current?.Editor.CanCut == true ? null : "Select editable source text first.")
+          , "editor.copy" => new(Current?.Editor.CanCopy == true, Current?.Editor.CanCopy == true ? null : "Select source text first.")
+          , "editor.paste" => new(Current?.Editor.CanPaste == true, Current?.Editor.CanPaste == true ? null : "Clipboard text is unavailable.")
+          , "editor.undo" => new(Current?.Editor.CanUndo == true, Current?.Editor.CanUndo == true ? null : "No editor action to undo.")
+          , "editor.redo" => new(Current?.Editor.CanRedo == true, Current?.Editor.CanRedo == true ? null : "No editor action to redo.")
+          , _             => WorkbenchCommandAvailability.Available
+        };
     }
 }

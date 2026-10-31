@@ -178,34 +178,12 @@ public sealed partial class MainWindow
             }
         }
 
-        if (eventArgs.KeyModifiers.HasFlag(KeyModifiers.Control))
+        var commandId = WorkbenchShortcutRouter.Find(StandardShortcuts, eventArgs);
+        if (commandId is null || commandId.StartsWith("editor.format.", StringComparison.Ordinal) && Current?.Editor.IsKeyboardFocusWithin != true)
         {
-            Func<Task>? action = eventArgs.Key switch
-            {
-                Key.R                when eventArgs.KeyModifiers.HasFlag(KeyModifiers.Shift) => ToggleReadingModeAsync,
-                Key.N => () => NewAsync(),
-                Key.O => OpenPickerAsync,
-                Key.S => eventArgs.KeyModifiers.HasFlag(KeyModifiers.Shift) ? SaveAllAsync : () => SaveAsync(Current
-                                                                                                           , false),
-                Key.W => () => CloseTabAsync(Current),
-                Key.F => FindAsync,
-                Key.B => () =>
-                {
-                    Format(MarkdownEditKind.Bold);
-                    return Task.CompletedTask;
-                },
-                Key.I => () =>
-                {
-                    Format(MarkdownEditKind.Italic);
-                    return Task.CompletedTask;
-                },
-                _ => null
-            };
-            if (action is not null)
-            {
-                eventArgs.Handled = true;
-                await RunAsync(action);
-            }
+            return;
         }
+        eventArgs.Handled = true;
+        await _sharedCommands.ExecuteAsync(commandId);
     }
 }

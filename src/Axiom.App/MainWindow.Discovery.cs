@@ -16,18 +16,9 @@ public sealed partial class MainWindow
     private Control BuildFileNavigator()
     {
         var actions = new MenuFlyout();
-        var open = new MenuItem { Header = "Open folder…" };
-        open.Click += async (_, _) => await RunAsync(OpenFolderAsync);
-        var refresh = new MenuItem { Header = "Refresh folder" };
-        refresh.Click += async (_, _) =>
-        {
-            if (_folder is { } folder)
-            {
-                await RunAsync(() => SetFolderAsync(folder));
-            }
-        };
-        actions.Items.Add(open);
-        actions.Items.Add(refresh);
+        actions.Items.Add(_sharedPresenter.CreateMenuItem("folder.open")!);
+        actions.Items.Add(_sharedPresenter.CreateMenuItem("folder.refresh")!);
+        actions.Opening += (_, _) => RefreshFeatureMenus();
         var more = new Button
                    {
                        Content = "…"

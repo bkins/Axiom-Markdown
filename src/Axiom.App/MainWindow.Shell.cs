@@ -79,8 +79,8 @@ public sealed partial class MainWindow
     {
         Styles.Add(new StyleInclude(new Uri("avares://Axiom.Markdown/")) { Source = new Uri("avares://Axiom.Markdown/ShellStyles.axaml") });
         var commands = _topCommands;
-        RegisterToolbarCommands();
         var groups = BuildMenu();
+        RegisterToolbarCommands();
         foreach (var group in groups.Items.OfType<MenuItem>().ToArray())
         {
             groups.Items.Remove(group);

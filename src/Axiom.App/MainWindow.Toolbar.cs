@@ -26,18 +26,28 @@ public sealed partial class MainWindow
 
     private void RegisterToolbarCommands()
     {
-        _toolbarControls.Add("document.new", IconButton("New document", "New unsaved document — Ctrl+N", WorkbenchIcons.GeometryFor("new"), NewAsync));
-        _toolbarControls.Add("document.open", IconButton("Open document", "Open Markdown — Ctrl+O", WorkbenchIcons.GeometryFor("open"), OpenPickerAsync));
-        _toolbarControls.Add("document.save", IconButton("Save document", "Save document — Ctrl+S", WorkbenchIcons.GeometryFor("save"), () => SaveAsync(Current, false)));
-        _readingMode = IconButton("Toggle reading mode", "Reading mode — Ctrl+Shift+R", WorkbenchIcons.GeometryFor("eye"), ToggleReadingModeAsync);
+        _toolbarControls.Add("document.new", CommandIconButton("document.new", "New document", "New unsaved document — Ctrl+N", "new"));
+        _toolbarControls.Add("document.open", CommandIconButton("document.open", "Open document", "Open Markdown — Ctrl+O", "open"));
+        _toolbarControls.Add("document.save", CommandIconButton("document.save", "Save document", "Save document — Ctrl+S", "save"));
+        _readingMode = CommandIconButton("view.reading", "Toggle reading mode", "Reading mode — Ctrl+Shift+R", "eye");
         _toolbarControls.Add("view.reading", _readingMode);
-        _toolbarControls.Add("application.settings", IconButton("Application settings", "Editor and appearance settings", WorkbenchIcons.GeometryFor("settings"), ShowEditorSettingsAsync));
+        _toolbarControls.Add("application.settings", CommandIconButton("application.settings", "Application settings", "Editor and appearance settings", "settings"));
         _sideCommandHost.Child = new ScrollViewer
                                 {
                                     Content                       = _sideCommands
                                   , HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled
                                   , VerticalScrollBarVisibility   = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto
                                 };
+    }
+
+    private Button CommandIconButton(string commandId, string name, string hint, string icon)
+    {
+        var button = new Button { Content = new WorkbenchIcon(WorkbenchIcons.GeometryFor(icon)) };
+        button.Classes.Add("toolbar-icon");
+        Avalonia.Automation.AutomationProperties.SetName(button, name);
+        ToolTip.SetTip(button, hint);
+        _sharedPresenter.Bind(button, commandId);
+        return button;
     }
 
     private void ApplyToolbarPreferences()
