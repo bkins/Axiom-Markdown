@@ -60,7 +60,7 @@ public sealed partial class MainWindow
                                                                           , 0
                                                                           , 0)
                                         };
-    private readonly Grid _workbench = new() { ColumnDefinitions = new ColumnDefinitions("280,5,*,5,0,44") };
+    private readonly WorkbenchFrame _workbench = new();
     private readonly ListBox _outline = new();
     private readonly TextBlock _statistics = new();
     private readonly TextBlock _recoveryStatus = new()

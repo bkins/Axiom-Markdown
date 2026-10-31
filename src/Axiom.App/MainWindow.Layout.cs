@@ -39,18 +39,10 @@ public sealed partial class MainWindow
 
             ApplyView();
         };
-        var root = new DockPanel();
+        var root = new WorkbenchShell();
         var commands = BuildCommandBar();
-        DockPanel.SetDock(commands, Dock.Top);
-        root.Children.Add(commands);
         BuildNoticeBar();
-        DockPanel.SetDock(_noticeBar, Dock.Top);
-        root.Children.Add(_noticeBar);
         BuildStatusBar();
-        DockPanel.SetDock(_statusBar, Dock.Bottom);
-        root.Children.Add(_statusBar);
-        DockPanel.SetDock(_sideCommandHost, Dock.Left);
-        root.Children.Add(_sideCommandHost);
         _sidebar.Child = BuildFileNavigator();
         _workbench.Children.Add(_sidebar);
         _workbench.Children.Add(ShellSplitter(1));
@@ -70,7 +62,7 @@ public sealed partial class MainWindow
         _documentGrid.Children.Add(ShellSplitter(1));
         _documentGrid.Children.Add(_preview);
         Grid.SetColumn(_preview, 2);
-        root.Children.Add(_workbench);
+        root.Compose([commands, _noticeBar], _statusBar, _sideCommandHost, _workbench);
         Content = root;
         AutomationProperties.SetName(_notice, "Preview content changes and external resources");
         AutomationProperties.SetName(_folderFiles, "Markdown files in open folder");

@@ -39,3 +39,15 @@ Both hosts now consume **Axiom.Ui 0.2.0+9c33416d7d60**, source commit `9c33416d7
 Verification: full 579, Markdown 127 and shared 13 tests pass; the source audit covers 220 files. Markdown's 44 native checks include placement/order persistence, all-hidden collapse, top restoration without duplicated controls and text/dirty/caret/Undo retention. Full native customization passes eight checks; Win32 title/menu/caption hit regions and maximize/draft retention also pass. A separate physical tab-click probe stops at its ownership guard because another process covers its target; that pointer check is unverified, not passed. The existing ENH-282 preview issue remains separate.
 
 No new application review package, installed copy or release/feed publication is introduced by this source checkpoint. Parent ENH-280 and later parity work remain open.
+
+## October 31: shared shell and settings, ENH-285
+
+Both hosts consume **Axiom.Ui 0.3.0+7dd94a6cfe77**, source `7dd94a6cfe7796ba666ae0a14b4a11098ae6b8eb`, package SHA-256 `8BA0888EA32150E54C3F9735E334D593CF43E2440D27A0EE00EF4FFD9B61EB74`. The identical loaded DLL hash is `B29802009B6808961625791D79DC3DD34B505ABA35A9D52A02AB03C104BED0FC`.
+
+`WorkbenchShell` composes host header/notice, footer, side-command and body regions without constructing feature services or document models. `WorkbenchFrame` supplies the common six-column/three-row workbench grid. Hosts retain their pane content, active layout/state rules, discovery variants and persistence; shell composition occurs at startup, not on each appearance change.
+
+`WorkbenchAppearanceFields` owns the five common appearance/editor controls and input validation. `WorkbenchSettingsWindow` owns Apply/Cancel/Escape, validation feedback, optional Help/actions and a temporary nested toolbar selection. Each host supplies validation and maps the UI value record to its existing preference record. Full Axiom's SettingsWindow contributes font family, tab width, dictionary/spelling, preview/discovery and Reset/Help controls. Markdown contributes navigator/outline controls and keeps its 10–32 font range; full Axiom retains 8–40. Neither host writes preferences before the parent dialog applies. Applying nested toolbar choices then cancelling parent Settings therefore changes neither persisted settings nor the active toolbar.
+
+Tests cover cancelled drafts, typed host results, rejected common/host fields, nested toolbar cancellation, shell region order/document retention, and preservation of full-only preference fields. Total passing regression cases: 726 (Full 581, Markdown 127, shared 18). Native results: Markdown 48; full personalization/settings 12. Both hosts verify Apply/persistence, Cancel retention and text/dirty/caret/Undo preservation. Physical input, accessibility/DPI and ENH-282 remain separate review scopes.
+
+This extends the retained 0.1.1/0.2.0 evidence rather than changing their packages. ENH-280 remains open for remaining theme/status and command-surface convergence; ENH-281 parity remains pending. No new application candidate or remote publication is introduced.

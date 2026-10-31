@@ -1,5 +1,9 @@
 # Design decisions
 
+## Transactional shared settings and host-owned content
+
+ENH-285 uses one shell/body composition and one settings dialog/common field set in both hosts. UI values are a small host-neutral record; host callbacks validate/map them to existing preference types, so the shared component still references Avalonia only. Optional host fields/Help are contributed only where supported. Nested toolbar edits stay in the parent dialog's draft until parent Apply; Cancel never invokes the host apply callback. Font bounds and existing Reset semantics remain host-specific compatibility rules. [Current implementation and evidence](SharedUiFoundation.md).
+
 ## Shared chrome/styles and contributed toolbar controls
 
 ENH-284 moves the title-bar regions, caption actions/native roles, compact/system fallback, command-strip control and command/caption styles into Axiom.Ui 0.2.0. Both hosts use the same toolbar layout and customization dialog, with host-supplied command definitions and storage adapters. The UI package references no Core/infrastructure model; full Axiom keeps its existing domain types and Markdown adds backward-compatible toolbar preferences. The mandatory menu and independent service/policy guards remain available. This extends the shared source beyond icons without copying a second customization UI. [Evidence and remaining extraction](SharedUiFoundation.md).

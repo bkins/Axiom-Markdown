@@ -81,3 +81,9 @@ The development branch uses original Axiom's common title bar, caption controls,
 In the development build, open the main menu → View → Customize toolbar. Check the commands you want to show, select a row and use Move up/Move down to reorder it, and choose Top commands or Side commands. Apply saves the order, visibility and placement for later launches. Cancel, Escape and closing the dialog discard unapplied choices; Reset prepares the default order and top placement, which is saved only by Apply.
 
 Markdown offers New, Open, Save, Reading mode and Settings. The main menu stays available even when every toolbar command is hidden, so you can reopen customization or use the existing commands/shortcuts. An empty side toolbar collapses completely. Changing the toolbar does not save or discard open documents or change their text, caret or Undo history.
+
+### Appearance and editor settings
+
+The development build uses the same settings dialog and common appearance controls as full Axiom. Open View → Editor and appearance settings for theme, Quiet/Rounded menu style, font size, wrapping and compact/system title bar. Markdown also offers its file-navigator and outline options. Full Axiom's additional editor, dictionary, discovery and Help controls are not shown here.
+
+Apply saves the selections. Cancel, Escape and closing the settings window discard unapplied changes. Theme choices take effect after Apply. If you open Customize toolbar inside Settings, applying that smaller dialog updates only the draft: you must also Apply the parent Settings window to save it. Cancelling the parent discards those nested edits. The existing Markdown font-size range remains 10–32; the full edition retains 8–40.
