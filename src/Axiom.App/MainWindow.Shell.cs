@@ -186,7 +186,6 @@ public sealed partial class MainWindow
         var words = tab.Session.Text.Split((char[]? )null, StringSplitOptions.RemoveEmptyEntries).Length;
         _statistics.Text = $"{words:N0} words · Ln {caret.Line}, Col {caret.Column}";
         ToolTip.SetTip(_statistics, tab.Session.Path ?? "Unsaved Markdown document");
-        ToolTip.SetTip(_readingMode
-                     , tab.ViewMode == 2 ? "Return to split editing — Ctrl+Shift+R" : "Reading mode — Ctrl+Shift+R");
+
     }
 }

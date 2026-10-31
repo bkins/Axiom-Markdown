@@ -71,6 +71,30 @@ public sealed class WorkbenchCommandPresenterTests
     }
 
     [AvaloniaFact]
+    public void EffectiveShortcutChangesRefreshMenuGesturesAndToolbarHintsWithoutOldBindings()
+    {
+        string? shortcut = "Ctrl+N";
+        var commands = new WorkbenchCommandRegistry([]);
+        commands.Register(new WorkbenchCommand("new", "New document", () => Task.CompletedTask
+                                            , () => WorkbenchCommandAvailability.Available
+                                            , Shortcut: () => shortcut));
+        var presenter = new WorkbenchCommandPresenter(commands);
+        var menu = presenter.CreateMenuItem("new")!;
+        var button = new Button();
+        ToolTip.SetTip(button, "New unsaved document");
+        presenter.Bind(button, "new");
+        shortcut = "Ctrl+J";
+        presenter.Refresh();
+        Assert.True(menu.InputGesture!.Matches(Event(Key.J, KeyModifiers.Control)));
+        Assert.Equal("New unsaved document — Ctrl+J", ToolTip.GetTip(button));
+        Assert.DoesNotContain("Ctrl+N", ToolTip.GetTip(button)!.ToString());
+        shortcut = null;
+        presenter.Refresh();
+        Assert.Null(menu.InputGesture);
+        Assert.Equal("New unsaved document", ToolTip.GetTip(button));
+    }
+
+    [AvaloniaFact]
     public void ShortcutMatchingHonorsExactModifiersDisabledOverridesAndDigitKeys()
     {
         var bindings = new Dictionary<string, string?>

@@ -44,11 +44,13 @@ public sealed partial class MainWindow
                 , bool             ownsBusy = true)
         {
             Func<Task> execute = ownsBusy ? () => RunAsync(action) : action;
+            var title = label.Split("     ", StringSplitOptions.TrimEntries)[0];
             _sharedCommands.Register(new WorkbenchCommand(commandId
-                                                       , label
+                                                       , title
                                                        , execute
                                                        , () => GetMenuAvailability(commandId, feature)
-                                                       , feature?.ToString()));
+                                                       , feature?.ToString()
+                                                       , () => _shortcutBindings.GetValueOrDefault(commandId)));
             _sharedMenuBuilder.AddAction(group, commandId);
         }
 
@@ -130,6 +132,7 @@ public sealed partial class MainWindow
            , OptionalFeature.Updates);
         var view = Group("_View");
         Item(view, "application.settings", "Editor and appearance settings…", ShowEditorSettingsAsync);
+        Item(view, "application.shortcuts", "Keyboard shortcuts…", ShowShortcutSettingsAsync);
         Item(view, "application.toolbar", "Customize toolbar…", CustomizeToolbarAsync);
         Item(view, "view.reading", "Reading mode     Ctrl+Shift+R", ToggleReadingModeAsync);
         Item(view, "view.outline", "Document outline", ToggleOutlineAsync);
@@ -264,6 +267,14 @@ public sealed partial class MainWindow
             _busy = false;
             completion.TrySetResult();
             RefreshFeatureMenus();
+        }
+    }
+
+    private async Task WaitForCurrentOperationAsync()
+    {
+        while (_busy && !_closing)
+        {
+            await _activeOperation;
         }
     }
 

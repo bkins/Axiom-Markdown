@@ -26,10 +26,10 @@ public sealed partial class MainWindow
 
     private void RegisterToolbarCommands()
     {
-        _toolbarControls.Add("document.new", CommandIconButton("document.new", "New document", "New unsaved document — Ctrl+N", "new"));
-        _toolbarControls.Add("document.open", CommandIconButton("document.open", "Open document", "Open Markdown — Ctrl+O", "open"));
-        _toolbarControls.Add("document.save", CommandIconButton("document.save", "Save document", "Save document — Ctrl+S", "save"));
-        _readingMode = CommandIconButton("view.reading", "Toggle reading mode", "Reading mode — Ctrl+Shift+R", "eye");
+        _toolbarControls.Add("document.new", CommandIconButton("document.new", "New document", "New unsaved document", "new"));
+        _toolbarControls.Add("document.open", CommandIconButton("document.open", "Open document", "Open Markdown", "open"));
+        _toolbarControls.Add("document.save", CommandIconButton("document.save", "Save document", "Save document", "save"));
+        _readingMode = CommandIconButton("view.reading", "Toggle reading mode", "Toggle reading mode", "eye");
         _toolbarControls.Add("view.reading", _readingMode);
         _toolbarControls.Add("application.settings", CommandIconButton("application.settings", "Application settings", "Editor and appearance settings", "settings"));
         _sideCommandHost.Child = new ScrollViewer

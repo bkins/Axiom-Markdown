@@ -9,10 +9,17 @@ internal static class Program
     internal static string? StartupDocument { get; private set; }
     internal static string? ProbeRoot { get; private set; }
     internal static string? PaletteProbeRoot { get; private set; }
+    internal static string? ShortcutProbeRoot { get; private set; }
 
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--shortcut-probe")
+        {
+            ShortcutProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(ShortcutProbeRoot)) throw new IOException("Choose a fresh shortcut evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(ShortcutProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--palette-probe")
         {
             PaletteProbeRoot = Path.GetFullPath(args[1]);

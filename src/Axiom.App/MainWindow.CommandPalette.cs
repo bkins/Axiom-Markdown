@@ -13,7 +13,7 @@ public sealed partial class MainWindow
         var focus = FocusManager?.GetFocusedElement() as InputElement;
         var entries = _sharedCommands.Commands.Select(command => new WorkbenchPaletteCommand(command.Id
                                                                                            , command.Title
-                                                                                           , StandardShortcuts.GetValueOrDefault(command.Id)))
+                                                                                           , _shortcutBindings.GetValueOrDefault(command.Id)))
                                              .ToArray();
         var palette = new WorkbenchCommandPaletteWindow(_sharedCommands, entries)
                       {
@@ -21,10 +21,7 @@ public sealed partial class MainWindow
                       };
         var selected = await palette.ShowDialog<string?>(this);
         focus?.Focus();
-        while (_busy && !_closing)
-        {
-            await _activeOperation;
-        }
+        await WaitForCurrentOperationAsync();
         if (selected is not null)
         {
             if (selected.StartsWith("editor.", StringComparison.Ordinal))

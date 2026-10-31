@@ -178,8 +178,8 @@ public sealed partial class MainWindow
             }
         }
 
-        var commandId = WorkbenchShortcutRouter.Find(StandardShortcuts, eventArgs);
-        if (commandId is null || commandId.StartsWith("editor.format.", StringComparison.Ordinal) && Current?.Editor.IsKeyboardFocusWithin != true)
+        var commandId = WorkbenchShortcutRouter.Find(_shortcutBindings, eventArgs);
+        if (commandId is null || NativeShortcutIds.Contains(commandId) || commandId.StartsWith("editor.format.", StringComparison.Ordinal) && Current?.Editor.IsKeyboardFocusWithin != true)
         {
             return;
         }

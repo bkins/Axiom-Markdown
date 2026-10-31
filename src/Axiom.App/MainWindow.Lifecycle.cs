@@ -32,6 +32,7 @@ public sealed partial class MainWindow
             _status.Text = "Default editor preferences used: " + error.Message;
         }
 
+        InitializeShortcutBindings();
         ApplyPreferences(save: false);
         await Dispatcher.UIThread.InvokeAsync(FitInitialWindowToScreen, DispatcherPriority.Loaded);
         ActualThemeVariantChanged += (_, _) => ApplyPreferences(save: false);
@@ -71,6 +72,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (Program.ShortcutProbeRoot is { } shortcutProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await ShortcutReviewProbe.RunAsync(this, shortcutProbe));
+            return;
+        }
         if (Program.PaletteProbeRoot is { } paletteProbe)
         {
             Dispatcher.UIThread.Post(async () => await PaletteReviewProbe.RunAsync(this, paletteProbe));
