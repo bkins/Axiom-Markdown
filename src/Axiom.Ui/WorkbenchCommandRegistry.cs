@@ -5,6 +5,8 @@ public sealed class WorkbenchCommandRegistry : IWorkbenchCommandSource
     private readonly HashSet<string>                        _capabilities;
     private readonly Dictionary<string, WorkbenchCommand>   _commands = new(StringComparer.Ordinal);
 
+    public IReadOnlyList<WorkbenchCommand> Commands => _commands.Values.ToArray();
+
     public WorkbenchCommandRegistry(IEnumerable<string> capabilities)
     {
         ArgumentNullException.ThrowIfNull(capabilities);

@@ -1,6 +1,8 @@
 # Axiom.Ui
 
 One maintained Avalonia UI component source for Axiom and Axiom Markdown. Version
+0.6.0 adds the shared searchable command palette, contributed bindings/availability
+and selection-only modal behavior. Version
 0.5.0 adds common menu/button/context command binding, attached host contributions,
 exact shortcut matching and the complete common Markdown-format action catalog.
 Version 0.4.0 added immutable appearance palettes and contributed status regions. Version
