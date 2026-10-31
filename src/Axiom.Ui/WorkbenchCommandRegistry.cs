@@ -1,6 +1,6 @@
 namespace Axiom.Ui;
 
-public sealed class WorkbenchCommandRegistry
+public sealed class WorkbenchCommandRegistry : IWorkbenchCommandSource
 {
     private readonly HashSet<string>                        _capabilities;
     private readonly Dictionary<string, WorkbenchCommand>   _commands = new(StringComparer.Ordinal);
