@@ -10,7 +10,7 @@ namespace Axiom.Ui;
 
 public class WorkbenchCommandPaletteWindow : Window
 {
-    private readonly IWorkbenchCommandSource                 _source;
+    private readonly IWorkbenchCommandSource                _source;
     private readonly IReadOnlyList<WorkbenchPaletteCommand> _commands;
 
     public TextBox Search { get; } = new() { PlaceholderText = "Search commands…" };
@@ -26,7 +26,8 @@ public class WorkbenchCommandPaletteWindow : Window
       , IsCancel = true
     };
 
-    public WorkbenchCommandPaletteWindow(IWorkbenchCommandSource source, IReadOnlyList<WorkbenchPaletteCommand> commands)
+    public WorkbenchCommandPaletteWindow(IWorkbenchCommandSource                   source
+                                       , IReadOnlyList<WorkbenchPaletteCommand> commands)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(commands);
