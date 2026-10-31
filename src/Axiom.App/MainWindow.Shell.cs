@@ -77,7 +77,7 @@ public sealed partial class MainWindow
                                                                                   , 0)
                                                 , TextTrimming      = TextTrimming.CharacterEllipsis
                                               };
-    private readonly StackPanel _captionButtons = new() { Orientation = Orientation.Horizontal };
+    private readonly WorkbenchCaptionButtons _captionButtons = new();
     private readonly List<Button> _menuButtons = [];
     private readonly List<MenuItem> _commandGroups = [];
     private Button _mainMenuButton = null!;
@@ -86,34 +86,8 @@ public sealed partial class MainWindow
     private Control BuildCommandBar()
     {
         Styles.Add(new StyleInclude(new Uri("avares://Axiom.Markdown/")) { Source = new Uri("avares://Axiom.Markdown/ShellStyles.axaml") });
-        var commands = new StackPanel
-                       {
-                           Orientation       = Orientation.Horizontal
-                         , Spacing           = 3
-                         , VerticalAlignment = VerticalAlignment.Center
-                       };
-        commands.Children.Add(IconButton("New document"
-                                       , "New unsaved document — Ctrl+N"
-                                       , WorkbenchIcons.GeometryFor("new")
-                                       , NewAsync));
-        commands.Children.Add(IconButton("Open document"
-                                       , "Open Markdown — Ctrl+O"
-                                       , WorkbenchIcons.GeometryFor("open")
-                                       , OpenPickerAsync));
-        commands.Children.Add(IconButton("Save document"
-                                       , "Save document — Ctrl+S"
-                                       , WorkbenchIcons.GeometryFor("save")
-                                       , () => SaveAsync(Current
-                                                       , false)));
-        _readingMode = IconButton("Toggle reading mode"
-                                , "Reading mode — Ctrl+Shift+R"
-                                , WorkbenchIcons.GeometryFor("eye")
-                                , ToggleReadingModeAsync);
-        commands.Children.Add(_readingMode);
-        commands.Children.Add(IconButton("Application settings"
-                                       , "Editor and appearance settings"
-                                       , WorkbenchIcons.GeometryFor("settings")
-                                       , ShowEditorSettingsAsync));
+        var commands = _topCommands;
+        RegisterToolbarCommands();
         var groups = BuildMenu();
         foreach (var group in groups.Items.OfType<MenuItem>().ToArray())
         {
@@ -135,6 +109,7 @@ public sealed partial class MainWindow
         ToolTip.SetTip(_mainMenuButton, "Main menu — F10; Alt+F/E/M/T/V/H opens a section");
         _menuButtons.Add(_mainMenuButton);
         commands.Children.Insert(0, _mainMenuButton);
+        ApplyToolbarPreferences();
         var titleRegion = new Border
                           {
                               Child      = _windowTitle
@@ -142,53 +117,11 @@ public sealed partial class MainWindow
                             , MinWidth   = 40
                           };
         WindowDecorationProperties.SetElementRole(titleRegion, WindowDecorationsElementRole.TitleBar);
-        AddCaptionButton("Minimize Axiom Markdown"
-                       , WindowDecorationsElementRole.MinimizeButton
-                       , () => WindowState = WindowState.Minimized);
-        AddCaptionButton("Maximize or restore Axiom Markdown"
-                       , WindowDecorationsElementRole.MaximizeButton
-                       , () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized);
-        AddCaptionButton("Close Axiom Markdown", WindowDecorationsElementRole.CloseButton, Close);
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
-        layout.Children.Add(commands);
-        layout.Children.Add(titleRegion);
-        layout.Children.Add(_captionButtons);
-        Grid.SetColumn(titleRegion, 1);
-        Grid.SetColumn(_captionButtons, 2);
+        _captionButtons.Attach(this, "Axiom Markdown");
+        var layout = new WorkbenchTitleBar();
+        layout.SetRegions(commands, titleRegion, _captionButtons);
         _commandBar.Child = layout;
         return _commandBar;
-    }
-
-    private void AddCaptionButton(string                       name
-                                , WindowDecorationsElementRole role
-                                , Action                       action)
-    {
-        var geometry = role switch
-        {
-            WindowDecorationsElementRole.MinimizeButton => WorkbenchIcons.GeometryFor("minimize"),
-            WindowDecorationsElementRole.MaximizeButton => WorkbenchIcons.GeometryFor("maximize"),
-            _ => WorkbenchIcons.GeometryFor("close")
-        };
-        var button = new Button
-                     {
-                         Content                    = new WorkbenchIcon(geometry)
-                                   {
-                                       Width  = 12
-                                     , Height = 12
-                                   }
-                       , HorizontalContentAlignment = HorizontalAlignment.Center
-                       , VerticalContentAlignment   = VerticalAlignment.Center
-                     };
-        button.Classes.Add("caption");
-        if (role == WindowDecorationsElementRole.CloseButton)
-        {
-            button.Classes.Add("close");
-        }
-
-        AutomationProperties.SetName(button, name);
-        WindowDecorationProperties.SetElementRole(button, role);
-        button.Click += (_, _) => action();
-        _captionButtons.Children.Add(button);
     }
 
     private void OpenMainMenu(int section = -1)
@@ -233,10 +166,7 @@ public sealed partial class MainWindow
 
     private void ApplyShellLayout()
     {
-        ExtendClientAreaToDecorationsHint     = _preferences.CompactTitleBar && OperatingSystem.IsWindows();
-        ExtendClientAreaTitleBarHeightHint    = 38;
-        WindowDecorations                     = ExtendClientAreaToDecorationsHint ? WindowDecorations.BorderOnly : WindowDecorations.Full;
-        _captionButtons.IsVisible             = ExtendClientAreaToDecorationsHint;
+        WorkbenchWindowChrome.Apply(this, _captionButtons, _preferences.CompactTitleBar);
         _sidebar.IsVisible                    = _preferences.ShowFileNavigator;
         _splitters[0].IsVisible               = _preferences.ShowFileNavigator;
         _workbench.ColumnDefinitions[0].Width = new GridLength(_preferences.ShowFileNavigator ? 280 : 0);

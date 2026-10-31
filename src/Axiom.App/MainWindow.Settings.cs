@@ -34,6 +34,7 @@ public sealed partial class MainWindow
         _folderFiles.Background = new SolidColorBrush(Color.Parse(dark ? "#1F2937" : "#F3F4F6"));
         _folderFiles.Foreground = Foreground;
         ApplyShellLayout();
+        ApplyToolbarPreferences();
         ApplyShellColors(dark);
         foreach (var tab in Documents)
         {
@@ -64,6 +65,7 @@ public sealed partial class MainWindow
         var surface = new SolidColorBrush(Color.Parse(dark ? "#1F2937" : "#F3F4F6"));
         var border = new SolidColorBrush(Color.Parse(dark ? "#374151" : "#CBD5E1"));
         _commandBar.Background   = surface;
+        _sideCommandHost.Background = surface;
         _commandBar.BorderBrush  = border;
         _statusBar.Background    = page;
         _statusBar.BorderBrush   = border;

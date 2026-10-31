@@ -74,4 +74,10 @@ Recycle requires explicit confirmation and sends items to the Windows Recycle Bi
 
 ## Shared UI development
 
-The development branch uses original Axiom's common vector icons and menu-opening controls. Organization-disabled features stay visible with an explanation; functionality absent from an edition contributes no control. Existing editing, Save shortcuts and safety prompts keep their current behavior. This foundation does not yet add the missing toolbar, tab, authoring or Help conveniences, and retained review builds are unchanged.
+The development branch uses original Axiom's common title bar, caption controls, vector icons, menu-opening controls and toolbar customization. Organization-disabled features stay visible with an explanation; functionality absent from an edition contributes no control. Existing editing, Save shortcuts and safety prompts keep their current behavior. Remaining tab, authoring and Help conveniences are still pending; retained review builds are unchanged.
+
+### Customize the toolbar
+
+In the development build, open the main menu → View → Customize toolbar. Check the commands you want to show, select a row and use Move up/Move down to reorder it, and choose Top commands or Side commands. Apply saves the order, visibility and placement for later launches. Cancel, Escape and closing the dialog discard unapplied choices; Reset prepares the default order and top placement, which is saved only by Apply.
+
+Markdown offers New, Open, Save, Reading mode and Settings. The main menu stays available even when every toolbar command is hidden, so you can reopen customization or use the existing commands/shortcuts. An empty side toolbar collapses completely. Changing the toolbar does not save or discard open documents or change their text, caret or Undo history.

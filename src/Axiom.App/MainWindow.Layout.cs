@@ -49,6 +49,8 @@ public sealed partial class MainWindow
         BuildStatusBar();
         DockPanel.SetDock(_statusBar, Dock.Bottom);
         root.Children.Add(_statusBar);
+        DockPanel.SetDock(_sideCommandHost, Dock.Left);
+        root.Children.Add(_sideCommandHost);
         _sidebar.Child = BuildFileNavigator();
         _workbench.Children.Add(_sidebar);
         _workbench.Children.Add(ShellSplitter(1));

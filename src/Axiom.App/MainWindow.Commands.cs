@@ -131,6 +131,7 @@ public sealed partial class MainWindow
            , OptionalFeature.Updates);
         var view = Group("_View");
         Item(view, "application.settings", "Editor and appearance settings…", ShowEditorSettingsAsync);
+        Item(view, "application.toolbar", "Customize toolbar…", CustomizeToolbarAsync);
         Item(view, "view.reading", "Reading mode     Ctrl+Shift+R", ToggleReadingModeAsync);
         Item(view, "view.outline", "Document outline", ToggleOutlineAsync);
         Item(view, "view.navigator", "Show or hide file navigator"

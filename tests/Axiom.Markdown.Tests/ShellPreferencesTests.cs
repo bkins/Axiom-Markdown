@@ -6,6 +6,27 @@ namespace Axiom.Markdown.Tests;
 
 public sealed class ShellPreferencesTests
 {
+    [Theory]
+    [InlineData("{\"ToolbarCommands\":null}")]
+    [InlineData("{\"ToolbarCommands\":\"document.save,document.save\"}")]
+    [InlineData("{\"ToolbarCommands\":\"document.save,,document.new\"}")]
+    public void InvalidToolbarPreferencesAreRejectedWithoutRewritingTheFile(string source)
+    {
+        var root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var path = Path.Combine(root, "editor.json");
+            File.WriteAllText(path, source);
+            Assert.Throws<IOException>(() => new EditorPreferencesStore(root).Load());
+            Assert.Equal(source, File.ReadAllText(path));
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
     [Fact]
     public void ExistingPreferencesGainOriginalAxiomShellDefaults()
     {
@@ -23,6 +44,8 @@ public sealed class ShellPreferencesTests
             Assert.Equal(MenuStyle.Quiet, preferences.MenuStyle);
             Assert.False(preferences.WordWrap);
             Assert.Equal(17, preferences.FontSize);
+            Assert.Equal(MarkdownPreferences.DefaultToolbarCommands, preferences.ToolbarCommands);
+            Assert.False(preferences.ToolbarOnSide);
         }
         finally
         {
@@ -44,6 +67,8 @@ public sealed class ShellPreferencesTests
                                 , MenuStyle         = MenuStyle.Rounded
                                 , ShowFileNavigator = false
                                 , ShowOutline       = true
+                                , ToolbarCommands   = "document.save,document.new"
+                                , ToolbarOnSide     = true
                               };
             store.Save(preferences);
             Assert.Equal(preferences, store.Load());

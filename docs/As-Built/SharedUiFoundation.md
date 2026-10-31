@@ -26,4 +26,16 @@ The component contains no CP/AI/classification/relationship service implementati
 
 ## Remaining work
 
-ENH-280 still owns shared window/frame/title/caption composition, toolbar layout/customization, theme/settings composition and complete menu/context/shortcut convergence. ENH-281 tabs/navigation/authoring/preview/Help gaps are not delivered by this foundation. Future slices use the same package and consumer-validation workflow before distinct exact application candidate handoffs.
+The October 30 evidence above remains the 0.1.1 foundation baseline. The October 31 continuation below advances title/caption and toolbar composition. ENH-280 still owns remaining body/frame, theme/appearance-settings composition and complete menu/context/shortcut convergence. ENH-281 tabs/navigation/authoring/preview/Help gaps remain pending; future slices use the same package and consumer-validation workflow before distinct exact application candidate handoffs.
+
+## October 31: shared chrome and toolbar, ENH-284
+
+Both hosts now consume **Axiom.Ui 0.2.0+9c33416d7d60**, source commit `9c33416d7d60f6093bee52e324c17f7e4c9794e8`. Package SHA-256 is `E316329849AFF92C7B67611923665297ABDE1D880AC362BA9CA8D4C6E45C5067`; both host DLLs match SHA-256 `782B2CE38FD04965934FDC1139189EA32D14A94CB3409FC2B0AC0F652761DAF9`. Older components and their manifests remain retained.
+
+`WorkbenchTitleBar` owns command/title/caption regions; `WorkbenchCaptionButtons` owns native roles and minimize/maximize/restore/close actions, preserving host close guards. `WorkbenchWindowChrome` owns compact Windows decoration versus system fallback. `WorkbenchCommandPanel` and WorkbenchStyles.axaml replace duplicated command/caption style declarations. Shared styles preserve quiet/rounded options and accessible native caption geometry.
+
+`WorkbenchToolbarLayout` places contributed controls at top or side, preserves the mandatory menu, filters unsupported contributions and reevaluates contextual visibility. `WorkbenchToolbarWindow` owns reorder/show/hide/location/Apply/Cancel/Reset. Full Axiom's old dialog is a thin domain-model adapter; it retains its Core command definitions, preferences and context rules. Markdown contributes five supported toolbar commands and stores a selected-ID string plus a side-placement flag, with backward-compatible defaults. Duplicate/empty/malformed preference IDs are rejected without rewriting the source settings file; unavailable future contributions do not create controls.
+
+Verification: full 579, Markdown 127 and shared 13 tests pass; the source audit covers 220 files. Markdown's 44 native checks include placement/order persistence, all-hidden collapse, top restoration without duplicated controls and text/dirty/caret/Undo retention. Full native customization passes eight checks; Win32 title/menu/caption hit regions and maximize/draft retention also pass. A separate physical tab-click probe stops at its ownership guard because another process covers its target; that pointer check is unverified, not passed. The existing ENH-282 preview issue remains separate.
+
+No new application review package, installed copy or release/feed publication is introduced by this source checkpoint. Parent ENH-280 and later parity work remain open.

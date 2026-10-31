@@ -1,5 +1,9 @@
 # Design decisions
 
+## Shared chrome/styles and contributed toolbar controls
+
+ENH-284 moves the title-bar regions, caption actions/native roles, compact/system fallback, command-strip control and command/caption styles into Axiom.Ui 0.2.0. Both hosts use the same toolbar layout and customization dialog, with host-supplied command definitions and storage adapters. The UI package references no Core/infrastructure model; full Axiom keeps its existing domain types and Markdown adds backward-compatible toolbar preferences. The mandatory menu and independent service/policy guards remain available. This extends the shared source beyond icons without copying a second customization UI. [Evidence and remaining extraction](SharedUiFoundation.md).
+
 ## One shared UI implementation with pinned consumers
 
 ENH-280 starts `Axiom.Ui` here. Both applications consume the same immutable exact-version package from repository-local feeds; component tests build source directly. Hosts supply capabilities, availability/policy and callbacks; the library owns reusable menu/icon behavior and contains no excluded services. This avoids sibling-checkout build dependencies and application build properties recompiling the shared DLL. [Ownership, provenance and remaining extraction](SharedUiFoundation.md).

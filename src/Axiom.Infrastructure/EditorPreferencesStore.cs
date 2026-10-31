@@ -20,6 +20,16 @@ public sealed class EditorPreferencesStore(string stateRoot)
             throw new IOException("Editor preferences are invalid.");
         }
 
+        if (value.ToolbarCommands is null || value.ToolbarCommands.Length > 1000)
+        {
+            throw new IOException("Toolbar preferences are invalid.");
+        }
+        var toolbarIds = value.ToolbarCommands.Length == 0 ? [] : value.ToolbarCommands.Split(',');
+        if (toolbarIds.Any(string.IsNullOrWhiteSpace) || toolbarIds.Distinct(StringComparer.Ordinal).Count() != toolbarIds.Length)
+        {
+            throw new IOException("Toolbar command IDs must be nonempty and unique.");
+        }
+
         return value;
     }
 
