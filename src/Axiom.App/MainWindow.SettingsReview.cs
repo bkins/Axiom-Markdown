@@ -91,6 +91,26 @@ public sealed partial class MainWindow
                 _folder = capturedFolder;
             }
             tab.Editor.CaretOffset = caret;
+            var paletteOperation = _sharedCommands.ExecuteAsync("application.palette");
+            var paletteWindow = OwnedWindows.OfType<WorkbenchCommandPaletteWindow>().Single();
+            paletteWindow.Search.Text = "application.settings";
+            await Task.Delay(50);
+            var settingsAvailable = paletteWindow.Results.ItemCount == 1 && paletteWindow.RunButton.IsEnabled;
+            paletteWindow.CancelButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await paletteOperation;
+            checks["SharedPaletteSearchCancelRetainsEditorState"] = settingsAvailable && tab.Session.Text == text && tab.Session.IsDirty == dirty
+                                                                     && tab.Editor.CaretOffset == caret;
+            var previousFont = _preferences.FontSize;
+            paletteOperation = _sharedCommands.ExecuteAsync("application.palette");
+            paletteWindow = OwnedWindows.OfType<WorkbenchCommandPaletteWindow>().Single();
+            paletteWindow.Search.Text = "view.fontLarger";
+            await Task.Delay(50);
+            paletteWindow.RunButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await paletteOperation;
+            checks["SharedPaletteSelectionUsesHostCommand"] = _preferences.FontSize == previousFont + 1
+                                                              && new EditorPreferencesStore(_paths.Root).Load().FontSize == _preferences.FontSize
+                                                              && tab.Session.Text == text && tab.Session.IsDirty == dirty;
+
 
         }
         finally

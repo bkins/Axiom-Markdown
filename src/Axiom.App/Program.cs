@@ -8,10 +8,17 @@ internal static class Program
 {
     internal static string? StartupDocument { get; private set; }
     internal static string? ProbeRoot { get; private set; }
+    internal static string? PaletteProbeRoot { get; private set; }
 
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--palette-probe")
+        {
+            PaletteProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(PaletteProbeRoot)) throw new IOException("Choose a fresh palette evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(PaletteProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--review-probe")
         {
             ProbeRoot = Path.GetFullPath(args[1]);

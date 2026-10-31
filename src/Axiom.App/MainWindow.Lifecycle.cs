@@ -71,6 +71,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (Program.PaletteProbeRoot is { } paletteProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await PaletteReviewProbe.RunAsync(this, paletteProbe));
+            return;
+        }
         if (Program.ProbeRoot is { } probe)
         {
             Dispatcher.UIThread.Post(async () => await ReviewProbe.RunAsync(this, probe));

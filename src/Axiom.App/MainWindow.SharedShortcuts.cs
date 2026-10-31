@@ -6,7 +6,8 @@ public sealed partial class MainWindow
 {
     private static readonly IReadOnlyDictionary<string, string?> StandardShortcuts = new Dictionary<string, string?>
     {
-        ["document.new"]           = "Ctrl+N"
+        ["application.palette"]    = "Ctrl+Shift+P"
+      , ["document.new"]           = "Ctrl+N"
       , ["document.open"]          = "Ctrl+O"
       , ["document.save"]          = "Ctrl+S"
       , ["document.saveAll"]       = "Ctrl+Shift+S"

@@ -92,3 +92,5 @@ Development shared UI: both editions use the same System/Light/Dark palette and 
 
 
 Development shared commands: the Format menu and editor context menu expose bold, italic, strikethrough, inline code, links, paragraphs, headings 1–3, bullet/number/task lists, fenced code, tables, horizontal rules, callouts and hard line breaks. Changes use the current unsaved buffer and support Undo. Unavailable commands explain their reason; an old folder context cannot apply its action to another folder. Markdown also exposes Cut/Copy/Paste/Select all and Refresh folder through the common command binding.
+
+In development builds, choose **File → Command palette** or press **Ctrl+Shift+P**. Search by command name or ID; available shortcuts and reasons for unavailable actions appear in the results. Run or Enter invokes the selection; Cancel or Escape returns to your work. Searching and canceling do not edit or save the document. If the editor source changes while the palette is open, reopen it before applying an editor action.

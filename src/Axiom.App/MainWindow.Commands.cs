@@ -19,6 +19,7 @@ namespace Axiom.App;
 
 public sealed partial class MainWindow
 {
+    private Task _activeOperation = Task.CompletedTask;
     private readonly WorkbenchCommandRegistry _sharedCommands = new(Enum.GetNames<OptionalFeature>());
     private WorkbenchMenuBuilder _sharedMenuBuilder = null!;
     private WorkbenchCommandPresenter _sharedPresenter = null!;
@@ -39,11 +40,13 @@ public sealed partial class MainWindow
                 , string           commandId
                 , string           label
                 , Func<Task>       action
-                , OptionalFeature? feature = null)
+                , OptionalFeature? feature = null
+                , bool             ownsBusy = true)
         {
+            Func<Task> execute = ownsBusy ? () => RunAsync(action) : action;
             _sharedCommands.Register(new WorkbenchCommand(commandId
                                                        , label
-                                                       , () => RunAsync(action)
+                                                       , execute
                                                        , () => GetMenuAvailability(commandId, feature)
                                                        , feature?.ToString()));
             _sharedMenuBuilder.AddAction(group, commandId);
@@ -57,6 +60,7 @@ public sealed partial class MainWindow
         {
             if (_folder is { } root) await SetFolderAsync(root);
         });
+        Item(file, "application.palette", "Command palette…     Ctrl+Shift+P", ShowCommandPaletteAsync, ownsBusy: false);
         Item(file, "document.save", "Save     Ctrl+S", () => SaveAsync(Current, false));
         Item(file, "document.saveAs", "Save As…", () => SaveAsync(Current, true));
         Item(file, "document.saveAll", "Save all     Ctrl+Shift+S", SaveAllAsync);
@@ -235,10 +239,12 @@ public sealed partial class MainWindow
             return;
         }
 
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _activeOperation = completion.Task;
         _busy = true;
-        RefreshFeatureMenus();
         try
         {
+            RefreshFeatureMenus();
             await action();
         }
         catch (OperationCanceledException)
@@ -256,6 +262,7 @@ public sealed partial class MainWindow
         finally
         {
             _busy = false;
+            completion.TrySetResult();
             RefreshFeatureMenus();
         }
     }
