@@ -1,6 +1,8 @@
 # Axiom.Ui
 
 One maintained Avalonia UI component source for Axiom and Axiom Markdown. Version
+0.7.0 shares the transactional shortcut editor, contributed gesture labels and
+optional shortcut validation rules. Host storage and final policy remain separate. Version
 0.6.0 adds the shared searchable command palette, contributed bindings/availability
 and selection-only modal behavior. Version
 0.5.0 adds common menu/button/context command binding, attached host contributions,

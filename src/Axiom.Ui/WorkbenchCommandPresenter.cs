@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.LogicalTree;
 
 namespace Axiom.Ui;
@@ -106,8 +107,14 @@ public sealed class WorkbenchCommandPresenter : AvaloniaObject
     private static void Refresh(WorkbenchCommandBinding binding)
     {
         var availability = binding.Command.Availability();
+        var shortcut = binding.Command.Shortcut?.Invoke();
+        if (binding.Control is MenuItem item && binding.Command.Shortcut is not null)
+        {
+            item.InputGesture = shortcut is null ? null : KeyGesture.Parse(shortcut);
+        }
         binding.Control.IsEnabled = availability.Enabled;
-        ToolTip.SetTip(binding.Control, availability.Enabled ? binding.AvailableTip : availability.Reason);
+        var availableTip = shortcut is null ? binding.AvailableTip : (binding.AvailableTip ?? binding.Command.Title) + " — " + shortcut;
+        ToolTip.SetTip(binding.Control, availability.Enabled ? availableTip : availability.Reason);
         AutomationProperties.SetHelpText(binding.Control, availability.Reason);
     }
 }
