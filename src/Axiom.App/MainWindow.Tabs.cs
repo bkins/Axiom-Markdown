@@ -71,6 +71,7 @@ public sealed partial class MainWindow
         };
         WireEditorContextMenu(tab);
         WireAuthoringInput(tab);
+        _previewScrollSynchronization.Attach(editor);
         _items.Add(tab);
         ApplyRememberedTabOrder();
         _tabs.SelectedItem = tab;
@@ -81,6 +82,7 @@ public sealed partial class MainWindow
 
     private void ActivateCurrent()
     {
+        _previewScrollSynchronization?.Reset();
         if (!_cyclingTabSelection) _tabHistory.Cancel();
         _editorHost.Content     = Current?.Editor;
         _viewMode.SelectedIndex = Current?.ViewMode ?? 0;
@@ -117,6 +119,7 @@ public sealed partial class MainWindow
         }
 
         _tabHistory.Cancel();
+        _previewScrollSynchronization.Detach(tab.Editor);
         _items.Remove(tab);
         await _state.DeleteDraftAsync(tab.Session.DraftKey);
         if (_items.Count == 0)

@@ -19,10 +19,17 @@ internal static class Program
     internal static string? SymbolProbeRoot { get; private set; }
     internal static string? PreviewSettingsProbeRoot { get; private set; }
     internal static string? PreviewLocationProbeRoot { get; private set; }
+    internal static string? ScrollSyncProbeRoot { get; private set; }
 
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--scroll-sync-probe")
+        {
+            ScrollSyncProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(ScrollSyncProbeRoot)) throw new IOException("Choose a fresh synchronized-scroll evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(ScrollSyncProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--preview-location-probe")
         {
             PreviewLocationProbeRoot = Path.GetFullPath(args[1]);

@@ -1,14 +1,14 @@
 {
-  "package": "Axiom.Ui.0.18.0.nupkg",
-  "version": "0.18.0",
-  "informationalVersion": "0.18.0+706b228d326f",
+  "package": "Axiom.Ui.0.19.1.nupkg",
+  "version": "0.19.1",
+  "informationalVersion": "0.19.1+a641259475af",
   "sourceRepository": "https://github.com/bkins/Axiom-Markdown",
-  "sourceCommit": "706b228d326f0603ac2ee4c33dd9274fbdf1b76f",
-  "sha256": "C7BDD0C89C266B40FBB10033EEFA226F6B707A4BD31BF6AFACE1DBA9C733A5D0",
+  "sourceCommit": "a641259475af9d99e1010c27c788fa1ca505f1f7",
+  "sha256": "E62155C705DEF940A07E761C10E837541F224B4F69C7CEA7DD25A761162C8900",
   "files": [
     {
       "path": "src/Axiom.Ui/Axiom.Ui.csproj",
-      "sha256": "345F34E68E08E6B5BB5AAA1C1EC23B315AEB3D7F067386F757251954DA35D719"
+      "sha256": "1B79B3F4EF8AC59524F28F772481FC9809F4CEB749CF82611810386C2F2E03B0"
     },
     {
       "path": "src/Axiom.Ui/IWorkbenchCommandSource.cs",
@@ -16,7 +16,7 @@
     },
     {
       "path": "src/Axiom.Ui/README.md",
-      "sha256": "48089C7C187DB12A831A03F5C6FBBF5934A14BDD8E0A1C9D78AB68BD4616270D"
+      "sha256": "D5DFBE0B28D680564108B439D348C087A5171A64783AF0EAF3B93BABB476895B"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchAppearance.cs",
@@ -165,6 +165,26 @@
     {
       "path": "src/Axiom.Ui/WorkbenchPreviewLocation.cs",
       "sha256": "7A54B65624FE366AD535734ACB5FDF085FBE631749218C1EDC266EC124F4749A"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPreviewScrollContext.cs",
+      "sha256": "1658BB53270DAB57604F680A6A2A2D37FA3369FB21A9AF8FC42ACC68D8E327A3"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPreviewScrollController.cs",
+      "sha256": "C5828B27B18466EDB7F4751216974F175C7D7675BB587A8E4C6A0C4F0AE850DE"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPreviewScrollPresentation.cs",
+      "sha256": "CF159FC1C22AA6AA2D9992F18436DB4C9974091EBB70831BE216C293FE25ADC4"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPreviewScrollScript.cs",
+      "sha256": "1072B9857336A5E72B207E5AC289A0B5B2C8C2DF50FAD22E697174379E8E5A46"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPreviewScrollSnapshot.cs",
+      "sha256": "DB5EB699B83BE9DC8E435B24F3D9437C4FBAA621816C5B5FFC3A925F9529F9AE"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchPreviewValues.cs",

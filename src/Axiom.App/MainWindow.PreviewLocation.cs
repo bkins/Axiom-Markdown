@@ -34,6 +34,10 @@ public sealed partial class MainWindow
         if (ReferenceEquals(Current, tab) && tab.Token == token && tab.Structure?.SourceText == tab.Session.Text)
         {
             _previewLocationToken = result?.Trim().Trim('"') == "true" ? token : null;
+            if (_previewLocationToken is not null && _previewScrollSynchronization is { Enabled: true } synchronization && _viewMode.SelectedIndex == 0)
+            {
+                synchronization.EditorScrollPending = true;
+            }
             RefreshFeatureMenus();
         }
     }

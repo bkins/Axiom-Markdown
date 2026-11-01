@@ -21,6 +21,7 @@ public sealed partial class MainWindow
       , new("document.open", "Open document", "Open document")
       , new("document.save", "Save", "Save document")
       , new("view.reading", "Reading mode", "Toggle reading mode")
+      , new("view.scrollSync", "Synchronized scrolling", "Toggle synchronized scrolling")
       , new("view.previewAtCaret", "Preview at caret", "Show preview at editor caret")
       , new("application.settings", "Settings", "Application settings")
     ];
@@ -32,6 +33,7 @@ public sealed partial class MainWindow
         _toolbarControls.Add("document.save", CommandIconButton("document.save", "Save document", "Save document", "save"));
         _readingMode = CommandIconButton("view.reading", "Toggle reading mode", "Toggle reading mode", "eye");
         _toolbarControls.Add("view.reading", _readingMode);
+        _toolbarControls.Add("view.scrollSync", CommandIconButton("view.scrollSync", "Toggle synchronized scrolling", "Synchronize split editor and preview scrolling", "sync"));
         _toolbarControls.Add("view.previewAtCaret", CommandIconButton("view.previewAtCaret", "Show preview at editor caret", "Navigate preview to the caret's Markdown block", "target"));
         _toolbarControls.Add("application.settings", CommandIconButton("application.settings", "Application settings", "Editor and appearance settings", "settings"));
         _sideCommandHost.Child = new ScrollViewer

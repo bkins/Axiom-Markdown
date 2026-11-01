@@ -138,6 +138,7 @@ public sealed partial class MainWindow
            , ApplyUpdateAsync
            , OptionalFeature.Updates);
         var view = Group("_View");
+        Item(view, "view.scrollSync", "Toggle synchronized scrolling", TogglePreviewScrollAsync);
         Item(view, "view.previewAtCaret", "Show preview at editor caret", PreviewAtCaretAsync);
         Item(view, "navigation.nextTab", "Next document tab", () => CycleDocumentTabAsync(1));
         Item(view, "navigation.previousTab", "Previous document tab", () => CycleDocumentTabAsync(-1));
@@ -295,6 +296,10 @@ public sealed partial class MainWindow
     {
         _sharedMenuBuilder?.Refresh();
         _sharedPresenter?.Refresh();
+        if (_previewScrollSynchronization is { } synchronization && _toolbarControls.TryGetValue("view.scrollSync", out var toggle))
+        {
+            WorkbenchPreviewScrollPresentation.Apply(toggle, synchronization.Enabled);
+        }
     }
 
     private WorkbenchCommandAvailability GetMenuAvailability(string commandId, OptionalFeature? feature)

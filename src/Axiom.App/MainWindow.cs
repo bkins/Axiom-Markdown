@@ -105,6 +105,7 @@ public sealed partial class MainWindow : Window
         _documents = new(_files, _state, _state);
         _html      = new(Path.Combine(_paths.Root, "PreviewHtml"));
         BuildUserInterface();
+        InitializePreviewSynchronization();
         WirePreviewEvents();
         WireLifecycleEvents();
     }

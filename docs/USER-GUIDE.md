@@ -160,3 +160,7 @@ Apply saves the choices. Reset editor defaults stages preview defaults too; Canc
 Choose **View > Show preview at editor caret**, use the command palette, or click the target-shaped **Preview at caret** toolbar button. It brings the caret's Markdown block into view without moving your source caret or selection, changing Undo or saving the document. Show the preview and let the current document render first; stale or hidden previews are unavailable.
 
 New default toolbars include the action. Existing saved toolbar choices remain yours; use Customize toolbar to enable the new item or reset the toolbar defaults.
+
+### Synchronized editor and preview scrolling
+
+In split view, choose View > Synchronize editor and preview scrolling, use the command palette, or use the synchronization toolbar button. When enabled, scrolling the editor positions the corresponding preview block, and scrolling the preview positions the editor at its source. The toggle starts off for a new session; turn it off for independent reading. Reading mode pauses synchronization. Scrolling does not move the caret, replace the selection, save the document or change Undo history. The preview must finish rendering the current document before synchronization resumes. Existing customized toolbars keep their choices; toolbar customization can add the synchronization button.
