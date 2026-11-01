@@ -70,3 +70,4 @@ required to build/run either host. Package publication is separate from applicat
 release publication. Both hosts must validate a common component update before it
 is handed off as synchronized UI behavior.
 0.19.1 also invalidates in-flight replies when synchronization is disabled, toggled or reset, even if the document token remains the same.
+0.20.0 adds generic location-history bookkeeping with host-owned target validation, document opening and source/preview restore. Existing host collections can be adapted without changing other contributors.
