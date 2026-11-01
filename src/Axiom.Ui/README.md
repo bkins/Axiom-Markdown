@@ -24,6 +24,10 @@ placement/visibility and the customization dialog. Host services, preferences an
 available command contributions remain separate. ENH-280 extraction and ENH-281
 parity delivery are still in progress.
 
+Version 0.11.0 adds a typed recent-document picker. Hosts supply labels, selected
+values and history-only remove/clear callbacks; opening and missing-file policy
+remain in each host. Help appears only when a host supplies its action.
+
 The library references Avalonia only. Hosts supply command callbacks, installed
 capabilities, contextual availability and policy decisions. Missing capabilities
 are not registered and empty groups are omitted. Unavailable commands stay visible
