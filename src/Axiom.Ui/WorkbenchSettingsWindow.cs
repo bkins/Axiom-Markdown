@@ -18,6 +18,7 @@ public class WorkbenchSettingsWindow : Window
     public StackPanel Body { get; } = new() { Spacing = 10 };
     public Func<WorkbenchAppearanceValues, object?>? ApplySelection { get; set; }
     public WorkbenchToolbarSettings? ToolbarSettings { get; private set; }
+    public WorkbenchEditorFields? EditorFields { get; private set; }
 
     public WorkbenchSettingsWindow(string                    title
                                  , WorkbenchAppearanceValues values
@@ -59,7 +60,11 @@ public class WorkbenchSettingsWindow : Window
 
     public Button AddAction(string label, Action action)
     {
-        var button = new Button { Content = label, Margin = new Thickness(0, 0, 8, 6) };
+        var button = new Button
+                     {
+                         Content = label
+                       , Margin  = new Thickness(0, 0, 8, 6)
+                     };
         button.Click += (_, _) => action();
         _actions.Children.Add(button);
         return button;
@@ -69,6 +74,27 @@ public class WorkbenchSettingsWindow : Window
     {
         _help = help;
         AddAction("Help / F1", help);
+    }
+
+    public void ConfigureEditor(WorkbenchEditorValues values)
+    {
+        if (EditorFields is not null) throw new InvalidOperationException("Editor settings are already configured.");
+        EditorFields = new WorkbenchEditorFields(values);
+        Body.Children.Add(EditorFields);
+    }
+
+    public void ConfigureEditorReset(decimal               fontSize
+                                   , bool                  wordWrap
+                                   , WorkbenchEditorValues values
+                                   , Action?               resetHostEditor = null)
+    {
+        AddAction("Reset editor defaults", () =>
+        {
+            Fields.FontSize.Value     = fontSize;
+            Fields.WordWrap.IsChecked = wordWrap;
+            EditorFields?.SetValues(values);
+            resetHostEditor?.Invoke();
+        });
     }
 
     public void ConfigureToolbar(IReadOnlyList<WorkbenchToolbarCommand> commands

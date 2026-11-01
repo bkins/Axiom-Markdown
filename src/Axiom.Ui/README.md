@@ -24,6 +24,10 @@ placement/visibility and the customization dialog. Host services, preferences an
 available command contributions remain separate. ENH-280 extraction and ENH-281
 parity delivery are still in progress.
 
+Version 0.15.0 adds common editor-option fields, staged reset and an AvaloniaEdit
+visual adapter/line-ending marker. Both hosts already use this exact editor
+dependency; text transformations and storage remain host services.
+
 Version 0.14.0 adds shared offline Help topic/search/results/action controls and
 passage navigation. Hosts supply edition-specific content, search, rendering and
 browser policy; resize and walkthrough controls require their backing actions.
@@ -39,7 +43,7 @@ Version 0.11.0 adds a typed recent-document picker. Hosts supply labels, selecte
 values and history-only remove/clear callbacks; opening and missing-file policy
 remain in each host. Help appears only when a host supplies its action.
 
-The library references Avalonia only. Hosts supply command callbacks, installed
+The library references Avalonia and its AvaloniaEdit UI adapter. Hosts supply command callbacks, installed
 capabilities, contextual availability and policy decisions. Missing capabilities
 are not registered and empty groups are omitted. Unavailable commands stay visible
 with a reason; invocation reevaluates availability. Hosts still enforce policy and
