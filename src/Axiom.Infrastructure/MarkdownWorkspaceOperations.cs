@@ -165,8 +165,8 @@ public sealed class MarkdownWorkspaceOperations
                                                                                                                                        , StringComparison.OrdinalIgnoreCase);
     }
 
-    private static void ValidateAncestors(string root
-                                        , string path)
+    internal static void ValidateAncestors(string root
+                                         , string path)
     {
         var current = path;
         while (WorkspacePathBoundary.Contains(root, current, includeRoot: true))

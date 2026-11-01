@@ -249,3 +249,7 @@ Share action-row collapse/toggle presentation; host commands retain file context
 ## ENH-315 tool rail registration boundary
 
 Share scrollable registered tool presentation and live availability; keep panel factories, lazy services, mode/persistence and failure policy with edition hosts. Markdown registers its actual right-pane tools plus reset, and Full retains its existing module list. Omit an empty rail column and reject stale removed contributions; native probes must provide isolated child state independently of their selector flags. General unknown CLI rejection is captured separately as ENH-316.
+
+## ENH-317 saved-tab move boundary
+
+Share owned/open drag-session validation and keep file policy in edition hosts. Markdown reviews the saved file's hash, confirms exact paths and performs a non-overwriting byte-preserving move; it updates the session path without replacing the editor document or saving source. Preserve relative links as written and report that limit explicitly. Full retains its reference-repair/reconciliation service; no Full-only management browser is imported. Physical gesture acceptance and exact-candidate review remain separate.

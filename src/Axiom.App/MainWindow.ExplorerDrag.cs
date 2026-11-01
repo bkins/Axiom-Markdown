@@ -43,7 +43,9 @@ public sealed partial class MainWindow
         _folderFiles.AddHandler(DragDrop.DragLeaveEvent, (_, _) => ClearExplorerDropTarget());
         _explorerScrollTimer.Tick += (_, _) =>
         {
-            if (_explorerDragToken is null || _folder != _explorerDragRoot || _explorerScrollViewer is null)
+            var explorerOwned = _explorerDragToken is not null && _folder == _explorerDragRoot;
+            var tabOwned = _tabDragController?.ActiveSession?.Context is TabFolderDragContext context && context.WorkspaceRoot is not null && WorkspacePathBoundary.Comparer.Equals(context.WorkspaceRoot, _folder);
+            if ((!explorerOwned && !tabOwned) || _busy || _closing || _explorerScrollViewer is null)
             {
                 _explorerScrollTimer.Stop();
                 return;
@@ -130,6 +132,11 @@ public sealed partial class MainWindow
             return null;
         }
 
+        return ExplorerDropTargetFolder(eventArgs);
+    }
+
+    private static string? ExplorerDropTargetFolder(DragEventArgs eventArgs)
+    {
         var item = ExplorerItem(eventArgs.Source);
         return item is null ? "" : item.DataContext is WorkspaceTreeNode { IsDocument: false } folder ? folder.RelativePath : null;
     }
@@ -158,10 +165,14 @@ public sealed partial class MainWindow
     {
         eventArgs.Handled = true;
         ClearExplorerDropTarget();
-        var folder = ExplorerDropFolder(eventArgs);
-        eventArgs.DragEffects = folder is not null && CanDropExplorerItem(folder) ? DragDropEffects.Move : DragDropEffects.None;
+        var tabPayload = eventArgs.DataTransfer.Contains(WorkbenchTabDragController<EditorTab>.Format);
+        var tabSession = tabPayload ? FindTabFolderSession(eventArgs) : null;
+        var folder = tabPayload ? tabSession is null ? null : ExplorerDropTargetFolder(eventArgs) : ExplorerDropFolder(eventArgs);
+        var valid = folder is not null && (tabPayload ? tabSession is not null && CanDropSavedTab(tabSession.Source, folder) : CanDropExplorerItem(folder));
+        eventArgs.DragEffects = valid ? DragDropEffects.Move : DragDropEffects.None;
         if (eventArgs.DragEffects != DragDropEffects.Move)
         {
+            if (tabPayload) _status.Text = "Use a saved clean Markdown tab and an available destination folder; nothing was moved.";
             return;
         }
 
@@ -172,7 +183,7 @@ public sealed partial class MainWindow
             _explorerDropTarget.IsExpanded = true;
         }
 
-        _status.Text          = "Move into " + (folder!.Length == 0 ? "workspace root" : folder) + " — confirmation follows on drop.";
+        _status.Text          = (tabPayload ? "Move saved tab into " : "Move into ") + (folder!.Length == 0 ? "workspace root" : folder) + " — confirmation follows on drop.";
         _explorerScrollViewer = _folderFiles.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
         if (_explorerScrollViewer is not { } scroll)
         {
@@ -191,10 +202,20 @@ public sealed partial class MainWindow
                                   , DragEventArgs eventArgs)
     {
         eventArgs.Handled = true;
-        var folder = ExplorerDropFolder(eventArgs);
+        var tabPayload = eventArgs.DataTransfer.Contains(WorkbenchTabDragController<EditorTab>.Format);
+        var tabSession = tabPayload ? FindTabFolderSession(eventArgs) : null;
+        var folder = tabPayload ? tabSession is null ? null : ExplorerDropTargetFolder(eventArgs) : ExplorerDropFolder(eventArgs);
         var node = _explorerDragNode;
-        var valid = folder is not null && CanDropExplorerItem(folder);
+        var valid = folder is not null && (tabPayload ? tabSession is not null && CanDropSavedTab(tabSession.Source, folder) : CanDropExplorerItem(folder));
         ClearExplorerDropTarget();
+        if (tabPayload)
+        {
+            if (valid && folder is not null && tabSession?.Context is TabFolderDragContext context)
+            {
+                await RunAsync(() => MoveSavedTabIntoFolderAsync(tabSession.Source, folder, context));
+            }
+            return;
+        }
         if (!valid || node is null)
         {
             return;

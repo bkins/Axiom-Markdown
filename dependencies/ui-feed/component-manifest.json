@@ -1,14 +1,14 @@
 {
-  "package": "Axiom.Ui.0.28.1.nupkg",
-  "version": "0.28.1",
-  "informationalVersion": "0.28.1+f86dd8035c95",
+  "package": "Axiom.Ui.0.29.0.nupkg",
+  "version": "0.29.0",
+  "informationalVersion": "0.29.0+0074f25eab97",
   "sourceRepository": "https://github.com/bkins/Axiom-Markdown",
-  "sourceCommit": "f86dd8035c9587b6bfa195793069073a91d008ed",
-  "sha256": "92CCFB080098ED8FC0D263169B36C77FF0D7B2F38FDA6E4B0C304A8CA32996BA",
+  "sourceCommit": "0074f25eab972cd9012ed80fe46beb01a0ead117",
+  "sha256": "09617CBE9EB54983D7B15F3F4F2DE82D6E84FF1BE39F6AE17DA93664B1E14648",
   "files": [
     {
       "path": "src/Axiom.Ui/Axiom.Ui.csproj",
-      "sha256": "9848B55507C7B6C0B001AE3FAA78AC0FF21291FFA87365202B96DA052AFB04D5"
+      "sha256": "12021E21FD38CB72D0529AA7C985780F25D4FD624DF1E29C2F632AC60D523F62"
     },
     {
       "path": "src/Axiom.Ui/IWorkbenchCommandSource.cs",
@@ -16,7 +16,7 @@
     },
     {
       "path": "src/Axiom.Ui/README.md",
-      "sha256": "DEE3DB8E514BC0373DFFC885BA249AF692777D6A24B3064FB0ECAAFF7CFB5F93"
+      "sha256": "992AECAF6531AD577E4E93DA6E7485843F3CF635E576D1EB60F9FFCEB0D81758"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchActionRow.cs",
@@ -268,7 +268,7 @@
     },
     {
       "path": "src/Axiom.Ui/WorkbenchTabDragController.cs",
-      "sha256": "F4D814F45923E62D4F0DD91173043867F26913F9D66AAFC9C8DB0C5E70C49FEE"
+      "sha256": "4AAD176C5E98A7252F40379242B1ABD8EF3BC2A67B3A3C4D3040F4C5CD81788D"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchTabDragOptions.cs",
@@ -280,7 +280,7 @@
     },
     {
       "path": "src/Axiom.Ui/WorkbenchTabDragState.cs",
-      "sha256": "C90F213A48D35E8178F5B92C56C5C35DED12C122B3D2AA5D61A3F8BBA6A3F202"
+      "sha256": "3F296988B86F65FCE6FB98C207E38A34F3C56960D03D9AEDEDEB7D4D93794104"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchTabHeader.cs",

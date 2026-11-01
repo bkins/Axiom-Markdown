@@ -24,13 +24,14 @@ public sealed partial class MainWindow
     {
         var options = new WorkbenchTabDragOptions<EditorTab>(() => !_busy && !_closing
                                                           , _items.Contains
-                                                          , _ => _folder
+                                                          , tab => new TabFolderDragContext(_folder, tab.Session.Path)
                                                           , (source, target) => RunAsync(() =>
                                                             {
                                                                 MoveTab(source, _items.IndexOf(target));
                                                                 return Task.CompletedTask;
                                                             })
-                                                          , error => _status.Text = "Tab drag did not complete: " + error.Message);
+                                                          , error => _status.Text = "Tab drag did not complete: " + error.Message
+                                                          , _ => ClearExplorerDropTarget());
         _tabDragController = new WorkbenchTabDragController<EditorTab>(_tabs, options);
     }
 

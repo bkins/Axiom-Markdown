@@ -218,3 +218,11 @@ Zen and Presentation temporarily hide this row. Exiting restores your expanded/c
 ### Tool rail
 
 The right edge offers registered tools: document outline, folder content search, the offline User Guide and Reset pane layout. Outline and search share the right pane; Help temporarily overlays them. Reset restores the normal pane defaults while retaining documents and the editor/reading choice. Unavailable actions are disabled with an explanation. The rail scrolls when space is short, and its buttons support keyboard focus. It occupies no column when no tools are registered. Full Axiom retains its additional backed modules in the same shared rail; those modules are not added to Markdown.
+
+### Move a saved tab into a workspace folder
+
+Drag a saved Markdown tab onto a folder in Workspace Files, or onto the tree's blank workspace-root area, to move its saved file. Dragging onto another tab continues to reorder tabs. The folder receives target feedback and the drop asks you to confirm the exact source and destination. Cancel leaves the file and open document in place.
+
+Save the source tab and resolve its conflicts first. Unsaved tabs, existing destination names, linked paths, application state and version-control metadata are refused. A source changed outside Axiom after review is refused without overwriting a destination. The move preserves the saved file's bytes and the open editor document, selection, Undo/Redo, reading choice and tab order. Recent-document and tab-order paths follow the move; unrelated dirty tabs remain open without being saved.
+
+Relative links are retained as written and may need adjustment after a move. This workflow does not provide Full Axiom's reference-repair or deleted-document management browser. Physical drag/drop gestures and screen-reader/DPI acceptance remain part of exact-candidate review.
