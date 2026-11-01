@@ -73,6 +73,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (Program.StructureProbeRoot is { } structureProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await StructureReviewProbe.RunAsync(this, structureProbe));
+            return;
+        }
         if (Program.LocalLinksProbeRoot is { } localLinksProbe)
         {
             Dispatcher.UIThread.Post(async () => await LocalLinksReviewProbe.RunAsync(this, localLinksProbe));
@@ -281,6 +286,7 @@ public sealed partial class MainWindow
         _previewTimer.Tick += (_, _) =>
         {
             _previewTimer.Stop();
+            RefreshOutline();
             RenderPreview();
         };
         _protectTimer.Tick += async (_, _) =>

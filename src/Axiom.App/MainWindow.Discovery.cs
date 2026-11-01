@@ -127,15 +127,7 @@ public sealed partial class MainWindow
     private void BuildOutlinePane()
     {
         AutomationProperties.SetName(_outline, "Document outline");
-        _outline.ItemTemplate = new FuncDataTemplate<DocumentHeading>((heading, _) => new TextBlock
-                                                                                      {
-                                                                                          Text         = heading.Text
-                                                                                        , Margin       = new Thickness((heading.Level - 1) * 12
-                                                                                                                     , 4
-                                                                                                                     , 0
-                                                                                                                     , 4)
-                                                                                        , TextTrimming = TextTrimming.CharacterEllipsis
-                                                                                      });
+        WorkbenchOutlinePresentation.Apply<DocumentHeading>(_outline, heading => heading.Text, heading => heading.Level);
         _outline.SelectionChanged += (_, _) =>
         {
             if (_outline.SelectedItem is not DocumentHeading heading || Current is not { } tab)
@@ -143,15 +135,16 @@ public sealed partial class MainWindow
                 return;
             }
 
-            if (tab.Structure?.SourceText != tab.Session.Text)
+            if (!ReferenceEquals(tab, _outlineOwner) || _outlineSource != tab.Session.Text)
             {
                 RefreshOutline();
+                _status.Text = "Outline refreshed after document changes. Choose a current heading.";
                 return;
             }
 
             tab.Editor.ScrollToLine(heading.Source.LineNumber);
             tab.Editor.TextArea.Caret.Offset = heading.Source.Offset;
-            tab.Editor.Focus();
+            tab.Editor.TextArea.Focus();
         };
         var close = ActionButton("×", ToggleOutlineAsync);
         AutomationProperties.SetName(close, "Close document outline");
@@ -199,5 +192,4 @@ public sealed partial class MainWindow
         return Task.CompletedTask;
     }
 
-    private void RefreshOutline() => _outline.ItemsSource = Current?.Structure?.Headings;
 }

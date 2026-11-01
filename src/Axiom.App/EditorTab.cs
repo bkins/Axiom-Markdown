@@ -27,5 +27,6 @@ internal sealed class EditorTab(DocumentSession session
     internal Dictionary<string, string> RemoteImages { get; } = new(StringComparer.Ordinal);
     internal SanitizedPreview? Report { get; set; }
     internal DocumentStructure? Structure { get; set; }
+    internal DocumentStructure? LiveStructure { get; set; }
     internal int ViewMode { get; set; }
 }

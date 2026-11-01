@@ -22,10 +22,17 @@ internal static class Program
     internal static string? ScrollSyncProbeRoot { get; private set; }
     internal static string? LocationHistoryProbeRoot { get; private set; }
     internal static string? LocalLinksProbeRoot { get; private set; }
+    internal static string? StructureProbeRoot { get; private set; }
 
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--structure-probe")
+        {
+            StructureProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(StructureProbeRoot)) throw new IOException("Choose a fresh structure evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(StructureProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--local-links-probe")
         {
             LocalLinksProbeRoot = Path.GetFullPath(args[1]);

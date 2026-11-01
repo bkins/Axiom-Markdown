@@ -31,7 +31,7 @@ public sealed partial class MainWindow
             _previewLocationToken = null;
             _previewScrollSynchronization?.Reset();
             tab.Token     = Guid.NewGuid().ToString("N");
-            tab.Structure = new MarkdownStructureService().Parse(tab.Session.Text);
+            tab.Structure = GetLiveStructure(tab);
             RefreshOutline();
             tab.Report               = _renderer.RenderWithReport(tab.Session.Text
                                                                 , tab.Session.Path

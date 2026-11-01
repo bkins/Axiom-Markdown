@@ -1,14 +1,14 @@
 {
-  "package": "Axiom.Ui.0.21.0.nupkg",
-  "version": "0.21.0",
-  "informationalVersion": "0.21.0+31cad219bc70",
+  "package": "Axiom.Ui.0.22.0.nupkg",
+  "version": "0.22.0",
+  "informationalVersion": "0.22.0+c02bd6fdbb79",
   "sourceRepository": "https://github.com/bkins/Axiom-Markdown",
-  "sourceCommit": "31cad219bc704fcadfe24e0a182d102078391822",
-  "sha256": "FF03434B848BFC99238BA26213EB12BFF4DB35B1BA58B5C0BB5AE0A9BE26C817",
+  "sourceCommit": "c02bd6fdbb79c8512c59888122e1fdfd55b50eb8",
+  "sha256": "3C19CDDF38EEF720029F0F513CBB6C3402889C6F1A37AF104C807FEC0C46F5A7",
   "files": [
     {
       "path": "src/Axiom.Ui/Axiom.Ui.csproj",
-      "sha256": "BA337215A77149F9207B70379C8B1EA487CE3748822A7556B2D366A7725C535F"
+      "sha256": "F56850D97C0B22B0F246731551E5863A639CEEF0EE85BEF511BD8581A8B59463"
     },
     {
       "path": "src/Axiom.Ui/IWorkbenchCommandSource.cs",
@@ -16,7 +16,7 @@
     },
     {
       "path": "src/Axiom.Ui/README.md",
-      "sha256": "B652D8729C18B5418E53E53AE77B595C302ACF84F6D827E85530244F7B4C4E83"
+      "sha256": "D455396465CF3BEA8FD78FCCBBAFF17079A8D0A1C9133DF81C11EBAEA2CF9A7A"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchAppearance.cs",
@@ -159,6 +159,10 @@
       "sha256": "4BE9E7BBF5CEFB0AFD151774F28D70F5F54285A5A7E675A4EB4713F44A52769B"
     },
     {
+      "path": "src/Axiom.Ui/WorkbenchOutlinePresentation.cs",
+      "sha256": "122095459075C91BB94AF657AF2094B58736D52B8986F13CC8CB195BD29D345A"
+    },
+    {
       "path": "src/Axiom.Ui/WorkbenchPalette.cs",
       "sha256": "F8E3192B981E62AD1D870C81F30EC3231E8B9CAA5DBF99170BF3F587420C9B97"
     },
@@ -233,6 +237,14 @@
     {
       "path": "src/Axiom.Ui/WorkbenchStatusBar.cs",
       "sha256": "761EEBE8279CA0360056CBEB309A32680E8CC5D063B6930B2D5C19AF7C84A544"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchStructureBrowserWindow.cs",
+      "sha256": "CA9DB7A095C555F0637C4537C963193954392859CA17F5D9DA50F5CA0B3CE8A0"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchStructureRow.cs",
+      "sha256": "1013D31AD3CF5BD8FCA2E03B94D2514A9AD25022B4A9D9D18DC011B607C162E3"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchStyles.axaml",

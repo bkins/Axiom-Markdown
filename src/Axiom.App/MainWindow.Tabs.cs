@@ -89,6 +89,7 @@ public sealed partial class MainWindow
         _editorHost.Content     = Current?.Editor;
         _viewMode.SelectedIndex = Current?.ViewMode ?? 0;
         ApplyView();
+        RefreshOutline();
         RenderPreview();
         if (Current is { } tab)
         {
