@@ -241,3 +241,7 @@ Shared tests cover hidden-pane geometry, finite fallbacks, split clamping and in
 ## ENH-313 focused-view presentation boundary
 
 Use shared accessible exit/page controls and preview key script while keeping each host's mode restoration and token policy local. Markdown computes temporary effective layout over persisted pane/per-tab choices; entering/exiting does not save preferences or edit document buffers. Full retains its existing snapshot behavior. Physical input and exact-candidate acceptance remain separate.
+
+## ENH-314 contextual row command ownership
+
+Share action-row collapse/toggle presentation; host commands retain file context and safeguards. Markdown's row and context menu consume one captured contribution list rather than duplicating action definitions. Recheck root/target/busy state at execution, preserve captured targets and keep file services responsible for dirty/conflict, path and confirmation rules.

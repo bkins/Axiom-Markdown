@@ -206,3 +206,11 @@ The next session restores pane sizes and visibility. This does not reopen docume
 View offers FullScreen (F11 toggles), Zen, Presentation and Exit focused/full-screen view. Zen shows the active source; Presentation shows Preview with Previous page and Next page. Both hide the tabs, navigator and toolbars while retaining a visible Exit view — Esc button and the status footer. Escape and F11 also work inside Preview. Fullscreen changes the window state while retaining the workbench.
 
 These modes are temporary. Exit restores the preceding window/layout and editor/reading choice, side-toolbar placement and open Help pane. Pane sizes, saved preferences, source, selection, Undo and protected unsaved work remain independent. Presentation returns to the preceding editor scroll position. Opening Help, search, settings or the main menu exits the temporary mode to expose those controls; page buttons scroll only the current preview. A restart uses the normal workbench.
+
+### Contextual file-action row
+
+The down arrow beside the main toolbar shows file actions; the up arrow hides the entire row, including its separator. View > Show or hide file actions and the command palette offer the same toggle. The row starts collapsed and remembers your choice. Its toggle stays on the top toolbar when other commands move to the side.
+
+The row names its target. Select a file or folder in Workspace Files for its available actions; without a selection, the actions create a new file/folder in the workspace or refresh it. Files additionally offer Open and Duplicate. The row and right-click menu use the same actions and confirmations. A button keeps its captured target, and a changed workspace or missing target prevents execution. Save affected documents and resolve conflicts before moving, duplicating or recycling. Copy path copies text; a file clipboard workflow remains separate.
+
+Zen and Presentation temporarily hide this row. Exiting restores your expanded/collapsed choice. Changing the row does not save Markdown, alter selection or clear Undo.

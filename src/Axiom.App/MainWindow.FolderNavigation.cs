@@ -76,6 +76,7 @@ public sealed partial class MainWindow
         FileFilter.UpdateStatus(matches.Length);
         if (previous is not null) _folderFiles.SelectedItem = FindFolderNode(tree, previous.RelativePath, previous.IsDocument);
         RevealActiveFolderDocument();
+        RefreshFileActionRow();
     }
 
     private static void ExpandFilteredTree(IEnumerable<WorkspaceTreeNode> nodes)

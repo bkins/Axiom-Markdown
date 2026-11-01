@@ -122,55 +122,14 @@ public sealed partial class MainWindow
     private ContextMenu BuildExplorerContextMenu(WorkspaceTreeNode? node)
     {
         var menu = new ContextMenu();
-        var capturedFolder = _folder;
-        void Add(string commandId, string title, Func<Task> action)
+        var commands = BuildExplorerCommands(node);
+        var source = new WorkbenchCommandSource(id => commands.FirstOrDefault(command => command.Id == id));
+        var presenter = new WorkbenchCommandPresenter(source);
+        foreach (var command in commands)
         {
-            menu.Items.Add(ContextAction(commandId, title, action, () =>
-            {
-                var available = capturedFolder is not null && string.Equals(capturedFolder, _folder, StringComparison.OrdinalIgnoreCase)
-                                && !_busy && !_closing;
-                return new WorkbenchCommandAvailability(available, available ? null : "Open the same folder and finish the current operation first.");
-            }));
+            if (command.Id is "workspace.manage.rename" or "workspace.copyPath") menu.Items.Add(new Separator());
+            menu.Items.Add(presenter.CreateMenuItem(command.Id)!);
         }
-
-        if (node is { IsDocument: true })
-        {
-            Add("workspace.openItem", "Open", () => OpenExplorerNodeAsync(node));
-        }
-
-        Add("workspace.createDocument", "New file…", () => CreateExplorerItemAsync(node, false));
-        Add("workspace.manage.createfolder", "New folder…", () => CreateExplorerItemAsync(node, true));
-        if (node is not null)
-        {
-            menu.Items.Add(new Separator());
-            Add("workspace.manage.rename", "Rename…", () => RenameExplorerItemAsync(node));
-            Add("workspace.manage.move", "Move…", () => ChooseExplorerMoveAsync(node));
-            if (node.IsDocument)
-            {
-                Add("workspace.manage.duplicate", "Duplicate…", () => DuplicateExplorerDocumentAsync(node));
-            }
-
-            Add("workspace.manage.recycle", "Recycle…", () => RecycleExplorerItemAsync(node));
-            menu.Items.Add(new Separator());
-            Add("workspace.copyPath", "Copy path"
-              , async () =>
-            {
-                if (Clipboard is { } clipboard)
-                {
-                    await clipboard.SetTextAsync(Path.Combine(_folder!, node.RelativePath));
-                }
-            });
-            Add("workspace.showInExplorer", "Show in File Explorer", () => RevealExplorerItemAsync(node));
-        }
-
-        Add("workspace.refresh", "Refresh"
-          , async () =>
-        {
-            if (_folder is { } root)
-            {
-                await SetFolderAsync(root);
-            }
-        });
         return menu;
     }
 }

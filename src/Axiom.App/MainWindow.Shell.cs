@@ -101,6 +101,8 @@ public sealed partial class MainWindow
         ToolTip.SetTip(_mainMenuButton, "Main menu — F10; Alt+F/E/M/T/V/H opens a section");
         _menuButtons.Add(_mainMenuButton);
         commands.Children.Insert(0, _mainMenuButton);
+        InitializeFileActionRow();
+        commands.Children.Add(_fileActionToggle);
         ApplyToolbarPreferences();
         var titleRegion = new Border
                           {

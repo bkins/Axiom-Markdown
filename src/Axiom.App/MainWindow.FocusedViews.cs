@@ -47,6 +47,7 @@ public sealed partial class MainWindow
     private void ApplyFocusedViewLayout()
     {
         if (_focusedView is not (FocusedViewMode.Zen or FocusedViewMode.Presentation)) return;
+        _fileActionRow.ApplyVisibility(_preferences.ShowWorkspaceActions, suppressed: true);
         _commandBar.IsVisible = _sideCommandHost.IsVisible = _tabs.IsVisible = false;
         _sidebar.IsVisible = _outlineHost.IsVisible = _helpHost.IsVisible = _contentSearchHost.IsVisible = _toolRail.IsVisible = false;
         _splitters[0].IsVisible = _splitters[1].IsVisible = false;
@@ -71,6 +72,7 @@ public sealed partial class MainWindow
         _commandBar.IsVisible = _tabs.IsVisible = _toolRail.IsVisible = true;
         _helpHost.IsVisible = _focusedHelpVisible;
         ApplyToolbarPreferences();
+        RefreshFileActionRow();
         ApplyShellLayout();
         ApplyView();
         Dispatcher.UIThread.Post(() =>

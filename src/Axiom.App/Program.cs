@@ -26,12 +26,19 @@ internal static class Program
     internal static string? ContentSearchProbeRoot { get; private set; }
     internal static string? DensityProbeRoot { get; private set; }
     internal static string? PaneLayoutProbeRoot { get; private set; }
+    internal static string? FileActionsProbeRoot { get; private set; }
     internal static string? FocusedViewsProbeRoot { get; private set; }
     internal static bool PaneLayoutProbeRestart { get; private set; }
 
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--file-actions-probe")
+        {
+            FileActionsProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(FileActionsProbeRoot)) throw new IOException("Choose a fresh file-action evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(FileActionsProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--focused-views-probe")
         {
             FocusedViewsProbeRoot = Path.GetFullPath(args[1]);

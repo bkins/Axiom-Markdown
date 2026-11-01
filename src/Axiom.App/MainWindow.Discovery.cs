@@ -76,6 +76,7 @@ public sealed partial class MainWindow
                                                  , new Binding(nameof(WorkspaceTreeNode.IsExpanded)) { Mode = BindingMode.TwoWay })
                                     }
                                 });
+        _folderFiles.SelectionChanged += (_, _) => RefreshFileActionRow();
         _folderFiles.DoubleTapped += async (_, _) =>
         {
             if (!_suppressExplorerOpen)

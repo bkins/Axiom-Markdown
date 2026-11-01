@@ -42,6 +42,7 @@ public sealed partial class MainWindow
             new EditorPreferencesStore(_paths.Root).Save(_preferences);
         }
 
+        RefreshFileActionRow();
         ApplyFocusedViewLayout();
         RenderPreview();
     }
@@ -56,6 +57,8 @@ public sealed partial class MainWindow
 
     private void ApplyShellColors(WorkbenchPalette palette)
     {
+        _fileActionRow.Background      = palette.Surface;
+        _fileActionRow.BorderBrush     = palette.Border;
         _commandBar.Background         = palette.Surface;
         _sideCommandHost.Background    = palette.Surface;
         _commandBar.BorderBrush        = palette.Border;

@@ -71,7 +71,7 @@ public sealed partial class MainWindow
         _documentGrid.Children.Add(_preview);
         Grid.SetColumn(_preview, 2);
         InitializeFocusedViews();
-        root.Compose([_focusedViewBar, commands, _noticeBar], _statusBar, _sideCommandHost, _workbench);
+        root.Compose([_focusedViewBar, commands, _fileActionRow, _noticeBar], _statusBar, _sideCommandHost, _workbench);
         Content = root;
         SizeChanged += (_, _) => ApplyShellLayout();
         AutomationProperties.SetName(_notice, "Preview content changes and external resources");

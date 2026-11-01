@@ -143,6 +143,7 @@ public sealed partial class MainWindow
             var title = mode == FocusedViewMode.Standard ? "Exit focused/full-screen view" : "Enter " + mode + " view";
             Item(view, "view.mode." + mode.ToString().ToLowerInvariant(), title, () => SetFocusedViewAsync(mode));
         }
+        Item(view, "view.fileActions", "Show or hide file actions", ToggleFileActionRowAsync);
         Item(view, "view.resetLayout", "Reset pane layout", ResetPaneLayoutAsync);
         Item(view, "view.mode.compact", "Toggle compact workbench spacing", () =>
         {
@@ -311,6 +312,7 @@ public sealed partial class MainWindow
 
     private void RefreshFeatureMenus()
     {
+        RefreshFileActionRow();
         _sharedMenuBuilder?.Refresh();
         _sharedPresenter?.Refresh();
         if (_previewScrollSynchronization is { } synchronization && _toolbarControls.TryGetValue("view.scrollSync", out var toggle))

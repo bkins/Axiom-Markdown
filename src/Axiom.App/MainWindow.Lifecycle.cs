@@ -74,6 +74,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (Program.FileActionsProbeRoot is { } fileActionsProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await FileActionsReviewProbe.RunAsync(this, fileActionsProbe));
+            return;
+        }
         if (Program.FocusedViewsProbeRoot is { } focusedViewsProbe)
         {
             Dispatcher.UIThread.Post(async () => await FocusedViewsReviewProbe.RunAsync(this, focusedViewsProbe));
