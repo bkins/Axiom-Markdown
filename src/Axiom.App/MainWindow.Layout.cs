@@ -12,11 +12,8 @@ public sealed partial class MainWindow
     {
         _editorHost.IsVisible                    = _viewMode.SelectedIndex != 2;
         _preview.IsVisible                       = _viewMode.SelectedIndex != 1;
-        _documentGrid.ColumnDefinitions[0].Width = _viewMode.SelectedIndex == 2 ? new GridLength(0) : new GridLength(1
-                                                                                                                   , GridUnitType.Star);
-        _documentGrid.ColumnDefinitions[1].Width = new GridLength(_viewMode.SelectedIndex == 0 ? 5 : 0);
-        _documentGrid.ColumnDefinitions[2].Width = _viewMode.SelectedIndex == 1 ? new GridLength(0) : new GridLength(1
-                                                                                                                   , GridUnitType.Star);
+        WorkbenchPaneGeometry.ApplyEditorSplit(_documentGrid, _editorHost.IsVisible, _preview.IsVisible, _paneLayout.EditorFraction);
+        if (_splitters.Count > 2) _splitters[2].IsVisible = _editorHost.IsVisible && _preview.IsVisible;
         RefreshDocumentChrome();
         RefreshFeatureMenus();
     }
@@ -50,14 +47,14 @@ public sealed partial class MainWindow
         BuildStatusBar();
         _sidebar.Child = BuildFileNavigator();
         _workbench.Children.Add(_sidebar);
-        _workbench.Children.Add(ShellSplitter(1));
+        _workbench.Children.Add(ShellSplitter(1, "Resize file navigator"));
         var documents = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
         documents.Children.Add(_tabs);
         documents.Children.Add(_documentGrid);
         Grid.SetRow(_documentGrid, 1);
         _workbench.Children.Add(documents);
         Grid.SetColumn(documents, 2);
-        _workbench.Children.Add(ShellSplitter(3));
+        _workbench.Children.Add(ShellSplitter(3, "Resize tool pane"));
         BuildOutlinePane();
         _workbench.Children.Add(_outlineHost);
         Grid.SetColumn(_outlineHost, 4);
@@ -69,11 +66,12 @@ public sealed partial class MainWindow
         _workbench.Children.Add(_toolRail);
         Grid.SetColumn(_toolRail, 5);
         _documentGrid.Children.Add(_editorHost);
-        _documentGrid.Children.Add(ShellSplitter(1));
+        _documentGrid.Children.Add(ShellSplitter(1, "Resize editor and preview"));
         _documentGrid.Children.Add(_preview);
         Grid.SetColumn(_preview, 2);
         root.Compose([commands, _noticeBar], _statusBar, _sideCommandHost, _workbench);
         Content = root;
+        SizeChanged += (_, _) => ApplyShellLayout();
         AutomationProperties.SetName(_notice, "Preview content changes and external resources");
         AutomationProperties.SetName(_folderFiles, "Markdown files in open folder");
         AutomationProperties.SetName(_tabs, "Open Markdown documents");

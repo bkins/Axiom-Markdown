@@ -32,6 +32,7 @@ public sealed partial class MainWindow
             _status.Text = "Default editor preferences used: " + error.Message;
         }
 
+        LoadPaneLayout();
         InitializeTabOrder();
         InitializeShortcutBindings();
         ApplyPreferences(save: false);
@@ -73,6 +74,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (Program.PaneLayoutProbeRoot is { } paneLayoutProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await PaneLayoutReviewProbe.RunAsync(this, paneLayoutProbe, Program.PaneLayoutProbeRestart));
+            return;
+        }
         if (Program.DensityProbeRoot is { } densityProbe)
         {
             Dispatcher.UIThread.Post(async () => await DensityReviewProbe.RunAsync(this, densityProbe));

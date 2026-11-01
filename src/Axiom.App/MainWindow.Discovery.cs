@@ -185,12 +185,16 @@ public sealed partial class MainWindow
 
     private Task ToggleOutlineAsync()
     {
+        var replacingPane = _contentSearchShown || _helpHost.IsVisible;
+        _contentSearchShown = false;
+        _helpHost.IsVisible = false;
         _preferences = _preferences with
 
         {
-            ShowOutline = !_preferences.ShowOutline
+            ShowOutline = replacingPane || !_preferences.ShowOutline
         };
         ApplyPreferences();
+        PersistPaneLayout();
         return Task.CompletedTask;
     }
 

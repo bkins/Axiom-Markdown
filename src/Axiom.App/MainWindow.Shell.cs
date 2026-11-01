@@ -137,15 +137,18 @@ public sealed partial class MainWindow
         return button;
     }
 
-    private GridSplitter ShellSplitter(int column)
+    private GridSplitter ShellSplitter(int column, string accessibleName)
     {
         var splitter = new GridSplitter
                        {
                            Width               = 5
                          , HorizontalAlignment = HorizontalAlignment.Stretch
                          , ResizeDirection     = GridResizeDirection.Columns
+                         , ResizeBehavior      = GridResizeBehavior.PreviousAndNext
                        };
         Grid.SetColumn(splitter, column);
+        AutomationProperties.SetName(splitter, accessibleName);
+        WirePaneSplitter(splitter);
         _splitters.Add(splitter);
         return splitter;
     }
@@ -161,14 +164,20 @@ public sealed partial class MainWindow
         WorkbenchWindowChrome.Apply(this, _captionButtons, _preferences.CompactTitleBar);
         _sidebar.IsVisible                    = _preferences.ShowFileNavigator;
         _splitters[0].IsVisible               = _preferences.ShowFileNavigator;
-        _workbench.ColumnDefinitions[0].Width = new GridLength(_preferences.ShowFileNavigator ? 280 : 0);
+        var available = Math.Max(620, Bounds.Width - (_helpHost.IsVisible ? WorkbenchPaneGeometry.HelpWidth(_helpWidth, Bounds.Width) : 0));
+        var navigatorWidth = WorkbenchPaneGeometry.SidebarWidth(_paneLayout.NavigatorWidth, available);
+        _workbench.ColumnDefinitions[0].Width = new GridLength(_preferences.ShowFileNavigator ? navigatorWidth : 0);
         _workbench.ColumnDefinitions[1].Width = new GridLength(_preferences.ShowFileNavigator ? 5 : 0);
         var showToolPane = _preferences.ShowOutline || _helpHost.IsVisible || _contentSearchShown;
         _contentSearchHost.IsVisible           = _contentSearchShown && !_helpHost.IsVisible;
         _outlineHost.IsVisible                = _preferences.ShowOutline && !_helpHost.IsVisible && !_contentSearchShown;
         _splitters[1].IsVisible               = showToolPane;
         _workbench.ColumnDefinitions[3].Width = new GridLength(showToolPane ? 5 : 0);
-        _workbench.ColumnDefinitions[4].Width = new GridLength(_helpHost.IsVisible ? Math.Clamp(_helpWidth, 280, Math.Max(280, Bounds.Width - 550)) : _contentSearchShown ? 320 : _preferences.ShowOutline ? 250 : 0);
+        var sidebarWidth = _preferences.ShowFileNavigator ? navigatorWidth : 0;
+        var toolWidth = _helpHost.IsVisible ? WorkbenchPaneGeometry.HelpWidth(_helpWidth, Bounds.Width)
+            : _contentSearchShown ? WorkbenchPaneGeometry.ToolWidth(_paneLayout.SearchWidth, available, sidebarWidth)
+            : _preferences.ShowOutline ? WorkbenchPaneGeometry.ToolWidth(_paneLayout.OutlineWidth, available, sidebarWidth, minimum: 200) : 0;
+        _workbench.ColumnDefinitions[4].Width = new GridLength(toolWidth);
         foreach (var button in _menuButtons)
         {
             button.Classes.Set("quiet-menu", _preferences.MenuStyle == MenuStyle.Quiet);

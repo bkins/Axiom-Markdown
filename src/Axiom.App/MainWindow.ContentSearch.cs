@@ -42,6 +42,7 @@ public sealed partial class MainWindow
         {
             _contentSearchShown = false;
             ApplyShellLayout();
+            PersistPaneLayout();
             Current?.Editor.TextArea.Focus();
         };
         _contentSearch.Results.SelectionChanged += (_, _) => RefreshFeatureMenus();
@@ -57,6 +58,7 @@ public sealed partial class MainWindow
         _contentSearchShown = true;
         _helpHost.IsVisible = false;
         ApplyShellLayout();
+        PersistPaneLayout();
         _contentSearchHost.UpdateLayout();
         await Dispatcher.UIThread.InvokeAsync(() => _contentSearch.Query.Focus(), DispatcherPriority.Loaded);
     }

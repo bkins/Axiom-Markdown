@@ -194,3 +194,9 @@ Markdown's Close button hides the search pane while retaining its query/results 
 Settings offers Compact workbench spacing in both editions. Markdown edition also provides View > Toggle compact workbench spacing and the command palette action; Full Axiom retains its existing compact-density viewing command. Choose normal or compact spacing and Apply to save the preference. Cancel leaves it unchanged.
 
 Compact spacing reduces toolbar padding and tab-label size in top and side placements. The source editor's font setting is independent. Switching density does not change documents, caret/selection, Undo or toolbar visibility/order. The preference is retained for the next session.
+
+### Pane resizing, saved layout and reset
+
+Markdown edition retains file-navigator, outline, content-search and Help widths plus the editor/preview split ratio. Resize a splitter with the pointer or its Left/Right keys; finishing the resize saves the layout. Hiding a pane, changing editor/preview mode or switching tabs keeps the preferred size. Outline and search keep independent widths. Help temporarily uses the tool area and returns to the previous primary pane when closed.
+
+The next session restores pane sizes and visibility. This does not reopen documents or persist search queries/results. Smaller windows constrain the effective widths while retaining preferred sizes. Choose View > Reset pane layout to restore pane defaults and an equal editor/preview split; the current editor mode, document contents, dirty buffers, Undo and presentation choices remain intact. Full Axiom retains its existing layout storage and reset command through the same geometry helpers.

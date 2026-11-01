@@ -60,8 +60,14 @@ public sealed partial class MainWindow
         var choice = await window.ShowDialog<MarkdownPreferences?>(this);
         if (choice is not null)
         {
+            if (choice.ShowOutline && !current.ShowOutline)
+            {
+                _contentSearchShown = false;
+                _helpHost.IsVisible = false;
+            }
             _preferences = choice;
             ApplyPreferences();
+            PersistPaneLayout();
         }
     }
 }

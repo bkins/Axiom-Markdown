@@ -138,6 +138,7 @@ public sealed partial class MainWindow
            , ApplyUpdateAsync
            , OptionalFeature.Updates);
         var view = Group("_View");
+        Item(view, "view.resetLayout", "Reset pane layout", ResetPaneLayoutAsync);
         Item(view, "view.mode.compact", "Toggle compact workbench spacing", () =>
         {
             _preferences = _preferences with { CompactWorkbench = !_preferences.CompactWorkbench };
@@ -168,6 +169,7 @@ public sealed partial class MainWindow
                 ShowFileNavigator = !_preferences.ShowFileNavigator
             };
             ApplyPreferences();
+            PersistPaneLayout();
             return Task.CompletedTask;
         });
         Item(view, "view.split", "Split editor and preview"

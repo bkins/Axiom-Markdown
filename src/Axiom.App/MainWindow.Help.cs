@@ -36,8 +36,9 @@ public sealed partial class MainWindow
             Current?.Editor.TextArea.Focus();
         }, delta =>
         {
-            _helpWidth = Math.Clamp(_helpWidth + delta, 280, Math.Max(280, Bounds.Width - 550));
+            _helpWidth = WorkbenchPaneGeometry.HelpWidth(_helpWidth + delta, Bounds.Width);
             ApplyShellLayout();
+            PersistPaneLayout();
         });
         _helpHost.Child = _helpPanel;
         _helpHost.IsVisible = true;

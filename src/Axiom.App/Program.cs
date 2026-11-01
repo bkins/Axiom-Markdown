@@ -25,10 +25,30 @@ internal static class Program
     internal static string? StructureProbeRoot { get; private set; }
     internal static string? ContentSearchProbeRoot { get; private set; }
     internal static string? DensityProbeRoot { get; private set; }
+    internal static string? PaneLayoutProbeRoot { get; private set; }
+    internal static bool PaneLayoutProbeRestart { get; private set; }
 
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] is "--pane-layout-probe" or "--pane-layout-restart-probe")
+        {
+            PaneLayoutProbeRoot = Path.GetFullPath(args[1]);
+            PaneLayoutProbeRestart = args[0] == "--pane-layout-restart-probe";
+            if (!PaneLayoutProbeRestart && Directory.Exists(PaneLayoutProbeRoot)) throw new IOException("Choose a fresh pane-layout evidence directory.");
+            if (PaneLayoutProbeRestart)
+            {
+                var completed = Path.Combine(PaneLayoutProbeRoot, "phase-one.json");
+                var expected = Path.Combine(PaneLayoutProbeRoot, "expected-layout.json");
+                var result = Path.Combine(PaneLayoutProbeRoot, "phase-two.json");
+                var failure = Path.Combine(PaneLayoutProbeRoot, "phase-two-failure.txt");
+                if (!File.Exists(completed) || !File.Exists(expected)) throw new IOException("Pane restart requires completed owned phase-one evidence.");
+                if (File.Exists(result) || File.Exists(failure)) throw new IOException("Pane restart evidence already exists; choose a fresh phase-one directory.");
+                using var evidence = System.Text.Json.JsonDocument.Parse(File.ReadAllText(completed));
+                if (!evidence.RootElement.GetProperty("Passed").GetBoolean()) throw new IOException("Pane restart requires passing phase-one evidence.");
+            }
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(PaneLayoutProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--density-probe")
         {
             DensityProbeRoot = Path.GetFullPath(args[1]);
