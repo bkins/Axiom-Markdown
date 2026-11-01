@@ -6,6 +6,15 @@ namespace Axiom.Ui;
 
 public static class WorkbenchTreeNavigation
 {
+    public static void Focus(TreeView tree)
+    {
+        var containers = tree.GetVisualDescendants().OfType<TreeViewItem>().ToArray();
+        var selected = containers.FirstOrDefault(item => ReferenceEquals(item.DataContext, tree.SelectedItem));
+        if ((selected ?? containers.FirstOrDefault()) is { } target && target.Focus()) return;
+        tree.Focusable = true;
+        tree.Focus();
+    }
+
     public static bool ExpandAncestors<TNode>(IEnumerable<TNode>             nodes
                                             , TNode                          target
                                             , Func<TNode, IEnumerable<TNode>> children

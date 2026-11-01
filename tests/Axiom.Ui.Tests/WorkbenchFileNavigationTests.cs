@@ -20,7 +20,7 @@ public sealed class WorkbenchFileNavigationTests
         var filter = new WorkbenchFileFilter(query, panel, status, () =>
         {
             focusReturns++;
-            tree.Focus();
+            WorkbenchTreeNavigation.Focus(tree);
         });
         owner.Show();
         try
@@ -34,6 +34,7 @@ public sealed class WorkbenchFileNavigationTests
             Assert.True(status.IsVisible);
             Assert.Contains("2 matching documents", status.Text);
             Assert.Equal(1, focusReturns);
+            Assert.True(tree.IsKeyboardFocusWithin);
             filter.Show();
             var escape = new KeyEventArgs { Key = Key.Escape };
             filter.HandleKeyDown(escape);
