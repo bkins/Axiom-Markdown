@@ -119,3 +119,12 @@ Axiom.Ui 0.12.1+e9a88d884e12 owns WorkbenchFileFilter behavior and WorkbenchTree
 Markdown exposes Show filename filter with Ctrl+Shift+L and explicit Clear, retaining query when hidden. Refresh/F5 and tab/document activation reconcile the active saved file, expand its ancestors and select/bring it into view without stealing typing focus. A nonmatching query remains in place with hidden-file feedback. WorkspaceTreeNode now notifies expansion changes so realized containers update after tab activation. Original files, dirty source, selection, caret and Undo remain attached to their editor.
 
 Native red/green evidence in 0.12.0 showed that focusing the TreeView itself left focus empty on Escape. The immutable 0.12.1 fix focuses the selected realized item (with an empty-tree fallback); both hosts use that helper. The failed run is retained alongside the passing run. Source verification remains separate from physical input/DPI, human candidate and Security acceptance, ENH-282 preview and ENH-287 preference storage.
+
+
+## October 31, 2026 — shared authoring gesture routing (ENH-297)
+
+Axiom.Ui 0.13.0+7ea0d1618b3c supplies a small editor-target gesture classifier for Enter, Tab/Shift+Tab, Delete/Backspace and Shift+Enter. Ctrl/Alt/navigation/unrelated input remains with its existing owner. The shared UI layer owns no document parsing, transformations, editor implementation or persistence. Full maps classified gestures to its original list service, deletion, command-dispatched hard break and identity/rectangle/transition safeguards.
+
+Markdown attaches a tunnel handler to each retained editor TextArea. Only the current, focused, writable editor outside busy/closing and rectangular selection can apply the established list/hard-break transforms. Unchanged transforms leave native editing available. Changed transforms replace source in one Undo update and restore the returned selection; they never save the document. The existing list service retains canonical-identity and code-block safeguards. Full retains its own service and command policies.
+
+The isolated native Markdown probe exercises LF/CRLF unordered/ordered/task continuation, blank exit, ordered indentation/outdent, whole-item Delete/Backspace with renumbering, hard breaks including literal code, and single-step Undo. Shared classifier tests preserve editor-focus and modifier boundaries. Human physical input, exact-candidate, Security, ENH-282 preview and ENH-287 preference-storage gates remain separate.

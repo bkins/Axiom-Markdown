@@ -120,3 +120,10 @@ Choose **File > Recent documents…** or find Recent documents in the command pa
 Choose **File > Show filename filter** or press **Ctrl+Shift+L** to focus the filename query. The filter icon toggles its visibility. Hiding it, including with **Escape**, keeps the query and its visible status indicator; Escape returns focus to the file navigator. Use the **×** beside the query to clear it explicitly. Matching files retain their ancestor folders.
 
 **F5** or **Refresh folder** lists current files and reveals the active document without moving focus from the editor. Opening a file or switching tabs also selects its visible file-tree item and expands its ancestors. If the filter hides that file, the status explains it and retains the query. These navigation actions retain unsaved Markdown, caret, selection and Undo.
+
+
+## List-aware typing and hard breaks (development source)
+
+In a Markdown list, **Enter** continues its bullet or number; task-list continuation starts an unchecked item. Enter on an empty marker leaves the list. **Tab** nests a list item and **Shift+Tab** returns it to the parent level. Selecting whole ordered-list items and pressing **Delete** or **Backspace** removes them and renumbers following siblings. Ordinary text and code retain their normal editing behavior.
+
+**Shift+Enter** inserts a Markdown hard break (two spaces followed by a newline); inside fenced code it inserts a literal newline. Each list or hard-break action is one **Undo** step, retains the editor's selection/caret result, and leaves the document unsaved until you save it. The list transforms preserve LF/CRLF line endings.
