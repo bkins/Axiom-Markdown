@@ -26,6 +26,7 @@ internal static class Program
     internal static string? ContentSearchProbeRoot { get; private set; }
     internal static string? DensityProbeRoot { get; private set; }
     internal static string? PaneLayoutProbeRoot { get; private set; }
+    internal static string? ToolRailProbeRoot { get; private set; }
     internal static string? FileActionsProbeRoot { get; private set; }
     internal static string? FocusedViewsProbeRoot { get; private set; }
     internal static bool PaneLayoutProbeRestart { get; private set; }
@@ -33,6 +34,12 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--tool-rail-probe")
+        {
+            ToolRailProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(ToolRailProbeRoot)) throw new IOException("Choose a fresh tool-rail evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(ToolRailProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--file-actions-probe")
         {
             FileActionsProbeRoot = Path.GetFullPath(args[1]);

@@ -45,13 +45,7 @@ public sealed partial class MainWindow
                                                                              , 0)
                                              , Padding         = new Thickness(8)
                                            };
-    private readonly Border _toolRail = new()
-                                        {
-                                            BorderThickness = new Thickness(1
-                                                                          , 0
-                                                                          , 0
-                                                                          , 0)
-                                        };
+    private readonly WorkbenchToolRail _toolRail = new();
     private readonly WorkbenchFrame _workbench = new();
     private readonly ListBox _outline = new();
     private readonly TextBlock _statistics = new();
@@ -166,6 +160,8 @@ public sealed partial class MainWindow
     private void ApplyShellLayout()
     {
         WorkbenchWindowChrome.Apply(this, _captionButtons, _preferences.CompactTitleBar);
+        _toolRail.IsVisible = _toolRail.HasActions;
+        _workbench.ColumnDefinitions[5].Width = new GridLength(_toolRail.HasActions ? 44 : 0);
         _sidebar.IsVisible                    = _preferences.ShowFileNavigator;
         _splitters[0].IsVisible               = _preferences.ShowFileNavigator;
         var available = Math.Max(620, Bounds.Width - (_helpHost.IsVisible ? WorkbenchPaneGeometry.HelpWidth(_helpWidth, Bounds.Width) : 0));

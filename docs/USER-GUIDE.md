@@ -214,3 +214,7 @@ The down arrow beside the main toolbar shows file actions; the up arrow hides th
 The row names its target. Select a file or folder in Workspace Files for its available actions; without a selection, the actions create a new file/folder in the workspace or refresh it. Files additionally offer Open and Duplicate. The row and right-click menu use the same actions and confirmations. A button keeps its captured target, and a changed workspace or missing target prevents execution. Save affected documents and resolve conflicts before moving, duplicating or recycling. Copy path copies text; a file clipboard workflow remains separate.
 
 Zen and Presentation temporarily hide this row. Exiting restores your expanded/collapsed choice. Changing the row does not save Markdown, alter selection or clear Undo.
+
+### Tool rail
+
+The right edge offers registered tools: document outline, folder content search, the offline User Guide and Reset pane layout. Outline and search share the right pane; Help temporarily overlays them. Reset restores the normal pane defaults while retaining documents and the editor/reading choice. Unavailable actions are disabled with an explanation. The rail scrolls when space is short, and its buttons support keyboard focus. It occupies no column when no tools are registered. Full Axiom retains its additional backed modules in the same shared rail; those modules are not added to Markdown.

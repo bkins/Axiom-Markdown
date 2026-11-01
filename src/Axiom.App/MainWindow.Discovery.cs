@@ -168,20 +168,7 @@ public sealed partial class MainWindow
         content.Children.Add(header);
         content.Children.Add(_outline);
         _outlineHost.Child = content;
-        var outlineButton = IconButton("Toggle document outline"
-                                     , "Show or hide Markdown headings"
-                                     , "M4 5H20 M4 10H16 M4 15H20 M4 20H14"
-                                     , ToggleOutlineAsync);
-        var searchButton = CommandIconButton("view.contentSearch", "Search folder contents", "Search saved Markdown in the open folder", "search");
-        _toolRail.Child = new StackPanel
-                          {
-                              Margin   = new Thickness(4)
-                            , Children =
-                              {
-                                  outlineButton
-                                , searchButton
-                              }
-                          };
+        InitializeToolRail();
     }
 
     private Task ToggleOutlineAsync()

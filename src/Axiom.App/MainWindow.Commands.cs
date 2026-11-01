@@ -312,6 +312,7 @@ public sealed partial class MainWindow
 
     private void RefreshFeatureMenus()
     {
+        _toolRail.Refresh();
         RefreshFileActionRow();
         _sharedMenuBuilder?.Refresh();
         _sharedPresenter?.Refresh();

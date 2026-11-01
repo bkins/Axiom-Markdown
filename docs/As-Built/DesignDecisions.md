@@ -245,3 +245,7 @@ Use shared accessible exit/page controls and preview key script while keeping ea
 ## ENH-314 contextual row command ownership
 
 Share action-row collapse/toggle presentation; host commands retain file context and safeguards. Markdown's row and context menu consume one captured contribution list rather than duplicating action definitions. Recheck root/target/busy state at execution, preserve captured targets and keep file services responsible for dirty/conflict, path and confirmation rules.
+
+## ENH-315 tool rail registration boundary
+
+Share scrollable registered tool presentation and live availability; keep panel factories, lazy services, mode/persistence and failure policy with edition hosts. Markdown registers its actual right-pane tools plus reset, and Full retains its existing module list. Omit an empty rail column and reject stale removed contributions; native probes must provide isolated child state independently of their selector flags. General unknown CLI rejection is captured separately as ENH-316.
