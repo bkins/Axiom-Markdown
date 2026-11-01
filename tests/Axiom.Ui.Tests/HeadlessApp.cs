@@ -14,6 +14,10 @@ public sealed class HeadlessApp : Application
         Styles.Add(new FluentTheme());
         Styles.Add(new Avalonia.Markup.Xaml.Styling.StyleInclude(new Uri("avares://Axiom.Ui/"))
                    {
+                       Source = new Uri("avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml")
+                   });
+        Styles.Add(new Avalonia.Markup.Xaml.Styling.StyleInclude(new Uri("avares://Axiom.Ui/"))
+                   {
                        Source = new Uri("avares://Axiom.Ui/WorkbenchStyles.axaml")
                    });
     }

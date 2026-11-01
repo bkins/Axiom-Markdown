@@ -24,6 +24,10 @@ placement/visibility and the customization dialog. Host services, preferences an
 available command contributions remain separate. ENH-280 extraction and ENH-281
 parity delivery are still in progress.
 
+Version 0.19.0 adds the common synchronized-scroll controller, token-guarded
+user-scroll reader, native snapshot parsing and toggle presentation. Hosts retain
+reading/transition/current-document gates and render/reset policy.
+
 Version 0.18.0 adds the token-guarded source-block preview location script shared
 by explicit caret navigation and the original Full synchronization adapter.
 
