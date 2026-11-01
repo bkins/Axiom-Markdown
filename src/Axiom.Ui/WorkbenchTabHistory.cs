@@ -1,27 +1,27 @@
 namespace Axiom.Ui;
 
-public sealed class WorkbenchTabHistory<T> where T : class
+public sealed class WorkbenchTabHistory<TTab> where TTab : class
 {
-    private readonly List<T> _recent = [];
-    private T[]? _cycle;
+    private readonly List<TTab> _recent = [];
+    private TTab[]? _cycle;
     private int _cycleIndex;
 
     public bool IsCycling => _cycle is not null;
 
-    public void Remember(T active, IReadOnlyList<T> open)
+    public void Remember(TTab active, IReadOnlyList<TTab> open)
     {
         _recent.RemoveAll(tab => !Contains(open, tab) || ReferenceEquals(tab, active));
         if (Contains(open, active)) _recent.Insert(0, active);
     }
 
-    public T? Step(T active, IReadOnlyList<T> open, int direction)
+    public TTab? Step(TTab active, IReadOnlyList<TTab> open, int direction)
     {
         if (direction is not (-1 or 1)) throw new ArgumentOutOfRangeException(nameof(direction));
         if (open.Count < 2) return null;
         if (_cycle is null)
         {
             Remember(active, open);
-            _cycle = _recent.Concat(open).Distinct<T>(ReferenceEqualityComparer.Instance).ToArray();
+            _cycle = _recent.Concat(open).Distinct<TTab>(ReferenceEqualityComparer.Instance).ToArray();
             _cycleIndex = 0;
         }
         for (var attempt = 0; attempt < _cycle.Length; attempt++)
@@ -33,7 +33,7 @@ public sealed class WorkbenchTabHistory<T> where T : class
         return null;
     }
 
-    public void End(T? active, IReadOnlyList<T> open)
+    public void End(TTab? active, IReadOnlyList<TTab> open)
     {
         Cancel();
         if (active is not null) Remember(active, open);
@@ -50,7 +50,7 @@ public sealed class WorkbenchTabHistory<T> where T : class
         _recent.Clear();
     }
 
-    private static bool Contains(IReadOnlyList<T> open, T tab)
+    private static bool Contains(IReadOnlyList<TTab> open, TTab tab)
     {
         return open.Any(candidate => ReferenceEquals(candidate, tab));
     }

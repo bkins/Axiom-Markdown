@@ -1,6 +1,10 @@
 # Axiom.Ui
 
 One maintained Avalonia UI component source for Axiom and Axiom Markdown. Version
+0.10.0 shares scoped tab drag sessions, pointer threshold/close exclusions and
+drop validation/feedback. Hosts own ordering, persistence and file moves. Version
+0.10.0 shares scoped tab drag sessions, pointer thresholds/close exclusions,
+drop validation and feedback; hosts own reorder/persistence and file moves. Version
 0.9.0 shares the opaque-reference MRU/frozen-cycle tab history; hosts retain async
 selection and metadata/document guards. Version
 0.8.0 adds the common overflowing tab strip, tab header/identity/close surface and
