@@ -12,7 +12,11 @@ public sealed class WorkbenchToolRailTests
         var allowed = true;
         var invoked = 0;
         var rail = new WorkbenchToolRail();
-        rail.SetActions([new("outline", "Document outline", "≡", () => { invoked++; return Task.CompletedTask; }, () => new(allowed, "Busy"))]);
+        rail.SetActions([new("outline", "Document outline", "≡", () =>
+        {
+            invoked++;
+            return Task.CompletedTask;
+        }, () => new(allowed, "Busy"))]);
         Assert.True(rail.HasActions && rail.IsVisible);
         var button = Assert.Single(rail.Buttons);
         allowed = false;
