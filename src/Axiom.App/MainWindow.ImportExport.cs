@@ -57,7 +57,7 @@ public sealed partial class MainWindow
             return;
         }
 
-        var snapshot = new ExportSnapshot(tab.Session.Text, tab.Session.Path);
+        var snapshot = CaptureExportSnapshot(tab);
         var types = new[]
         {
             ("HTML", "html")

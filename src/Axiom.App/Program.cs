@@ -17,10 +17,17 @@ internal static class Program
     internal static string? HelpProbeRoot { get; private set; }
     internal static string? EditorOptionsProbeRoot { get; private set; }
     internal static string? SymbolProbeRoot { get; private set; }
+    internal static string? PreviewSettingsProbeRoot { get; private set; }
 
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--preview-settings-probe")
+        {
+            PreviewSettingsProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(PreviewSettingsProbeRoot)) throw new IOException("Choose a fresh preview-settings evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(PreviewSettingsProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--symbol-probe")
         {
             SymbolProbeRoot = Path.GetFullPath(args[1]);

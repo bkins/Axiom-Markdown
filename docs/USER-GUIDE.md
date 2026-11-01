@@ -146,3 +146,10 @@ Settings offers **Subtle current-line highlight**, **Show spaces, tabs and line 
 ### Insert symbols and emoji (development source)
 
 Choose **Format > Insert symbol or emoji** or find the command in the palette. Search by name or glyph, use Up/Down to select a result, then Enter or Insert. Escape/Cancel leaves the document unchanged. The complete glyph replaces the selected text and is one Undo step; insertion does not save the document. If the buffer changes while the picker is open, reopen it for the current source. Choose writable body text outside the document identity line.
+
+
+### Preview annotations and single line breaks (development source)
+
+Settings offers **Show Go to editor navigation in Preview** and optional source-line labels beside those links. Hiding navigation also hides its labels; the label preference is retained for later. **Preserve single line breaks in Preview and exports** chooses whether an ordinary single source newline is displayed as a line break. These choices change preview/export presentation, not Markdown text or saved line endings.
+
+Apply saves the choices. Reset editor defaults stages preview defaults too; Cancel keeps the previous values. Export captures both the current unsaved buffer and its line-break choice before asking for the output path.

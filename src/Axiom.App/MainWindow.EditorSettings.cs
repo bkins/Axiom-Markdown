@@ -18,9 +18,11 @@ public sealed partial class MainWindow
                        , RequestedThemeVariant = RequestedThemeVariant
                      };
         window.ConfigureEditor(new WorkbenchEditorValues(current.HighlightCurrentLine, current.ShowNonPrintingCharacters, current.TabWidth));
+        window.ConfigurePreview(new WorkbenchPreviewValues(current.ShowPreviewNavigation, current.ShowPreviewLineNumbers, current.PreserveLineBreaks));
         var defaults = new MarkdownPreferences();
         window.ConfigureEditorReset((decimal)defaults.FontSize, defaults.WordWrap
-                                  , new WorkbenchEditorValues(defaults.HighlightCurrentLine, defaults.ShowNonPrintingCharacters, defaults.TabWidth));
+                                  , new WorkbenchEditorValues(defaults.HighlightCurrentLine, defaults.ShowNonPrintingCharacters, defaults.TabWidth)
+                                  , previewValues: new WorkbenchPreviewValues(defaults.ShowPreviewNavigation, defaults.ShowPreviewLineNumbers, defaults.PreserveLineBreaks));
         window.ApplyButton.IsDefault = true;
         window.AddHelp(() => _ = ShowHelpAsync("settings", window));
         var navigator = new CheckBox { Content = "Show file navigator", IsChecked = current.ShowFileNavigator };
@@ -33,6 +35,7 @@ public sealed partial class MainWindow
         window.ApplySelection = values =>
         {
             var editor = window.EditorFields!.Read();
+            var preview = window.PreviewFields!.Read();
             return current with
                    {
                        Appearance                = Enum.Parse<AppearancePreference>(values.Theme)
@@ -41,6 +44,9 @@ public sealed partial class MainWindow
                      , HighlightCurrentLine      = editor.HighlightCurrentLine
                      , ShowNonPrintingCharacters = editor.ShowNonPrintingCharacters
                      , TabWidth                  = editor.TabWidth
+                     , ShowPreviewNavigation     = preview.ShowNavigation
+                     , ShowPreviewLineNumbers    = preview.ShowLineNumbers
+                     , PreserveLineBreaks        = preview.PreserveLineBreaks
                      , WordWrap                  = values.WordWrap
                      , CompactTitleBar           = values.CompactTitleBar
                      , ShowFileNavigator         = navigator.IsChecked == true

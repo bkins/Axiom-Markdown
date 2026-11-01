@@ -18,4 +18,7 @@ public sealed record MarkdownPreferences(AppearancePreference Appearance = Appea
     public bool HighlightCurrentLine { get; init; } = true;
     public bool ShowNonPrintingCharacters { get; init; }
     public int TabWidth { get; init; } = 4;
+    public bool ShowPreviewNavigation { get; init; } = true;
+    public bool ShowPreviewLineNumbers { get; init; }
+    public bool PreserveLineBreaks { get; init; } = true;
 }

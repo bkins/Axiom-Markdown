@@ -36,7 +36,10 @@ public sealed partial class MainWindow
                                                                 , _appearance
                                                                 , _folder
                                                                 , tab.Token
-                                                                , FeatureAccess.Evaluate(OptionalFeature.RemoteContent).Allowed ? tab.RemoteImages : null);
+                                                                , FeatureAccess.Evaluate(OptionalFeature.RemoteContent).Allowed ? tab.RemoteImages : null
+                                                                , showLineNumbers: _preferences.ShowPreviewLineNumbers
+                                                                , showNavigation: _preferences.ShowPreviewNavigation
+                                                                , preserveLineBreaks: _preferences.PreserveLineBreaks);
             _notice.Text             = tab.Report.Changes.Count > 0 ? $"Preview sanitized: {tab.Report.Changes.Count} type(s) of content removed or changed. Markdown source is unchanged." : "";
             _noticeDetails.IsVisible = tab.Report.Changes.Count > 0;
             var blocked = tab.Report.RemoteImages.Count(url => !tab.RemoteImages.ContainsKey(url) || !FeatureAccess.Evaluate(OptionalFeature.RemoteContent).Allowed);
