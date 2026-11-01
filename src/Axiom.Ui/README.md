@@ -74,3 +74,4 @@ is handed off as synchronized UI behavior.
 0.20.1 recognizes fixed Alt+Left/Alt+Right defaults through the shared shortcut router; those gestures remain reserved from user reassignment.
 0.21.0 shares the explicit wiki document-choice dialog. Candidates, root labels and actual navigation remain host-owned; no target is selected automatically and Cancel returns no path.
 0.22.0 shares hierarchy-aware outline row presentation and a typed read-only structure browser with common source-position/task labels. Hosts retain parsing, node identities and current-source navigation guards.
+0.23.0 shares saved-Markdown text-search query, actions, status and typed result rows. Enter/double-tap routes backed buttons; hosts retain search, cancellation, policy, result identity and document navigation. Unsupported Cancel/Close actions start hidden.
