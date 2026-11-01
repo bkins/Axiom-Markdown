@@ -28,4 +28,8 @@
               <Setter Property="CornerRadius" Value="18" />
               <Setter Property="BorderThickness" Value="1" />
             </Style>
+  <Style Selector="ListBox.workbench-tabs ListBoxItem"><Setter Property="CornerRadius" Value="6,6,0,0" /><Setter Property="Margin" Value="2,2,2,0" /><Setter Property="Padding" Value="7,2" /><Setter Property="MinHeight" Value="30" /><Setter Property="BorderThickness" Value="0,0,0,2" /></Style>
+  <Style Selector="ListBox.workbench-tabs ListBoxItem:selected"><Setter Property="BorderBrush" Value="#4F8EDC" /></Style>
+  <Style Selector="ListBox.workbench-tabs ListBoxItem.tab-drop"><Setter Property="BorderBrush" Value="#4F8EDC" /><Setter Property="BorderThickness" Value="2" /></Style>
+  <Style Selector="ListBox.workbench-tabs ListBoxItem:not(:selected)"><Setter Property="Background" Value="{DynamicResource SystemControlBackgroundBaseLowBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseMediumLowBrush}" /><Setter Property="BorderThickness" Value="1,1,1,2" /></Style>
 </Styles>
