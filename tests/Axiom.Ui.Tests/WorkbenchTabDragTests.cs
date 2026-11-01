@@ -5,6 +5,23 @@ namespace Axiom.Ui.Tests;
 public sealed class WorkbenchTabDragTests
 {
     [Fact]
+    public void OwnedOpenSourceCanTargetAFolderWithoutAnotherTab()
+    {
+        var source = new object();
+        var open = new List<object> { source };
+        var state = new WorkbenchTabDragState<object>();
+        var session = state.Begin(source, "workspace");
+        Assert.Same(session, state.FindSession(session.Token, true, open.Contains));
+        Assert.Null(state.FindSession("foreign", true, open.Contains));
+        Assert.Null(state.FindSession(session.Token, false, open.Contains));
+        open.Clear();
+        Assert.Null(state.FindSession(session.Token, true, open.Contains));
+        open.Add(source);
+        state.End();
+        Assert.Null(state.FindSession(session.Token, true, open.Contains));
+    }
+
+    [Fact]
     public void ForeignExpiredAndClosedTargetsCannotReuseAnOwnedDrag()
     {
         var source = new object();

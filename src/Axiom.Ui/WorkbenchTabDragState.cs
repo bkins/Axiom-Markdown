@@ -12,7 +12,12 @@ public sealed class WorkbenchTabDragState<TTab> where TTab : class
 
     public bool CanDrop(string? token, TTab target, bool canChange, Func<TTab, bool> isOpen)
     {
-        return canChange && Active is { } active && token == active.Token && isOpen(active.Source) && isOpen(target);
+        return FindSession(token, canChange, isOpen) is not null && isOpen(target);
+    }
+
+    public WorkbenchTabDragSession<TTab>? FindSession(string? token, bool canChange, Func<TTab, bool> isOpen)
+    {
+        return canChange && Active is { } active && token == active.Token && isOpen(active.Source) ? active : null;
     }
 
     public void End()

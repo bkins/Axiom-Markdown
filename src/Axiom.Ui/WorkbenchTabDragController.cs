@@ -20,6 +20,11 @@ public sealed class WorkbenchTabDragController<TTab> where TTab : class
 
     public WorkbenchTabDragSession<TTab>? ActiveSession => _state.Active;
 
+    public WorkbenchTabDragSession<TTab>? FindSession(string? token)
+    {
+        return _state.FindSession(token, _options.CanChange(), _options.IsOpen);
+    }
+
     public WorkbenchTabDragController(WorkbenchTabStrip strip, WorkbenchTabDragOptions<TTab> options)
     {
         ArgumentNullException.ThrowIfNull(strip);
