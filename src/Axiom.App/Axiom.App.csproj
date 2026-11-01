@@ -11,7 +11,7 @@
     <None Include="Assets/Terminal/THIRD-PARTY-NOTICES.txt" Link="ThirdPartyNotices/Terminal.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="Assets/Mermaid/THIRD-PARTY-NOTICES.txt" Link="ThirdPartyNotices/Mermaid.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <ProjectReference Include="../Axiom.Core/Axiom.Core.csproj" />
-    <PackageReference Include="Axiom.Ui" Version="[0.15.0]" />
+    <PackageReference Include="Axiom.Ui" Version="[0.16.0]" />
     <ProjectReference Include="../Axiom.Infrastructure/Axiom.Infrastructure.csproj" />
     <PackageReference Include="Avalonia" Version="12.1.0" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.0" />

@@ -73,6 +73,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (Program.SymbolProbeRoot is { } symbolProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await SymbolReviewProbe.RunAsync(this, symbolProbe));
+            return;
+        }
         if (Program.EditorOptionsProbeRoot is { } editorOptionsProbe)
         {
             Dispatcher.UIThread.Post(async () => await EditorOptionsReviewProbe.RunAsync(this, editorOptionsProbe));

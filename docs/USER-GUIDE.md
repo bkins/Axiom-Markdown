@@ -141,3 +141,8 @@ Use **−** and **+** to adjust the pane width for this session. **Close Help** 
 Settings offers **Subtle current-line highlight**, **Show spaces, tabs and line endings**, and **Tab width** from1–8 columns. Both editions support font sizes8–40. Markers change the display without changing spaces, tabs or line endings in your source. Existing editors retain their caret, selection, dirty state and Undo.
 
 **Reset editor defaults** stages the default font size, wrapping and editor options. Review the fields, then choose Apply to use/save them or Cancel to keep your prior settings. Reset leaves appearance, menu/title style, toolbar and navigation choices separate. Help/F1 opens the applicable settings guidance.
+
+
+### Insert symbols and emoji (development source)
+
+Choose **Format > Insert symbol or emoji** or find the command in the palette. Search by name or glyph, use Up/Down to select a result, then Enter or Insert. Escape/Cancel leaves the document unchanged. The complete glyph replaces the selected text and is one Undo step; insertion does not save the document. If the buffer changes while the picker is open, reopen it for the current source. Choose writable body text outside the document identity line.

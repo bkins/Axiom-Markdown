@@ -104,6 +104,7 @@ public sealed partial class MainWindow
         Item(edit, "editor.selectAll", "Select all", () => EditCurrentAsync(editor => editor.SelectAll()));
         Item(edit, "editor.find", "Find and replace…     Ctrl+F", FindAsync);
         var format = Group("F_ormat");
+        Item(format, "editor.insertSymbol", "Insert symbol or emoji…", InsertSymbolAsync);
         foreach (var contribution in WorkbenchMarkdownActions.All)
         {
             var kind = Enum.Parse<MarkdownEditKind>(contribution.Kind);
@@ -324,6 +325,7 @@ public sealed partial class MainWindow
           , "editor.paste" => new(Current?.Editor.CanPaste == true, Current?.Editor.CanPaste == true ? null : "Clipboard text is unavailable.")
           , "editor.undo" => new(Current?.Editor.CanUndo == true, Current?.Editor.CanUndo == true ? null : "No editor action to undo.")
           , "editor.redo" => new(Current?.Editor.CanRedo == true, Current?.Editor.CanRedo == true ? null : "No editor action to redo.")
+          , "editor.insertSymbol" => SymbolAvailability()
           , _             => WorkbenchCommandAvailability.Available
         };
     }

@@ -16,10 +16,17 @@ internal static class Program
     internal static string? AuthoringProbeRoot { get; private set; }
     internal static string? HelpProbeRoot { get; private set; }
     internal static string? EditorOptionsProbeRoot { get; private set; }
+    internal static string? SymbolProbeRoot { get; private set; }
 
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--symbol-probe")
+        {
+            SymbolProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(SymbolProbeRoot)) throw new IOException("Choose a fresh symbol evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(SymbolProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--editor-options-probe")
         {
             EditorOptionsProbeRoot = Path.GetFullPath(args[1]);
