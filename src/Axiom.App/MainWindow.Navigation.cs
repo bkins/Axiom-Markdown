@@ -142,7 +142,8 @@ public sealed partial class MainWindow
 
         if (destination.StartsWith("axiom-wiki:"))
         {
-            destination = Uri.UnescapeDataString(destination[11..]);
+            await FollowLocalDocumentLinkAsync(destination, tab, wiki: true);
+            return;
         }
 
         if (Uri.TryCreate(destination, UriKind.Absolute, out var external))
@@ -169,25 +170,6 @@ public sealed partial class MainWindow
             throw new IOException("Network-share links are blocked.");
         }
 
-        var baseFolder = tab.Session.Path is { } path ? Path.GetDirectoryName(path) : _folder;
-        if (baseFolder is null)
-        {
-            throw new IOException("Save the document or open a folder before following relative links.");
-        }
-
-        var target = Path.GetFullPath(Path.Combine(baseFolder, Uri.UnescapeDataString(destination.Split('#')[0])));
-        if (Path.GetExtension(target).Length == 0)
-        {
-            target += ".md";
-        }
-
-        var departure = await CaptureNavigationLocationAsync(tab);
-        if (!ReferenceEquals(Current, tab)) return;
-        await OpenAsync(target);
-        if (Current is { } opened && SamePath(opened.Session.Path, target))
-        {
-            _locationHistory.RecordDeparture(departure);
-            RefreshFeatureMenus();
-        }
+        await FollowLocalDocumentLinkAsync(destination, tab, wiki: false);
     }
 }

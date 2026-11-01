@@ -73,6 +73,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (Program.LocalLinksProbeRoot is { } localLinksProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await LocalLinksReviewProbe.RunAsync(this, localLinksProbe));
+            return;
+        }
         if (Program.LocationHistoryProbeRoot is { } locationHistoryProbe)
         {
             Dispatcher.UIThread.Post(async () => await LocationHistoryReviewProbe.RunAsync(this, locationHistoryProbe));
