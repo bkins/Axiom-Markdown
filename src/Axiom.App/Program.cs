@@ -15,10 +15,17 @@ internal static class Program
     internal static string? NavigationProbeRoot { get; private set; }
     internal static string? AuthoringProbeRoot { get; private set; }
     internal static string? HelpProbeRoot { get; private set; }
+    internal static string? EditorOptionsProbeRoot { get; private set; }
 
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--editor-options-probe")
+        {
+            EditorOptionsProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(EditorOptionsProbeRoot)) throw new IOException("Choose a fresh editor-options evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(EditorOptionsProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--help-probe")
         {
             HelpProbeRoot = Path.GetFullPath(args[1]);

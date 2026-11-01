@@ -32,8 +32,8 @@ public sealed partial class MainWindow
         ApplyShellColors(palette);
         foreach (var tab in Documents)
         {
-            tab.Editor.WordWrap = _preferences.WordWrap;
-            tab.Editor.FontSize = _preferences.FontSize;
+            WorkbenchEditorAppearance.Apply(tab.Editor, _preferences.FontSize, _preferences.WordWrap
+                                          , new WorkbenchEditorValues(_preferences.HighlightCurrentLine, _preferences.ShowNonPrintingCharacters, _preferences.TabWidth));
             ApplyEditorColors(tab.Editor);
         }
 

@@ -15,4 +15,7 @@ public sealed record MarkdownPreferences(AppearancePreference Appearance = Appea
     public MenuStyle MenuStyle { get; init; } = MenuStyle.Quiet;
     public bool ShowFileNavigator { get; init; } = true;
     public bool ShowOutline { get; init; }
+    public bool HighlightCurrentLine { get; init; } = true;
+    public bool ShowNonPrintingCharacters { get; init; }
+    public int TabWidth { get; init; } = 4;
 }

@@ -40,9 +40,8 @@ public sealed partial class MainWindow
         editor.Options.EnableHyperlinks      = false;
         editor.Options.EnableEmailHyperlinks = false;
         ApplyEditorColors(editor);
-        editor.Options.HighlightCurrentLine            = true;
-        editor.TextArea.TextView.CurrentLineBackground = new SolidColorBrush(Color.Parse("#187B9BD1"));
-        editor.TextArea.TextView.CurrentLineBorder     = null;
+        WorkbenchEditorAppearance.Apply(editor, _preferences.FontSize, _preferences.WordWrap
+                                      , new WorkbenchEditorValues(_preferences.HighlightCurrentLine, _preferences.ShowNonPrintingCharacters, _preferences.TabWidth));
         editor.TextArea.Caret.PositionChanged += (_, _) =>
         {
             if (ReferenceEquals(Current?.Editor, editor))

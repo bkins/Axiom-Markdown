@@ -134,3 +134,10 @@ In a Markdown list, **Enter** continues its bullet or number; task-list continua
 Choose **Help > Offline User Guide** or press **F1**. Help stays beside your document so you can keep editing. Browse topics or type in **Search Help text** to search headings and guidance without an internet connection. Select a matching passage to bring it into view and highlight the search text. F1 in the file navigator selects filename-filter guidance; in the editor it selects Documents.
 
 Use **−** and **+** to adjust the pane width for this session. **Close Help** restores the prior outline view and returns to the editor. Help in Settings or Recent documents opens the applicable topic in a separate window owned by that dialog. Reading or searching Help does not save your document or replace its selection, Undo or unsaved changes. External destinations and images remain blocked inside Help.
+
+
+### Editor options and reset (development source)
+
+Settings offers **Subtle current-line highlight**, **Show spaces, tabs and line endings**, and **Tab width** from1–8 columns. Both editions support font sizes8–40. Markers change the display without changing spaces, tabs or line endings in your source. Existing editors retain their caret, selection, dirty state and Undo.
+
+**Reset editor defaults** stages the default font size, wrapping and editor options. Review the fields, then choose Apply to use/save them or Cancel to keep your prior settings. Reset leaves appearance, menu/title style, toolbar and navigation choices separate. Help/F1 opens the applicable settings guidance.

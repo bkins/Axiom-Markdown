@@ -186,7 +186,7 @@ public sealed partial class MainWindow
             _preferences = _preferences with
 
             {
-                FontSize = Math.Min(32
+                FontSize = Math.Min(40
                                   , _preferences.FontSize + 1)
             };
             ApplyPreferences();
@@ -198,7 +198,7 @@ public sealed partial class MainWindow
             _preferences = _preferences with
 
             {
-                FontSize = Math.Max(10
+                FontSize = Math.Max(8
                                   , _preferences.FontSize - 1)
             };
             ApplyPreferences();
