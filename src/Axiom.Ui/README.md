@@ -24,6 +24,9 @@ placement/visibility and the customization dialog. Host services, preferences an
 available command contributions remain separate. ENH-280 extraction and ENH-281
 parity delivery are still in progress.
 
+Version 0.16.0 adds the shared original Unicode catalog and searchable keyboard
+picker. Hosts keep captured-document insertion guards and Undo handling.
+
 Version 0.15.0 adds common editor-option fields, staged reset and an AvaloniaEdit
 visual adapter/line-ending marker. Both hosts already use this exact editor
 dependency; text transformations and storage remain host services.
