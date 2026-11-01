@@ -138,6 +138,7 @@ public sealed partial class MainWindow
            , ApplyUpdateAsync
            , OptionalFeature.Updates);
         var view = Group("_View");
+        Item(view, "view.contentSearch", "Search folder contents…", ShowContentSearchAsync, ownsBusy: false);
         Item(view, "document.structure", "Document structure…", ShowDocumentStructureAsync);
         Item(view, "navigation.back", "Navigate back", () => NavigateLocationHistoryAsync(false));
         Item(view, "navigation.forward", "Navigate forward", () => NavigateLocationHistoryAsync(true));
@@ -307,6 +308,7 @@ public sealed partial class MainWindow
 
     private WorkbenchCommandAvailability GetMenuAvailability(string commandId, OptionalFeature? feature)
     {
+        if (commandId == "workspace.cancelSearch") return new(_contentSearchRunning, _contentSearchRunning ? null : "No local search is running.");
         if (_busy || _closing)
         {
             return new(false, "Wait for the current operation to finish.");
@@ -326,6 +328,8 @@ public sealed partial class MainWindow
         return commandId switch
         {
             "view.previewAtCaret" => PreviewAtCaretAvailability()
+          , "workspace.search" => new(_folder is not null, _folder is not null ? null : "Open a folder first.")
+          , "navigation.searchResult" => new(_contentSearch.Results.SelectedItem is WorkspaceSearchResult, "Select a saved-text match first.")
           , "document.structure" => new(Current is not null, Current is not null ? null : "Open a document first.")
           , "navigation.back" => new(_locationHistory.CanNavigate(false), _locationHistory.CanNavigate(false) ? null : "No previous document location.")
           , "navigation.forward" => new(_locationHistory.CanNavigate(true), _locationHistory.CanNavigate(true) ? null : "No forward document location.")

@@ -180,3 +180,11 @@ For a saved source inside the open folder, links must stay inside that folder. A
 The outline shows the current unsaved document's headings with heading-level markers and indentation. Markdown edition opens it through View > Document outline or its outline tool button. Full Axiom retains its Outline tab and existing heading navigation. If the source changes before a selection is used, the outline refreshes; choose the current heading again. Navigation returns focus to the source editor.
 
 Choose Document structure from the View menu or command palette in Markdown edition to browse headings, sections, tasks, links, code and tables. Full Axiom retains its existing Document structure command. Each entry shows its source line, column and length. Select an entry and choose Show source to select its exact current Markdown span, or Close to leave the editor selection alone. A removed/ambiguous node or changed active document is refused. Browsing uses working buffers and does not save files or change Undo history.
+
+### Search saved Markdown contents
+
+In Markdown edition, open a folder, then choose View > Search folder contents, Ctrl+Shift+F, or the search tool button. Full Axiom retains its local search area in Discovery. Enter literal text and choose Search or press Enter. Results show the file, matching line excerpt and line number; matching ignores letter case. Search reads saved Markdown and leaves unsaved drafts alone. Unreadable paths are reported in the search status.
+
+Select a result and choose Open match, press Enter in the results list, or double-click it. Existing dirty tabs are retained. If that saved match has changed in the working buffer, the app explains this instead of selecting unrelated text. Missing targets are reported without creating files. Cancel stops the current search; starting a newer query or changing folders prevents older results from replacing the current view.
+
+Markdown's Close button hides the search pane while retaining its query/results for the session. Help temporarily replaces the search pane; closing Help returns to the retained search. No CP connection, indexing setup, network search or automatic save is needed for local content search.

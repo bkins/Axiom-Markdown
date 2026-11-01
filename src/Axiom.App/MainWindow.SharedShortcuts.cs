@@ -14,6 +14,7 @@ public sealed partial class MainWindow
       , ["document.close"]        = "Ctrl+W"
       , ["folder.refresh"]        = "F5"
       , ["folder.filter"]         = "Ctrl+Shift+L"
+      , ["view.contentSearch"]    = "Ctrl+Shift+F"
       , ["navigation.back"]       = "Alt+Left"
       , ["navigation.forward"]    = "Alt+Right"
       , ["help.home"]             = "F1"

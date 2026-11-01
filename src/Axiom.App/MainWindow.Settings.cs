@@ -55,21 +55,23 @@ public sealed partial class MainWindow
 
     private void ApplyShellColors(WorkbenchPalette palette)
     {
-        _commandBar.Background      = palette.Surface;
-        _sideCommandHost.Background = palette.Surface;
-        _commandBar.BorderBrush     = palette.Border;
+        _commandBar.Background         = palette.Surface;
+        _sideCommandHost.Background    = palette.Surface;
+        _commandBar.BorderBrush        = palette.Border;
         _statusBar.ApplyPalette(palette);
-        _sidebar.BorderBrush        = palette.Border;
-        _folderFiles.Background     = palette.Page;
-        _outlineHost.Background     = palette.Surface;
-        _outlineHost.BorderBrush    = palette.Border;
-        _helpHost.Background        = palette.Surface;
+        _sidebar.BorderBrush           = palette.Border;
+        _folderFiles.Background        = palette.Page;
+        _outlineHost.Background        = palette.Surface;
+        _outlineHost.BorderBrush       = palette.Border;
+        _helpHost.Background           = palette.Surface;
+        _contentSearchHost.Background  = palette.Surface;
+        _contentSearchHost.BorderBrush = palette.Border;
         _helpPanel?.SetAppearance(_appearance);
-        _outline.Background         = palette.Surface;
-        _toolRail.Background        = palette.Surface;
-        _toolRail.BorderBrush       = palette.Border;
-        _noticeBar.Background       = palette.WarningPage;
-        _notice.Foreground          = palette.WarningText;
+        _outline.Background            = palette.Surface;
+        _toolRail.Background           = palette.Surface;
+        _toolRail.BorderBrush          = palette.Border;
+        _noticeBar.Background          = palette.WarningPage;
+        _notice.Foreground             = palette.WarningText;
         foreach (var splitter in _splitters)
         {
             splitter.Background = palette.Border;

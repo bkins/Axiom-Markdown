@@ -36,6 +36,8 @@ public sealed partial class MainWindow
 
     internal async Task SetFolderAsync(string root)
     {
+        InvalidateContentSearch();
+        _contentSearch.Status.Text = "Folder refreshed; run search for current saved Markdown.";
         var files = await _files.ListMarkdownFilesAsync(root);
         if (_folder is null || !SamePath(_folder, root))
         {
