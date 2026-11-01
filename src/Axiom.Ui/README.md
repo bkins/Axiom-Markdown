@@ -24,6 +24,9 @@ placement/visibility and the customization dialog. Host services, preferences an
 available command contributions remain separate. ENH-280 extraction and ENH-281
 parity delivery are still in progress.
 
+Version 0.13.0 adds editor-target authoring gesture classification. Hosts retain
+their text transforms, dirty/identity/selection guards and Undo transactions.
+
 Version 0.12.0 adds shared filename-filter visibility/clear/Escape/status behavior
 and focus-preserving tree selection/ancestor reveal. Hosts retain their tree,
 filter matching, safe listing, shortcut and opening services.
