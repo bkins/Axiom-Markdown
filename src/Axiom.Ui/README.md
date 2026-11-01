@@ -24,6 +24,10 @@ placement/visibility and the customization dialog. Host services, preferences an
 available command contributions remain separate. ENH-280 extraction and ENH-281
 parity delivery are still in progress.
 
+Version 0.12.0 adds shared filename-filter visibility/clear/Escape/status behavior
+and focus-preserving tree selection/ancestor reveal. Hosts retain their tree,
+filter matching, safe listing, shortcut and opening services.
+
 Version 0.11.0 adds a typed recent-document picker. Hosts supply labels, selected
 values and history-only remove/clear callbacks; opening and missing-file policy
 remain in each host. Help appears only when a host supplies its action.
