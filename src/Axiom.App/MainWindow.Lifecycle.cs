@@ -74,6 +74,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (Program.FocusedViewsProbeRoot is { } focusedViewsProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await FocusedViewsReviewProbe.RunAsync(this, focusedViewsProbe));
+            return;
+        }
         if (Program.PaneLayoutProbeRoot is { } paneLayoutProbe)
         {
             Dispatcher.UIThread.Post(async () => await PaneLayoutReviewProbe.RunAsync(this, paneLayoutProbe, Program.PaneLayoutProbeRestart));

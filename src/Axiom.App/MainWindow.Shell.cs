@@ -121,6 +121,7 @@ public sealed partial class MainWindow
         var title = section >= 0 && section < _commandGroups.Count
             ? _commandGroups[section].Header?.ToString()?.Replace("_", "")
             : null;
+        ExitFocusedView();
         WorkbenchMenu.Open(_mainMenuButton, title);
     }
 
@@ -155,6 +156,7 @@ public sealed partial class MainWindow
 
     private Task ToggleReadingModeAsync()
     {
+        ExitFocusedView();
         _viewMode.SelectedIndex = _viewMode.SelectedIndex == 2 ? 0 : 2;
         return Task.CompletedTask;
     }
@@ -178,6 +180,7 @@ public sealed partial class MainWindow
             : _contentSearchShown ? WorkbenchPaneGeometry.ToolWidth(_paneLayout.SearchWidth, available, sidebarWidth)
             : _preferences.ShowOutline ? WorkbenchPaneGeometry.ToolWidth(_paneLayout.OutlineWidth, available, sidebarWidth, minimum: 200) : 0;
         _workbench.ColumnDefinitions[4].Width = new GridLength(toolWidth);
+        ApplyFocusedViewLayout();
         foreach (var button in _menuButtons)
         {
             button.Classes.Set("quiet-menu", _preferences.MenuStyle == MenuStyle.Quiet);

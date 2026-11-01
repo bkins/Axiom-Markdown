@@ -138,6 +138,11 @@ public sealed partial class MainWindow
            , ApplyUpdateAsync
            , OptionalFeature.Updates);
         var view = Group("_View");
+        foreach (var mode in Enum.GetValues<FocusedViewMode>())
+        {
+            var title = mode == FocusedViewMode.Standard ? "Exit focused/full-screen view" : "Enter " + mode + " view";
+            Item(view, "view.mode." + mode.ToString().ToLowerInvariant(), title, () => SetFocusedViewAsync(mode));
+        }
         Item(view, "view.resetLayout", "Reset pane layout", ResetPaneLayoutAsync);
         Item(view, "view.mode.compact", "Toggle compact workbench spacing", () =>
         {

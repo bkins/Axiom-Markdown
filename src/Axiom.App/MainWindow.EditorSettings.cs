@@ -8,6 +8,7 @@ public sealed partial class MainWindow
 {
     private async Task ShowEditorSettingsAsync()
     {
+        ExitFocusedView();
         var current = _preferences;
         var appearance = new WorkbenchAppearanceValues(current.Appearance.ToString(), current.MenuStyle.ToString(), (decimal)current.FontSize, current.WordWrap, current.CompactTitleBar);
         var window = new WorkbenchSettingsWindow("Axiom Markdown — Settings", appearance)

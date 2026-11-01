@@ -11,6 +11,7 @@ public sealed partial class MainWindow
 
     private Task ShowHelpAsync(string? context = null, Window? owner = null)
     {
+        ExitFocusedView();
         if (owner is not null)
         {
             var dialog = new Window

@@ -200,3 +200,9 @@ Compact spacing reduces toolbar padding and tab-label size in top and side place
 Markdown edition retains file-navigator, outline, content-search and Help widths plus the editor/preview split ratio. Resize a splitter with the pointer or its Left/Right keys; finishing the resize saves the layout. Hiding a pane, changing editor/preview mode or switching tabs keeps the preferred size. Outline and search keep independent widths. Help temporarily uses the tool area and returns to the previous primary pane when closed.
 
 The next session restores pane sizes and visibility. This does not reopen documents or persist search queries/results. Smaller windows constrain the effective widths while retaining preferred sizes. Choose View > Reset pane layout to restore pane defaults and an equal editor/preview split; the current editor mode, document contents, dirty buffers, Undo and presentation choices remain intact. Full Axiom retains its existing layout storage and reset command through the same geometry helpers.
+
+### Fullscreen, Zen and presentation
+
+View offers FullScreen (F11 toggles), Zen, Presentation and Exit focused/full-screen view. Zen shows the active source; Presentation shows Preview with Previous page and Next page. Both hide the tabs, navigator and toolbars while retaining a visible Exit view — Esc button and the status footer. Escape and F11 also work inside Preview. Fullscreen changes the window state while retaining the workbench.
+
+These modes are temporary. Exit restores the preceding window/layout and editor/reading choice, side-toolbar placement and open Help pane. Pane sizes, saved preferences, source, selection, Undo and protected unsaved work remain independent. Presentation returns to the preceding editor scroll position. Opening Help, search, settings or the main menu exits the temporary mode to expose those controls; page buttons scroll only the current preview. A restart uses the normal workbench.

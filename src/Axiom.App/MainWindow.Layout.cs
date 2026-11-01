@@ -14,6 +14,7 @@ public sealed partial class MainWindow
         _preview.IsVisible                       = _viewMode.SelectedIndex != 1;
         WorkbenchPaneGeometry.ApplyEditorSplit(_documentGrid, _editorHost.IsVisible, _preview.IsVisible, _paneLayout.EditorFraction);
         if (_splitters.Count > 2) _splitters[2].IsVisible = _editorHost.IsVisible && _preview.IsVisible;
+        ApplyFocusedViewLayout();
         RefreshDocumentChrome();
         RefreshFeatureMenus();
     }
@@ -69,7 +70,8 @@ public sealed partial class MainWindow
         _documentGrid.Children.Add(ShellSplitter(1, "Resize editor and preview"));
         _documentGrid.Children.Add(_preview);
         Grid.SetColumn(_preview, 2);
-        root.Compose([commands, _noticeBar], _statusBar, _sideCommandHost, _workbench);
+        InitializeFocusedViews();
+        root.Compose([_focusedViewBar, commands, _noticeBar], _statusBar, _sideCommandHost, _workbench);
         Content = root;
         SizeChanged += (_, _) => ApplyShellLayout();
         AutomationProperties.SetName(_notice, "Preview content changes and external resources");

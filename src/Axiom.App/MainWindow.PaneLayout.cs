@@ -38,7 +38,7 @@ public sealed partial class MainWindow
 
     private void CapturePaneLayout(GridSplitter splitter)
     {
-        if (!_paneLayoutLoaded) return;
+        if (!_paneLayoutLoaded || _focusedView != FocusedViewMode.Standard) return;
         var left            = _workbench.ColumnDefinitions[0].ActualWidth;
         var right           = _workbench.ColumnDefinitions[4].ActualWidth;
         var navigatorResize = ReferenceEquals(splitter.Parent, _workbench) && Grid.GetColumn(splitter) == 1;
@@ -80,6 +80,7 @@ public sealed partial class MainWindow
 
     private Task ResetPaneLayoutAsync()
     {
+        ExitFocusedView();
         _paneLayout = new();
         _helpWidth = _paneLayout.HelpWidth;
         _contentSearchShown = false;

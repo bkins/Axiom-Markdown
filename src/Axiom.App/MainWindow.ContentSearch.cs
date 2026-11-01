@@ -55,6 +55,7 @@ public sealed partial class MainWindow
 
     private async Task ShowContentSearchAsync()
     {
+        ExitFocusedView();
         _contentSearchShown = true;
         _helpHost.IsVisible = false;
         ApplyShellLayout();

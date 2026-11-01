@@ -141,6 +141,11 @@ public sealed partial class MainWindow
     private async void OnKeyDown(object?      sender
                                , KeyEventArgs eventArgs)
     {
+        if (HandleFocusedViewKey(eventArgs))
+        {
+            eventArgs.Handled = true;
+            return;
+        }
         if (eventArgs.Key == Key.F1 && eventArgs.KeyModifiers == KeyModifiers.None)
         {
             eventArgs.Handled = true;

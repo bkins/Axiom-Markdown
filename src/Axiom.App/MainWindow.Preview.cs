@@ -176,6 +176,11 @@ public sealed partial class MainWindow
                 return;
             }
 
+            if (HandlePreviewViewRequest(uri))
+            {
+                eventArgs3.Cancel = true;
+                return;
+            }
             if (uri.Scheme == "axiom-destination" || uri.Scheme == "axiom-link" || uri.Scheme == "axiom-source" || uri.Scheme == "axiom-task" || uri.Scheme is "http" or "https" or "mailto" || uri.Fragment.Length > 0)
             {
                 eventArgs3.Cancel = true;
@@ -200,6 +205,7 @@ public sealed partial class MainWindow
             {
                 var token = tab.Token;
                 await ConfirmPreviewLocationAsync(tab, token);
+                await _preview.InvokeScript(WorkbenchPreviewViewKeys.Install);
                 await _preview.InvokeScript(MermaidPreviewRenderer.BuildScript(token
                                                                              , _appearance == AppearancePreference.Dark));
                 await ObserveDiagramChangesAsync(tab, token);

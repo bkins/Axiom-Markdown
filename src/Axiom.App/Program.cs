@@ -26,11 +26,18 @@ internal static class Program
     internal static string? ContentSearchProbeRoot { get; private set; }
     internal static string? DensityProbeRoot { get; private set; }
     internal static string? PaneLayoutProbeRoot { get; private set; }
+    internal static string? FocusedViewsProbeRoot { get; private set; }
     internal static bool PaneLayoutProbeRestart { get; private set; }
 
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--focused-views-probe")
+        {
+            FocusedViewsProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(FocusedViewsProbeRoot)) throw new IOException("Choose a fresh focused-view evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(FocusedViewsProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] is "--pane-layout-probe" or "--pane-layout-restart-probe")
         {
             PaneLayoutProbeRoot = Path.GetFullPath(args[1]);

@@ -42,6 +42,7 @@ public sealed partial class MainWindow
             new EditorPreferencesStore(_paths.Root).Save(_preferences);
         }
 
+        ApplyFocusedViewLayout();
         RenderPreview();
     }
 

@@ -76,6 +76,7 @@ public sealed partial class MainWindow
 
     private async Task CustomizeToolbarAsync()
     {
+        ExitFocusedView();
         var dialog = new WorkbenchToolbarWindow(ToolbarCommands
                                               , Axiom.Infrastructure.MarkdownPreferences.DefaultToolbarCommands
                                               , _preferences.ToolbarCommands

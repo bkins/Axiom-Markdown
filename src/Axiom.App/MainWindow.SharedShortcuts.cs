@@ -6,7 +6,8 @@ public sealed partial class MainWindow
 {
     private static readonly IReadOnlyDictionary<string, string?> StandardShortcuts = new Dictionary<string, string?>
     {
-        ["application.palette"]   = "Ctrl+Shift+P"
+        ["view.mode.fullscreen"] = "F11"
+      , ["application.palette"]   = "Ctrl+Shift+P"
       , ["document.new"]          = "Ctrl+N"
       , ["document.open"]         = "Ctrl+O"
       , ["document.save"]         = "Ctrl+S"
@@ -36,7 +37,7 @@ public sealed partial class MainWindow
     };
     private static readonly HashSet<string> FixedShortcutIds = new(StringComparer.Ordinal)
     {
-        "application.palette", "document.close", "folder.refresh", "folder.filter", "help.home", "editor.find"
+        "view.mode.fullscreen", "application.palette", "document.close", "folder.refresh", "folder.filter", "help.home", "editor.find"
       , "editor.format.bold", "editor.format.italic", "editor.format.link", "navigation.back", "navigation.forward"
     };
     private IReadOnlyDictionary<string, string?> _shortcutBindings = StandardShortcuts;

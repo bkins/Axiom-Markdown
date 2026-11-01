@@ -185,6 +185,7 @@ public sealed partial class MainWindow
 
     private Task ToggleOutlineAsync()
     {
+        ExitFocusedView();
         var replacingPane = _contentSearchShown || _helpHost.IsVisible;
         _contentSearchShown = false;
         _helpHost.IsVisible = false;

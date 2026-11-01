@@ -15,7 +15,7 @@ public sealed partial class MainWindow
 
     private WorkbenchPreviewScrollContext? CreatePreviewScrollContext()
     {
-        if (_busy || _closing || _openingExternal || _viewMode.SelectedIndex != 0 || !PreviewAtCaretAvailability().Enabled || Current is not { } tab) return null;
+        if (_busy || _closing || _openingExternal || _viewMode.SelectedIndex != 0 || _focusedView is FocusedViewMode.Zen or FocusedViewMode.Presentation || !PreviewAtCaretAvailability().Enabled || Current is not { } tab) return null;
         return new(tab.Editor, tab.Token, tab.Session.Text, tab);
     }
 
