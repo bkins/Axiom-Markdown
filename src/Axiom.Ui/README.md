@@ -24,6 +24,10 @@ placement/visibility and the customization dialog. Host services, preferences an
 available command contributions remain separate. ENH-280 extraction and ENH-281
 parity delivery are still in progress.
 
+Version 0.14.0 adds shared offline Help topic/search/results/action controls and
+passage navigation. Hosts supply edition-specific content, search, rendering and
+browser policy; resize and walkthrough controls require their backing actions.
+
 Version 0.13.0 adds editor-target authoring gesture classification. Hosts retain
 their text transforms, dirty/identity/selection guards and Undo transactions.
 
