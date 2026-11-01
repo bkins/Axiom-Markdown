@@ -24,6 +24,9 @@ placement/visibility and the customization dialog. Host services, preferences an
 available command contributions remain separate. ENH-280 extraction and ENH-281
 parity delivery are still in progress.
 
+Version 0.17.0 adds renderer-backed preview preference fields and staged reset
+contributions for navigation, source-line labels and preserved single line breaks.
+
 Version 0.16.0 adds the shared original Unicode catalog and searchable keyboard
 picker. Hosts keep captured-document insertion guards and Undo handling.
 

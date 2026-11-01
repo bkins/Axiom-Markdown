@@ -19,6 +19,7 @@ public class WorkbenchSettingsWindow : Window
     public Func<WorkbenchAppearanceValues, object?>? ApplySelection { get; set; }
     public WorkbenchToolbarSettings? ToolbarSettings { get; private set; }
     public WorkbenchEditorFields? EditorFields { get; private set; }
+    public WorkbenchPreviewFields? PreviewFields { get; private set; }
 
     public WorkbenchSettingsWindow(string                    title
                                  , WorkbenchAppearanceValues values
@@ -83,18 +84,27 @@ public class WorkbenchSettingsWindow : Window
         Body.Children.Add(EditorFields);
     }
 
-    public void ConfigureEditorReset(decimal               fontSize
-                                   , bool                  wordWrap
-                                   , WorkbenchEditorValues values
-                                   , Action?               resetHostEditor = null)
+    public void ConfigureEditorReset(decimal                 fontSize
+                                   , bool                    wordWrap
+                                   , WorkbenchEditorValues   values
+                                   , Action?                 resetHostEditor = null
+                                   , WorkbenchPreviewValues? previewValues = null)
     {
         AddAction("Reset editor defaults", () =>
         {
             Fields.FontSize.Value     = fontSize;
             Fields.WordWrap.IsChecked = wordWrap;
             EditorFields?.SetValues(values);
+            if (previewValues is not null) PreviewFields?.SetValues(previewValues);
             resetHostEditor?.Invoke();
         });
+    }
+
+    public void ConfigurePreview(WorkbenchPreviewValues values)
+    {
+        if (PreviewFields is not null) throw new InvalidOperationException("Preview settings are already configured.");
+        PreviewFields = new WorkbenchPreviewFields(values);
+        Body.Children.Add(PreviewFields);
     }
 
     public void ConfigureToolbar(IReadOnlyList<WorkbenchToolbarCommand> commands
