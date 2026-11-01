@@ -11,10 +11,17 @@ internal static class Program
     internal static string? PaletteProbeRoot { get; private set; }
     internal static string? ShortcutProbeRoot { get; private set; }
     internal static string? TabProbeRoot { get; private set; }
+    internal static string? RecentProbeRoot { get; private set; }
 
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--recent-probe")
+        {
+            RecentProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(RecentProbeRoot)) throw new IOException("Choose a fresh recent-document evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(RecentProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--tab-probe")
         {
             TabProbeRoot = Path.GetFullPath(args[1]);

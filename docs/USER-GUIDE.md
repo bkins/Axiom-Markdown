@@ -106,3 +106,10 @@ A tab's file actions keep that tab as their target. Open its containing folder t
 Development tab navigation: tap **Ctrl+Tab**, then release Control, to toggle between the two most recently used documents. Hold Control and press Tab repeatedly to traverse a frozen recent order; **Ctrl+Shift+Tab** reverses it. Releasing Control commits the selected document as most recent. Switching restores typing focus to its editor without replacing text or Undo history. **View → Next/Previous document tab** (also in the palette) follows the visible tab order. Closing a tab removes it from subsequent navigation; these dedicated gestures retain menu/editor access protections.
 
 Development tab order: drag a tab header over another tab to change its display order, or use Move tab left/right. Start outside the close button; a small movement threshold separates a drag from an ordinary click. A valid target receives an outline. Ordering is stored separately in local tab-order metadata and applied to recovered tabs or matching files you open explicitly. Reading the metadata does not automatically reopen clean files or change recovery choices. Document text, dirty state and Undo stay with their editor instances. Physical drag behavior still needs native review on an exact application candidate.
+
+
+## Recent documents (development source)
+
+Choose **File > Recent documents…** or find Recent documents in the command palette. The list shows up to 100 successfully opened or saved paths, newest first. Select a path and choose Open; an already-open document keeps its unsaved text, selection and Undo. Missing files leave your current tab in place and show an explanation. Cancel leaves history unchanged.
+
+**Remove selected** forgets one history entry; **Clear history** forgets the list. Neither deletes files, drafts or open tabs. This history belongs only to Axiom Markdown and does not reopen documents automatically at startup. If history storage fails, the status explains it; the document open/save remains successful.

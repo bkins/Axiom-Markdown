@@ -43,10 +43,12 @@ public sealed partial class MainWindow
         if (Documents.FirstOrDefault(tab => SamePath(tab.Session.Path, path)) is { } existing)
         {
             _tabs.SelectedItem = existing;
+            RememberRecentDocument(path);
             return;
         }
 
         AddTab(await _documents.OpenAsync(path));
+        RememberRecentDocument(path);
     }
 
     private async Task SaveAsync(EditorTab? tab
@@ -97,6 +99,7 @@ public sealed partial class MainWindow
         WatchDocuments();
         RenderPreview();
         _status.Text = "Saved " + tab.Session.Path;
+        RememberRecentDocument(tab.Session.Path!);
     }
 
     internal async Task SaveToAsync(EditorTab tab

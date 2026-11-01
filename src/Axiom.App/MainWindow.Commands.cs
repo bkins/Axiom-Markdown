@@ -57,6 +57,7 @@ public sealed partial class MainWindow
         var file = Group("_File");
         Item(file, "document.new", "New     Ctrl+N", () => NewAsync());
         Item(file, "document.open", "Open…     Ctrl+O", OpenPickerAsync);
+        Item(file, "document.recent", "Recent documents…", ShowRecentDocumentsAsync);
         Item(file, "folder.open", "Open folder…", OpenFolderAsync);
         Item(file, "folder.refresh", "Refresh folder", async () =>
         {
