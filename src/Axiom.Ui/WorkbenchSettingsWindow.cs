@@ -20,6 +20,7 @@ public class WorkbenchSettingsWindow : Window
     public WorkbenchToolbarSettings? ToolbarSettings { get; private set; }
     public WorkbenchEditorFields? EditorFields { get; private set; }
     public WorkbenchPreviewFields? PreviewFields { get; private set; }
+    public CheckBox? DensityField { get; private set; }
 
     public WorkbenchSettingsWindow(string                    title
                                  , WorkbenchAppearanceValues values
@@ -105,6 +106,15 @@ public class WorkbenchSettingsWindow : Window
         if (PreviewFields is not null) throw new InvalidOperationException("Preview settings are already configured.");
         PreviewFields = new WorkbenchPreviewFields(values);
         Body.Children.Add(PreviewFields);
+    }
+
+    public CheckBox ConfigureDensity(bool compact)
+    {
+        if (DensityField is not null) throw new InvalidOperationException("Workbench density is already configured.");
+        DensityField = new CheckBox { Content = "Compact workbench spacing", IsChecked = compact };
+        AutomationProperties.SetName(DensityField, "Compact workbench spacing");
+        Body.Children.Add(DensityField);
+        return DensityField;
     }
 
     public void ConfigureToolbar(IReadOnlyList<WorkbenchToolbarCommand> commands
