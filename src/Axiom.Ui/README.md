@@ -77,3 +77,5 @@ is handed off as synchronized UI behavior.
 0.23.0 shares saved-Markdown text-search query, actions, status and typed result rows. Enter/double-tap routes backed buttons; hosts retain search, cancellation, policy, result identity and document navigation. Unsupported Cancel/Close actions start hidden.
 0.24.0 shares reversible workbench density and its optional backed Settings field. Hosts retain preference persistence and view policy; common toolbar minima remain28 compact/30 normal and tab font12/14.
 0.25.0 shares finite pane-width clamping, retained editor/preview split geometry and independent column snapshots. Hosts own visibility, preferred widths, persistence and reset; rendering a constrained window need not overwrite preferred dimensions.
+
+0.26 shares accessible focused-view exit/page controls and the token-carrying Escape/F11 preview keyboard bridge. Edition hosts retain mode restoration, source state and native browser policy.
