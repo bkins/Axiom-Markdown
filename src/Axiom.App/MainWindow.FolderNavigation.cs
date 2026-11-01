@@ -53,18 +53,22 @@ public sealed partial class MainWindow
             return;
         }
 
-        var paths = _folderPaths.Where(path => string.IsNullOrEmpty(_folderFilter.Text) || path.Contains(_folderFilter.Text
-                                                                                                       , StringComparison.OrdinalIgnoreCase));
-        var directories = _folderDirectories.Where(path => string.IsNullOrEmpty(_folderFilter.Text) || Path.GetRelativePath(root
-                                                                                                                          , path).Contains(_folderFilter.Text
-                                                                                                                                         , StringComparison.OrdinalIgnoreCase));
-        var tree = WorkspaceTreeBuilder.Build(root, paths.Select(path => Path.Combine(root, path)), directories);
-        if (!string.IsNullOrEmpty(_folderFilter.Text))
+        var previous = _folderFiles.SelectedItem as WorkspaceTreeNode;
+        var filter = _folderFilter.Text?.Trim() ?? "";
+        var paths = _folderPaths.Where(path => filter.Length == 0 || path.Contains(filter, StringComparison.OrdinalIgnoreCase));
+        var directories = _folderDirectories.Where(path => filter.Length == 0
+            || Path.GetRelativePath(root, path).Contains(filter, StringComparison.OrdinalIgnoreCase));
+        var matches = paths.ToArray();
+        var tree = WorkspaceTreeBuilder.Build(root, matches.Select(path => Path.Combine(root, path)), directories);
+        if (filter.Length > 0)
         {
             ExpandFilteredTree(tree);
         }
 
         _folderFiles.ItemsSource = tree;
+        FileFilter.UpdateStatus(matches.Length);
+        if (previous is not null) _folderFiles.SelectedItem = FindFolderNode(tree, previous.RelativePath, previous.IsDocument);
+        RevealActiveFolderDocument();
     }
 
     private static void ExpandFilteredTree(IEnumerable<WorkspaceTreeNode> nodes)

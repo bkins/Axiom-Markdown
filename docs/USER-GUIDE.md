@@ -113,3 +113,10 @@ Development tab order: drag a tab header over another tab to change its display 
 Choose **File > Recent documents…** or find Recent documents in the command palette. The list shows up to 100 successfully opened or saved paths, newest first. Select a path and choose Open; an already-open document keeps its unsaved text, selection and Undo. Missing files leave your current tab in place and show an explanation. Cancel leaves history unchanged.
 
 **Remove selected** forgets one history entry; **Clear history** forgets the list. Neither deletes files, drafts or open tabs. This history belongs only to Axiom Markdown and does not reopen documents automatically at startup. If history storage fails, the status explains it; the document open/save remains successful.
+
+
+## Filename filter and active-file navigation (development source)
+
+Choose **File > Show filename filter** or press **Ctrl+Shift+L** to focus the filename query. The filter icon toggles its visibility. Hiding it, including with **Escape**, keeps the query and its visible status indicator; Escape returns focus to the file navigator. Use the **×** beside the query to clear it explicitly. Matching files retain their ancestor folders.
+
+**F5** or **Refresh folder** lists current files and reveals the active document without moving focus from the editor. Opening a file or switching tabs also selects its visible file-tree item and expands its ancestors. If the filter hides that file, the status explains it and retains the query. These navigation actions retain unsaved Markdown, caret, selection and Undo.

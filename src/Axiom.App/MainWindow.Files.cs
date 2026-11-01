@@ -43,6 +43,7 @@ public sealed partial class MainWindow
         if (Documents.FirstOrDefault(tab => SamePath(tab.Session.Path, path)) is { } existing)
         {
             _tabs.SelectedItem = existing;
+            RevealActiveFolderDocument();
             RememberRecentDocument(path);
             return;
         }

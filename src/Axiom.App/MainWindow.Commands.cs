@@ -59,6 +59,11 @@ public sealed partial class MainWindow
         Item(file, "document.open", "Open…     Ctrl+O", OpenPickerAsync);
         Item(file, "document.recent", "Recent documents…", ShowRecentDocumentsAsync);
         Item(file, "folder.open", "Open folder…", OpenFolderAsync);
+        Item(file, "folder.filter", "Show filename filter     Ctrl+Shift+L", () =>
+        {
+            FileFilter.Show();
+            return Task.CompletedTask;
+        });
         Item(file, "folder.refresh", "Refresh folder", async () =>
         {
             if (_folder is { } root) await SetFolderAsync(root);

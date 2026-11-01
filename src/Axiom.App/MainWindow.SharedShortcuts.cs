@@ -13,6 +13,7 @@ public sealed partial class MainWindow
       , ["document.saveAll"]      = "Ctrl+Shift+S"
       , ["document.close"]        = "Ctrl+W"
       , ["folder.refresh"]        = "F5"
+      , ["folder.filter"]         = "Ctrl+Shift+L"
       , ["editor.find"]           = "Ctrl+F"
       , ["editor.format.bold"]    = "Ctrl+B"
       , ["editor.format.italic"]  = "Ctrl+I"
@@ -31,7 +32,7 @@ public sealed partial class MainWindow
     };
     private static readonly HashSet<string> FixedShortcutIds = new(StringComparer.Ordinal)
     {
-        "application.palette", "document.close", "folder.refresh", "editor.find"
+        "application.palette", "document.close", "folder.refresh", "folder.filter", "editor.find"
       , "editor.format.bold", "editor.format.italic", "editor.format.link"
     };
     private IReadOnlyDictionary<string, string?> _shortcutBindings = StandardShortcuts;

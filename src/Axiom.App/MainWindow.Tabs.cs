@@ -93,6 +93,7 @@ public sealed partial class MainWindow
             _tabs.ScrollIntoView(tab);
             _editorHost.UpdateLayout();
             tab.Editor.TextArea.Focus();
+            RevealActiveFolderDocument();
         }
     }
 

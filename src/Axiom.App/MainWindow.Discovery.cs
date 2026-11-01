@@ -27,20 +27,11 @@ public sealed partial class MainWindow
         more.Classes.Add("toolbar-icon");
         AutomationProperties.SetName(more, "Folder actions");
         var filter = IconButton("Show or hide file filter"
-                              , "Filter Markdown filenames"
+                              , "Filter Markdown filenames — Ctrl+Shift+L"
                               , "M3 4H21L14 12V20L10 18V12Z"
                               , () =>
         {
-            _folderFilter.IsVisible = !_folderFilter.IsVisible;
-            if (_folderFilter.IsVisible)
-            {
-                _folderFilter.Focus();
-            }
-            else
-            {
-                _folderFilter.Text = "";
-            }
-
+            FileFilter.Toggle();
             return Task.CompletedTask;
         });
         var heading = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
@@ -57,9 +48,18 @@ public sealed partial class MainWindow
         _folderLabel.Text             = "Open a folder to browse Markdown documents.";
         _folderLabel.FontSize         = 12;
         _folderLabel.Opacity          = 0.7;
-        _folderFilter.IsVisible       = false;
+        _folderFilterPanel.IsVisible  = false;
         _folderFilter.PlaceholderText = "Filter files…";
         _folderFilter.TextChanged += (_, _) => FilterFolder();
+        _folderFilter.KeyDown += (_, eventArgs) => FileFilter.HandleKeyDown(eventArgs);
+        AutomationProperties.SetName(_folderFilter, "Filter workspace files");
+        AutomationProperties.SetName(_folderFilterStatus, "Filename filter status");
+        var clearFilter = new Button { Content = "×" };
+        AutomationProperties.SetName(clearFilter, "Clear filename filter");
+        clearFilter.Click += (_, _) => FileFilter.Clear();
+        _folderFilterPanel.Children.Add(_folderFilter);
+        _folderFilterPanel.Children.Add(clearFilter);
+        Grid.SetColumn(clearFilter, 1);
         _folderFiles.ItemTemplate = new FuncTreeDataTemplate<WorkspaceTreeNode>((node, _) => new TextBlock
                                                                                              {
                                                                                                  Text         = (node.IsDocument ? "▤  " : "▸  ") + node.Name
@@ -101,7 +101,8 @@ public sealed partial class MainWindow
                        , Children =
                          {
                              heading
-                           , _folderFilter
+                           , _folderFilterPanel
+                           , _folderFilterStatus
                            , _folderLabel
                            , new Separator()
                            , ActionButton("Open folder…"
