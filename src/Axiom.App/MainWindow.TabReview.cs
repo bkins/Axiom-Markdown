@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
+using Axiom.Infrastructure;
 
 namespace Axiom.App;
 
@@ -36,6 +37,24 @@ public sealed partial class MainWindow
                                                           && first.Session.Text == text && first.Session.IsDirty
                                                           && first.Editor.CaretOffset == caret && first.Editor.SelectionStart == selectionStart
                                                           && first.Editor.SelectionLength == selectionLength && first.Editor.CanUndo == undo;
+        var remembered = _items.ToArray();
+        var storedOrder = new TabOrderStore(_paths.Root).Load();
+        checks["ExplicitTabOrderIsPersisted"] = storedOrder.Entries.Select(entry => entry.DraftKey)
+            .SequenceEqual(remembered.Select(tab => tab.Session.DraftKey));
+        _selectingTab = true;
+        try
+        {
+            _items.Move(_items.IndexOf(first), 0);
+            _tabs.SelectedItem = active;
+        }
+        finally
+        {
+            _selectingTab = false;
+        }
+        InitializeTabOrder();
+        ApplyRememberedTabOrder();
+        checks["ReloadedOrderRetainsActiveEditorAndBuffers"] = _items.SequenceEqual(remembered) && ReferenceEquals(Current, active)
+                                                               && first.Session.Text == text && first.Editor.CanUndo == undo;
         var context = BuildTabContextMenu(first);
         context.Items.OfType<MenuItem>().Single(item => Equals(item.Tag, "document.close"))
                .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));

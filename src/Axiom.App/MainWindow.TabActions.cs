@@ -40,6 +40,7 @@ public sealed partial class MainWindow
         {
             _selectingTab = false;
         }
+        RememberTabOrder();
     }
 
     private ContextMenu BuildTabContextMenu(EditorTab tab)

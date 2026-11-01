@@ -32,6 +32,7 @@ public sealed partial class MainWindow
             _status.Text = "Default editor preferences used: " + error.Message;
         }
 
+        InitializeTabOrder();
         InitializeShortcutBindings();
         ApplyPreferences(save: false);
         await Dispatcher.UIThread.InvokeAsync(FitInitialWindowToScreen, DispatcherPriority.Loaded);

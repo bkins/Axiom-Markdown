@@ -72,6 +72,7 @@ public sealed partial class MainWindow
         };
         WireEditorContextMenu(tab);
         _items.Add(tab);
+        ApplyRememberedTabOrder();
         _tabs.SelectedItem = tab;
         RefreshHeader(tab);
         WatchDocuments();

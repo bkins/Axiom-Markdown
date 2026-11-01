@@ -28,6 +28,7 @@ public sealed partial class MainWindow
         MinWidth          = 1000;
         MinHeight         = 580;
         _tabs.ItemsSource = _items;
+        InitializeTabDrag();
         _tabs.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<EditorTab>((tab, _) => tab?.Header);
         _tabs.SelectionChanged += (_, _) =>
         {

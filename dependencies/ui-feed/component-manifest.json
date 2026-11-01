@@ -1,14 +1,14 @@
 {
-  "package": "Axiom.Ui.0.9.0.nupkg",
-  "version": "0.9.0",
-  "informationalVersion": "0.9.0+2f1e992d2b4e",
+  "package": "Axiom.Ui.0.10.0.nupkg",
+  "version": "0.10.0",
+  "informationalVersion": "0.10.0+3c1d245ad7f2",
   "sourceRepository": "https://github.com/bkins/Axiom-Markdown",
-  "sourceCommit": "2f1e992d2b4e45fae5d0a47ebc0130448aeb420e",
-  "sha256": "E62AF3AC67FEAE438699D3F575E7DB418DE3370A2793B85E995DC4112B597818",
+  "sourceCommit": "3c1d245ad7f2b47569f6b4e070d937de453817e0",
+  "sha256": "ED4CCCFA4CDE7B2C295F9663550052F9039CAC5D8541D08A7A629BB571808F13",
   "files": [
     {
       "path": "src/Axiom.Ui/Axiom.Ui.csproj",
-      "sha256": "F581D6A5A15C30ED79AF2DD1D34BE5B89F2E0EE39C751293891D2C5FF65FCFC2"
+      "sha256": "CA7D4309EC6AE770D2B144436427F452B99C1418E8FBBD45C0FC5EDDCE995A07"
     },
     {
       "path": "src/Axiom.Ui/IWorkbenchCommandSource.cs",
@@ -16,7 +16,7 @@
     },
     {
       "path": "src/Axiom.Ui/README.md",
-      "sha256": "C7A11E634FC2589532020798BCEA98CA40E5233E363024A41CE68639AF70A6D3"
+      "sha256": "4D046005CF354822E9591A14E8804A1079E523AE6FE86D79AF1E991E17C853B7"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchAppearance.cs",
@@ -139,12 +139,28 @@
       "sha256": "0E18F8E037AD6A12D64A6CF6314AD785A192E5194B9B03E62D6066B31D71E656"
     },
     {
+      "path": "src/Axiom.Ui/WorkbenchTabDragController.cs",
+      "sha256": "F4D814F45923E62D4F0DD91173043867F26913F9D66AAFC9C8DB0C5E70C49FEE"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchTabDragOptions.cs",
+      "sha256": "DB13F405A4E0D45C9E7E5E428E63313DCA5CCCB0ACEB9B8D57BFC470A4D41DE5"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchTabDragSession.cs",
+      "sha256": "79DC8F6B83F2FD3D82FC8A9C04A8F0CC71871B55064AACFDCA1BF276E7D5197B"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchTabDragState.cs",
+      "sha256": "C90F213A48D35E8178F5B92C56C5C35DED12C122B3D2AA5D61A3F8BBA6A3F202"
+    },
+    {
       "path": "src/Axiom.Ui/WorkbenchTabHeader.cs",
       "sha256": "72EFA39C9EDEE180A809010545171CA7E6B7D024B4746E6B578145CD0CBE0023"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchTabHistory.cs",
-      "sha256": "2DF20CA2E3D7EF8AC380EC78C52710F09A52AE9044412F6F1A6B91ADEC115601"
+      "sha256": "1210A10DD3D64D3DB2F065E1FA2ABE6E9E12A621ED698DDAFB1DEE934BD16B73"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchTabStrip.cs",
