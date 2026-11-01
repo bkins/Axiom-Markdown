@@ -81,3 +81,5 @@ is handed off as synchronized UI behavior.
 0.26 shares accessible focused-view exit/page controls and the token-carrying Escape/F11 preview keyboard bridge. Edition hosts retain mode restoration, source state and native browser policy.
 
 0.27 shares the contextual action row's complete collapse and independent accessible toggle. Hosts contribute backed commands and own captured file context and storage.
+
+0.28 shares a scrollable tool rail built solely from registered action descriptors. Hosts retain panel factories, live availability and source/domain policy; removed controls cannot activate stale contributions.
