@@ -24,10 +24,17 @@ internal static class Program
     internal static string? LocalLinksProbeRoot { get; private set; }
     internal static string? StructureProbeRoot { get; private set; }
     internal static string? ContentSearchProbeRoot { get; private set; }
+    internal static string? DensityProbeRoot { get; private set; }
 
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--density-probe")
+        {
+            DensityProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(DensityProbeRoot)) throw new IOException("Choose a fresh density evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(DensityProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--content-search-probe")
         {
             ContentSearchProbeRoot = Path.GetFullPath(args[1]);

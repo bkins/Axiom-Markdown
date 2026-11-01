@@ -19,6 +19,7 @@ public sealed partial class MainWindow
                      };
         window.ConfigureEditor(new WorkbenchEditorValues(current.HighlightCurrentLine, current.ShowNonPrintingCharacters, current.TabWidth));
         window.ConfigurePreview(new WorkbenchPreviewValues(current.ShowPreviewNavigation, current.ShowPreviewLineNumbers, current.PreserveLineBreaks));
+        window.ConfigureDensity(current.CompactWorkbench);
         var defaults = new MarkdownPreferences();
         window.ConfigureEditorReset((decimal)defaults.FontSize, defaults.WordWrap
                                   , new WorkbenchEditorValues(defaults.HighlightCurrentLine, defaults.ShowNonPrintingCharacters, defaults.TabWidth)
@@ -49,6 +50,7 @@ public sealed partial class MainWindow
                      , PreserveLineBreaks        = preview.PreserveLineBreaks
                      , WordWrap                  = values.WordWrap
                      , CompactTitleBar           = values.CompactTitleBar
+                     , CompactWorkbench          = window.DensityField!.IsChecked == true
                      , ShowFileNavigator         = navigator.IsChecked == true
                      , ShowOutline               = outline.IsChecked == true
                      , ToolbarCommands           = window.ToolbarSettings!.Commands

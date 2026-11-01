@@ -71,6 +71,7 @@ public sealed partial class MainWindow
                                     , _preferences.ToolbarCommands.Split(',', StringSplitOptions.RemoveEmptyEntries)
                                     , placement);
         _sideCommandHost.IsVisible = _preferences.ToolbarOnSide && _sideCommands.Children.Any(control => control.IsVisible);
+        WorkbenchDensity.Apply(_commandBar, [_topCommands, _sideCommands], _tabs, _preferences.CompactWorkbench);
     }
 
     private async Task CustomizeToolbarAsync()

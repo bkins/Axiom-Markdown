@@ -12,6 +12,7 @@ public sealed record MarkdownPreferences(AppearancePreference Appearance = Appea
     public string ToolbarCommands { get; init; } = DefaultToolbarCommands;
     public bool ToolbarOnSide { get; init; }
     public bool CompactTitleBar { get; init; } = true;
+    public bool CompactWorkbench { get; init; }
     public MenuStyle MenuStyle { get; init; } = MenuStyle.Quiet;
     public bool ShowFileNavigator { get; init; } = true;
     public bool ShowOutline { get; init; }

@@ -138,6 +138,12 @@ public sealed partial class MainWindow
            , ApplyUpdateAsync
            , OptionalFeature.Updates);
         var view = Group("_View");
+        Item(view, "view.mode.compact", "Toggle compact workbench spacing", () =>
+        {
+            _preferences = _preferences with { CompactWorkbench = !_preferences.CompactWorkbench };
+            ApplyPreferences();
+            return Task.CompletedTask;
+        });
         Item(view, "view.contentSearch", "Search folder contents…", ShowContentSearchAsync, ownsBusy: false);
         Item(view, "document.structure", "Document structure…", ShowDocumentStructureAsync);
         Item(view, "navigation.back", "Navigate back", () => NavigateLocationHistoryAsync(false));

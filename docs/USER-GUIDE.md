@@ -188,3 +188,9 @@ In Markdown edition, open a folder, then choose View > Search folder contents, C
 Select a result and choose Open match, press Enter in the results list, or double-click it. Existing dirty tabs are retained. If that saved match has changed in the working buffer, the app explains this instead of selecting unrelated text. Missing targets are reported without creating files. Cancel stops the current search; starting a newer query or changing folders prevents older results from replacing the current view.
 
 Markdown's Close button hides the search pane while retaining its query/results for the session. Help temporarily replaces the search pane; closing Help returns to the retained search. No CP connection, indexing setup, network search or automatic save is needed for local content search.
+
+### Compact workbench spacing
+
+Settings offers Compact workbench spacing in both editions. Markdown edition also provides View > Toggle compact workbench spacing and the command palette action; Full Axiom retains its existing compact-density viewing command. Choose normal or compact spacing and Apply to save the preference. Cancel leaves it unchanged.
+
+Compact spacing reduces toolbar padding and tab-label size in top and side placements. The source editor's font setting is independent. Switching density does not change documents, caret/selection, Undo or toolbar visibility/order. The preference is retained for the next session.
