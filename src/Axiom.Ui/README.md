@@ -85,3 +85,5 @@ is handed off as synchronized UI behavior.
 0.28 shares a scrollable tool rail built solely from registered action descriptors. Hosts retain panel factories, live availability and source/domain policy; removed controls cannot activate stale contributions.
 
 0.29 shares owned open-source tab-session lookup for external folder drops as well as tab reorder. Host move services retain path, dirty/conflict, review, confirmation and file mutation policy.
+
+0.30 shares multiple-tree keyboard/context selection and batch-action metadata. Hosts register backed operations and retain path/selection preflight, mutation and partial-result policy.
