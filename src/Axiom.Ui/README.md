@@ -73,3 +73,4 @@ is handed off as synchronized UI behavior.
 0.20.0 adds generic location-history bookkeeping with host-owned target validation, document opening and source/preview restore. Existing host collections can be adapted without changing other contributors.
 0.20.1 recognizes fixed Alt+Left/Alt+Right defaults through the shared shortcut router; those gestures remain reserved from user reassignment.
 0.21.0 shares the explicit wiki document-choice dialog. Candidates, root labels and actual navigation remain host-owned; no target is selected automatically and Cancel returns no path.
+0.22.0 shares hierarchy-aware outline row presentation and a typed read-only structure browser with common source-position/task labels. Hosts retain parsing, node identities and current-source navigation guards.
