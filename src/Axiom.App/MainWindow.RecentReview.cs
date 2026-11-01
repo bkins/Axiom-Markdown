@@ -32,7 +32,7 @@ public sealed partial class MainWindow
         var dialog = RecentDialogForReview();
         checks["SuccessfulOpensPopulateIsolatedHistory"] = dialog.Documents.ItemCount == 2
             && RecentDocuments.Load()[0].Path == secondPath;
-        checks["UnsupportedHelpControlIsAbsent"] = !dialog.GetLogicalDescendants().OfType<Button>().Any(button => Equals(button.Content, "Help"));
+        checks["BackedContextHelpControlIsPresent"] = dialog.GetLogicalDescendants().OfType<Button>().Any(button => Equals(button.Content, "Help"));
         dialog.Documents.SelectedItem = dialog.Documents.ItemsSource!.Cast<WorkbenchRecentItem<RecentDocumentEntry>>()
                                               .Single(entry => entry.Key == firstPath);
         ClickRecentForReview(dialog, "Open");

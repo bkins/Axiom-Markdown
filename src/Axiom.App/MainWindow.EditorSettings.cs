@@ -18,6 +18,7 @@ public sealed partial class MainWindow
                        , RequestedThemeVariant = RequestedThemeVariant
                      };
         window.ApplyButton.IsDefault = true;
+        window.AddHelp(() => _ = ShowHelpAsync("settings", window));
         var navigator = new CheckBox { Content = "Show file navigator", IsChecked = current.ShowFileNavigator };
         var outline = new CheckBox { Content = "Show document outline", IsChecked = current.ShowOutline };
         window.Body.Children.Add(navigator);

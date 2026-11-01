@@ -63,6 +63,8 @@ public sealed partial class MainWindow
         _folderFiles.Background     = palette.Page;
         _outlineHost.Background     = palette.Surface;
         _outlineHost.BorderBrush    = palette.Border;
+        _helpHost.Background        = palette.Surface;
+        _helpPanel?.SetAppearance(_appearance);
         _outline.Background         = palette.Surface;
         _toolRail.Background        = palette.Surface;
         _toolRail.BorderBrush       = palette.Border;

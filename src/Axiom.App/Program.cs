@@ -14,10 +14,17 @@ internal static class Program
     internal static string? RecentProbeRoot { get; private set; }
     internal static string? NavigationProbeRoot { get; private set; }
     internal static string? AuthoringProbeRoot { get; private set; }
+    internal static string? HelpProbeRoot { get; private set; }
 
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--help-probe")
+        {
+            HelpProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(HelpProbeRoot)) throw new IOException("Choose a fresh offline-Help evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(HelpProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--authoring-probe")
         {
             AuthoringProbeRoot = Path.GetFullPath(args[1]);

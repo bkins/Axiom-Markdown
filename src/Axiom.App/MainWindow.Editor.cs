@@ -141,6 +141,12 @@ public sealed partial class MainWindow
     private async void OnKeyDown(object?      sender
                                , KeyEventArgs eventArgs)
     {
+        if (eventArgs.Key == Key.F1 && eventArgs.KeyModifiers == KeyModifiers.None)
+        {
+            eventArgs.Handled = true;
+            await ShowHelpAsync(HelpContext());
+            return;
+        }
         if (eventArgs.Key == Key.Tab && eventArgs.KeyModifiers is KeyModifiers.Control or (KeyModifiers.Control | KeyModifiers.Shift))
         {
             eventArgs.Handled = true;

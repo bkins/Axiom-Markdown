@@ -222,6 +222,7 @@ public sealed partial class MainWindow
         }
 
         var help = Group("_Help");
+        Item(help, "help.home", "Offline User Guide     F1", () => ShowHelpAsync(), ownsBusy: false);
         Item(help, "help.about", "About and local data"
            , async () => await ChoiceDialog.ShowAsync(this
                                                     , "Axiom Markdown"

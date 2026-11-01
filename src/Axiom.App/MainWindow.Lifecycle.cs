@@ -73,6 +73,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (Program.HelpProbeRoot is { } helpProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await HelpReviewProbe.RunAsync(this, helpProbe));
+            return;
+        }
         if (Program.AuthoringProbeRoot is { } authoringProbe)
         {
             Dispatcher.UIThread.Post(async () => await AuthoringReviewProbe.RunAsync(this, authoringProbe));

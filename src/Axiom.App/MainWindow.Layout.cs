@@ -60,6 +60,8 @@ public sealed partial class MainWindow
         BuildOutlinePane();
         _workbench.Children.Add(_outlineHost);
         Grid.SetColumn(_outlineHost, 4);
+        _workbench.Children.Add(_helpHost);
+        Grid.SetColumn(_helpHost, 4);
         _workbench.Children.Add(_toolRail);
         Grid.SetColumn(_toolRail, 5);
         _documentGrid.Children.Add(_editorHost);

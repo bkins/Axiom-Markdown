@@ -20,11 +20,12 @@ public sealed partial class MainWindow
 
     private async Task ShowRecentDocumentsAsync()
     {
-        var dialog = new WorkbenchRecentWindow<RecentDocumentEntry>(LoadRecentItems(), key =>
+        WorkbenchRecentWindow<RecentDocumentEntry>? dialog = null;
+        dialog = new WorkbenchRecentWindow<RecentDocumentEntry>(LoadRecentItems(), key =>
         {
             RecentDocuments.Remove(key);
             return Task.FromResult(LoadRecentItems());
-        });
+        }, () => _ = ShowHelpAsync("Recent documents", dialog));
         if (await dialog.ShowDialog<RecentDocumentEntry?>(this) is not { } selected) return;
         if (!File.Exists(selected.Path))
         {

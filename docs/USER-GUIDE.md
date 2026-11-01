@@ -127,3 +127,10 @@ Choose **File > Show filename filter** or press **Ctrl+Shift+L** to focus the fi
 In a Markdown list, **Enter** continues its bullet or number; task-list continuation starts an unchecked item. Enter on an empty marker leaves the list. **Tab** nests a list item and **Shift+Tab** returns it to the parent level. Selecting whole ordered-list items and pressing **Delete** or **Backspace** removes them and renumbers following siblings. Ordinary text and code retain their normal editing behavior.
 
 **Shift+Enter** inserts a Markdown hard break (two spaces followed by a newline); inside fenced code it inserts a literal newline. Each list or hard-break action is one **Undo** step, retains the editor's selection/caret result, and leaves the document unsaved until you save it. The list transforms preserve LF/CRLF line endings.
+
+
+## Offline Help (development source)
+
+Choose **Help > Offline User Guide** or press **F1**. Help stays beside your document so you can keep editing. Browse topics or type in **Search Help text** to search headings and guidance without an internet connection. Select a matching passage to bring it into view and highlight the search text. F1 in the file navigator selects filename-filter guidance; in the editor it selects Documents.
+
+Use **−** and **+** to adjust the pane width for this session. **Close Help** restores the prior outline view and returns to the editor. Help in Settings or Recent documents opens the applicable topic in a separate window owned by that dialog. Reading or searching Help does not save your document or replace its selection, Undo or unsaved changes. External destinations and images remain blocked inside Help.

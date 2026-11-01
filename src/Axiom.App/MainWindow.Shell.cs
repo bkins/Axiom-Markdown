@@ -163,10 +163,11 @@ public sealed partial class MainWindow
         _splitters[0].IsVisible               = _preferences.ShowFileNavigator;
         _workbench.ColumnDefinitions[0].Width = new GridLength(_preferences.ShowFileNavigator ? 280 : 0);
         _workbench.ColumnDefinitions[1].Width = new GridLength(_preferences.ShowFileNavigator ? 5 : 0);
-        _outlineHost.IsVisible                = _preferences.ShowOutline;
-        _splitters[1].IsVisible               = _preferences.ShowOutline;
-        _workbench.ColumnDefinitions[3].Width = new GridLength(_preferences.ShowOutline ? 5 : 0);
-        _workbench.ColumnDefinitions[4].Width = new GridLength(_preferences.ShowOutline ? 250 : 0);
+        var showToolPane = _preferences.ShowOutline || _helpHost.IsVisible;
+        _outlineHost.IsVisible                = _preferences.ShowOutline && !_helpHost.IsVisible;
+        _splitters[1].IsVisible               = showToolPane;
+        _workbench.ColumnDefinitions[3].Width = new GridLength(showToolPane ? 5 : 0);
+        _workbench.ColumnDefinitions[4].Width = new GridLength(_helpHost.IsVisible ? Math.Clamp(_helpWidth, 280, Math.Max(280, Bounds.Width - 550)) : _preferences.ShowOutline ? 250 : 0);
         foreach (var button in _menuButtons)
         {
             button.Classes.Set("quiet-menu", _preferences.MenuStyle == MenuStyle.Quiet);
