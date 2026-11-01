@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Media.Imaging;
@@ -79,6 +80,45 @@ public sealed partial class MainWindow
         checks["SharedCloseButtonRetainsOtherActiveDocument"] = !_items.Contains(clean) && ReferenceEquals(Current, active) && first.Session.Text == text;
         rename.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         checks["ClosedTabContextCannotInvokeAnotherFileAction"] = OwnedWindows.Count == ownedCount && !rename.IsEnabled && File.Exists(cleanPath);
+        _tabs.SelectedItem = first;
+        _tabs.SelectedItem = active;
+        Activate();
+        await Task.Delay(50);
+        var quickCycles = true;
+        var cycleDiagnostics = new List<object>();
+        for (var index = 0; index < 4; index++)
+        {
+            await PressTabCycleForReviewAsync(reverse: false, release: true);
+            var expected = index % 2 == 0 ? first : active;
+            cycleDiagnostics.Add(new
+            {
+                Step             = index
+              , TargetMatches    = ReferenceEquals(Current, expected)
+              , EditorMatches    = ReferenceEquals(_editorHost.Content, expected.Editor)
+              , EditorHasFocus   = expected.Editor.IsKeyboardFocusWithin
+              , WindowActive     = IsActive
+              , FocusedControl   = FocusManager?.GetFocusedElement()?.GetType().FullName
+            });
+            quickCycles &= ReferenceEquals(Current, expected) && ReferenceEquals(_editorHost.Content, expected.Editor)
+                           && expected.Editor.IsKeyboardFocusWithin;
+        }
+        checks["ControlTabReleaseTogglesRecentTabsAndFocus"] = quickCycles;
+        await File.WriteAllTextAsync(Path.Combine(root, "cycle-diagnostic.json"), System.Text.Json.JsonSerializer.Serialize(cycleDiagnostics));
+        _tabs.SelectedItem = first;
+        _tabs.SelectedItem = active;
+        var recentOther = Documents.Last(tab => !ReferenceEquals(tab, first) && !ReferenceEquals(tab, active));
+        await PressTabCycleForReviewAsync(reverse: false, release: false);
+        var heldCycles = ReferenceEquals(Current, first);
+        await PressTabCycleForReviewAsync(reverse: false, release: false);
+        heldCycles &= ReferenceEquals(Current, recentOther);
+        await PressTabCycleForReviewAsync(reverse: true, release: true);
+        checks["HeldControlUsesFrozenOrderAndReverse"] = heldCycles && ReferenceEquals(Current, first);
+        await _sharedCommands.ExecuteAsync("navigation.previousTab");
+        var previousSelected = ReferenceEquals(Current, active);
+        await _sharedCommands.ExecuteAsync("navigation.nextTab");
+        checks["NextPreviousCommandsRetainEditorSelectionAndUndo"] = previousSelected && ReferenceEquals(Current, first)
+                                                                     && first.Editor.CaretOffset == caret && first.Editor.SelectionStart == selectionStart
+                                                                     && first.Editor.SelectionLength == selectionLength && first.Editor.CanUndo == undo;
         UpdateLayout();
         _tabs.ScrollIntoView(first);
         await Task.Delay(100);
@@ -95,5 +135,26 @@ public sealed partial class MainWindow
             bitmap.Save(Path.Combine(root, "tabs-overflow.png"), PngBitmapEncoderOptions.Default);
         }
         return checks;
+    }
+
+    private async Task PressTabCycleForReviewAsync(bool reverse, bool release)
+    {
+        await WaitForCurrentOperationAsync();
+        Current!.Editor.RaiseEvent(new KeyEventArgs
+                                   {
+                                       RoutedEvent  = KeyDownEvent
+                                     , Key          = Key.Tab
+                                     , KeyModifiers = KeyModifiers.Control | (reverse ? KeyModifiers.Shift : KeyModifiers.None)
+                                   });
+        await _tabCycleOperation;
+        if (release)
+        {
+            RaiseEvent(new KeyEventArgs
+                       {
+                           RoutedEvent = KeyUpEvent
+                         , Key         = Key.LeftCtrl
+                       });
+            await _tabCycleOperation;
+        }
     }
 }

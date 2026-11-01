@@ -141,6 +141,12 @@ public sealed partial class MainWindow
     private async void OnKeyDown(object?      sender
                                , KeyEventArgs eventArgs)
     {
+        if (eventArgs.Key == Key.Tab && eventArgs.KeyModifiers is KeyModifiers.Control or (KeyModifiers.Control | KeyModifiers.Shift))
+        {
+            eventArgs.Handled = true;
+            if (!_busy && !_closing) await QueueTabCycleAsync(eventArgs.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1);
+            return;
+        }
         if (eventArgs.Key == Key.Apps || eventArgs.Key == Key.F10 && eventArgs.KeyModifiers == KeyModifiers.Shift)
         {
             if (_tabs.IsKeyboardFocusWithin)

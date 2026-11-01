@@ -80,6 +80,7 @@ public sealed partial class MainWindow
 
     private void ActivateCurrent()
     {
+        if (!_cyclingTabSelection) _tabHistory.Cancel();
         _editorHost.Content     = Current?.Editor;
         _viewMode.SelectedIndex = Current?.ViewMode ?? 0;
         ApplyView();
@@ -87,7 +88,10 @@ public sealed partial class MainWindow
         if (Current is { } tab)
         {
             RefreshHeader(tab);
-            tab.Editor.Focus();
+            if (!_tabHistory.IsCycling) _tabHistory.Remember(tab, _items);
+            _tabs.ScrollIntoView(tab);
+            _editorHost.UpdateLayout();
+            tab.Editor.TextArea.Focus();
         }
     }
 
@@ -110,6 +114,7 @@ public sealed partial class MainWindow
             return;
         }
 
+        _tabHistory.Cancel();
         _items.Remove(tab);
         await _state.DeleteDraftAsync(tab.Session.DraftKey);
         if (_items.Count == 0)
