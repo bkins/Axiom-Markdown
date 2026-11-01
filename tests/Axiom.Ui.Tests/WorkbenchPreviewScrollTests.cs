@@ -104,6 +104,38 @@ public sealed class WorkbenchPreviewScrollTests
         }
     }
 
+    [AvaloniaTheory]
+    [InlineData("disable")]
+    [InlineData("reset")]
+    [InlineData("toggle")]
+    public async Task LateRepliesCannotNavigateAfterSynchronizationIsInvalidated(string action)
+    {
+        var editor = new TextEditor { Text = string.Join('\n', Enumerable.Range(1, 120).Select(index => "Line " + index)) };
+        var owner = ShowEditor(editor);
+        try
+        {
+            var context = new WorkbenchPreviewScrollContext(editor, "original", editor.Text, new object());
+            var completion = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var errors = new List<Exception>();
+            using var controller = new WorkbenchPreviewScrollController(() => context, _ => completion.Task, errors.Add);
+            controller.SetEnabled(true);
+            controller.EditorScrollPending = false;
+            var pending = controller.SynchronizeAsync();
+            if (action == "reset") controller.Reset();
+            else controller.SetEnabled(false);
+            if (action == "toggle") controller.SetEnabled(true);
+            completion.SetResult("{\"counter\":1,\"offset\":700}");
+            await pending;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(0, editor.TextArea.TextView.VerticalOffset);
+            Assert.Empty(errors);
+        }
+        finally
+        {
+            owner.Close();
+        }
+    }
+
     private static Window ShowEditor(TextEditor editor)
     {
         var owner = new Window

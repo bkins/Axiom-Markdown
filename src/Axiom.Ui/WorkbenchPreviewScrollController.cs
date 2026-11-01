@@ -16,6 +16,7 @@ public sealed class WorkbenchPreviewScrollController : IDisposable
     private bool _disposed;
     private int _lastUserCounter;
     private long _suppressEditorUntil;
+    private long _generation;
 
     public bool Enabled { get; private set; }
     public bool EditorScrollPending { get; set; }
@@ -39,6 +40,7 @@ public sealed class WorkbenchPreviewScrollController : IDisposable
 
     public void SetEnabled(bool enabled)
     {
+        _generation++;
         Enabled = enabled;
         EditorScrollPending = enabled;
     }
@@ -59,6 +61,7 @@ public sealed class WorkbenchPreviewScrollController : IDisposable
 
     public void Reset(bool resetUserCounter = true)
     {
+        _generation++;
         EditorScrollPending = false;
         if (resetUserCounter) _lastUserCounter = 0;
         _suppressEditorUntil = _timestamp() + 500;
@@ -68,6 +71,7 @@ public sealed class WorkbenchPreviewScrollController : IDisposable
     {
         if (!Enabled || _running || _disposed || _getContext() is not { } context) return;
         _running = true;
+        var generation = _generation;
         try
         {
             var editor = context.Editor;
@@ -77,12 +81,12 @@ public sealed class WorkbenchPreviewScrollController : IDisposable
                 editor.TextArea.TextView.EnsureVisualLines();
                 var line = editor.TextArea.TextView.GetDocumentLineByVisualTop(editor.TextArea.TextView.VerticalOffset).LineNumber;
                 EditorScrollPending = false;
-                if (!IsCurrent(context)) return;
+                if (!IsCurrent(context, generation)) return;
                 await _invokeScript(WorkbenchPreviewLocation.ScrollToSource(context.Token, editor.Document.GetLineByNumber(line).Offset));
                 return;
             }
             var result = await _invokeScript(WorkbenchPreviewScrollScript.ReadUserScroll(context.Token));
-            if (!IsCurrent(context) || WorkbenchPreviewScrollSnapshot.Parse(result) is not { } snapshot) return;
+            if (!IsCurrent(context, generation) || WorkbenchPreviewScrollSnapshot.Parse(result) is not { } snapshot) return;
             if (snapshot.UserCounter == _lastUserCounter) return;
             _lastUserCounter = snapshot.UserCounter;
             var offset = Math.Clamp(snapshot.SourceOffset, 0, editor.Document.TextLength);
@@ -99,9 +103,9 @@ public sealed class WorkbenchPreviewScrollController : IDisposable
         }
     }
 
-    private bool IsCurrent(WorkbenchPreviewScrollContext captured)
+    private bool IsCurrent(WorkbenchPreviewScrollContext captured, long generation)
     {
-        return !_disposed && _getContext() is { } current && ReferenceEquals(current.DocumentIdentity, captured.DocumentIdentity)
+        return !_disposed && Enabled && generation == _generation && _getContext() is { } current && ReferenceEquals(current.DocumentIdentity, captured.DocumentIdentity)
             && ReferenceEquals(current.Editor, captured.Editor) && current.Token == captured.Token && current.Source == captured.Source;
     }
 

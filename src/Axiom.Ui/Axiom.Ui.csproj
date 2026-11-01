@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.19.0</Version>
+    <Version>0.19.1</Version>
     <InformationalVersion>0.19.0+development</InformationalVersion>
     <PackageId>Axiom.Ui</PackageId>
     <Description>Shared capability-driven Avalonia UI controls for Axiom editions.</Description>
