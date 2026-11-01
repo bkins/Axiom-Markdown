@@ -8,6 +8,22 @@ namespace Axiom.Ui.Tests;
 
 public sealed class WorkbenchShortcutTests
 {
+    [Theory]
+    [InlineData("Alt+Left")]
+    [InlineData("Alt+Right")]
+    public void LocationNavigationDefaultsRemainFixedAndRouteWithoutTextInput(string gesture)
+    {
+        var fields = new[] { new WorkbenchShortcutField("navigation", "Navigate", gesture, gesture, true) };
+        Assert.Equal(gesture, WorkbenchShortcutRules.Resolve(fields, new Dictionary<string, string?>())["navigation"]);
+        var input = new Avalonia.Input.KeyEventArgs
+                    {
+                        Key          = gesture.EndsWith("Left", StringComparison.Ordinal) ? Avalonia.Input.Key.Left : Avalonia.Input.Key.Right
+                      , KeyModifiers = Avalonia.Input.KeyModifiers.Alt
+                    };
+        Assert.Equal("navigation", WorkbenchShortcutRouter.Find(WorkbenchShortcutRules.Resolve(fields, new Dictionary<string, string?>()), input));
+        Assert.Throws<ArgumentException>(() => WorkbenchShortcutRules.Resolve(fields, new Dictionary<string, string?> { ["navigation"] = "Ctrl+J" }));
+    }
+
     private static readonly WorkbenchShortcutField[] Fields =
     [
         new("save", "Save", "Ctrl+S", "Ctrl+J")

@@ -67,6 +67,7 @@ public static class WorkbenchShortcutRules
         }
         if (modifiers.Contains("Ctrl") && modifiers.Contains("Alt")) throw new ArgumentException("Ctrl+Alt is reserved for AltGr text input.");
         var key = parts[^1].ToUpperInvariant();
+        if (modifiers.SetEquals(["Alt"]) && key is "LEFT" or "RIGHT") return key == "LEFT" ? "Alt+Left" : "Alt+Right";
         var function = key.StartsWith('F') && int.TryParse(key[1..], out var number) && number is >= 1 and <= 12;
         if (function) key = "F" + int.Parse(key[1..]);
         if (!function && !(key.Length == 1 && char.IsAsciiLetterOrDigit(key[0]))) throw new ArgumentException("Use a letter, digit or F1–F12 key.");
