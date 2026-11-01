@@ -79,3 +79,5 @@ is handed off as synchronized UI behavior.
 0.25.0 shares finite pane-width clamping, retained editor/preview split geometry and independent column snapshots. Hosts own visibility, preferred widths, persistence and reset; rendering a constrained window need not overwrite preferred dimensions.
 
 0.26 shares accessible focused-view exit/page controls and the token-carrying Escape/F11 preview keyboard bridge. Edition hosts retain mode restoration, source state and native browser policy.
+
+0.27 shares the contextual action row's complete collapse and independent accessible toggle. Hosts contribute backed commands and own captured file context and storage.
