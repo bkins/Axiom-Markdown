@@ -60,6 +60,7 @@ public sealed partial class MainWindow
         };
         editor.TextChanged += (_, _) =>
         {
+            if (_pendingLocationPreview is { } pending && ReferenceEquals(pending.Tab, tab)) _pendingLocationPreview = null;
             session.UpdateText(editor.Text);
             RefreshHeader(tab);
             RefreshDocumentChrome();
@@ -82,6 +83,7 @@ public sealed partial class MainWindow
 
     private void ActivateCurrent()
     {
+        _pendingLocationPreview = null;
         _previewScrollSynchronization?.Reset();
         if (!_cyclingTabSelection) _tabHistory.Cancel();
         _editorHost.Content     = Current?.Editor;

@@ -164,3 +164,7 @@ New default toolbars include the action. Existing saved toolbar choices remain y
 ### Synchronized editor and preview scrolling
 
 In split view, choose View > Synchronize editor and preview scrolling, use the command palette, or use the synchronization toolbar button. When enabled, scrolling the editor positions the corresponding preview block, and scrolling the preview positions the editor at its source. The toggle starts off for a new session; turn it off for independent reading. Reading mode pauses synchronization. Scrolling does not move the caret, replace the selection, save the document or change Undo history. The preview must finish rendering the current document before synchronization resumes. Existing customized toolbars keep their choices; toolbar customization can add the synchronization button.
+
+### Back and Forward between document locations
+
+After following a local document link or a heading in the current preview, use View > Navigate back/forward, the toolbar controls, or Alt+Left/Right. History returns to the saved source caret and preview location while retaining unsaved working buffers and Undo. A new local navigation clears the forward branch. Missing or inaccessible files are skipped with status feedback; navigation does not recreate them or close their dirty tabs. History lasts for the session and clears when you change the open folder. Refreshing the same folder retains it. Existing customized toolbars keep their choices; customization can add Back and Forward.

@@ -39,6 +39,7 @@ public sealed partial class MainWindow
                 synchronization.EditorScrollPending = true;
             }
             RefreshFeatureMenus();
+            await RestoreLocationPreviewAsync(tab);
         }
     }
 }

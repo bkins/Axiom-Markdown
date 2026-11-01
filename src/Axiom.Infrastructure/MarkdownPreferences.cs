@@ -7,7 +7,7 @@ public sealed record MarkdownPreferences(AppearancePreference Appearance = Appea
                                        , bool                 WordWrap = true
                                        , double               FontSize = 15)
 {
-    public const string DefaultToolbarCommands = "document.new,document.open,document.save,view.reading,view.scrollSync,view.previewAtCaret,application.settings";
+    public const string DefaultToolbarCommands = "document.new,document.open,document.save,navigation.back,navigation.forward,view.reading,view.scrollSync,view.previewAtCaret,application.settings";
 
     public string ToolbarCommands { get; init; } = DefaultToolbarCommands;
     public bool ToolbarOnSide { get; init; }

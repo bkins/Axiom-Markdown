@@ -126,7 +126,17 @@ public sealed partial class MainWindow
     {
         if (destination.StartsWith('#'))
         {
-            await _preview.InvokeScript("document.getElementById(" + System.Text.Json.JsonSerializer.Serialize(Uri.UnescapeDataString(destination[1..])) + ")?.scrollIntoView()");
+            var previous = await CaptureNavigationLocationAsync(tab);
+            if (!ReferenceEquals(Current, tab) || !PreviewAtCaretAvailability().Enabled) return;
+            var token = tab.Token;
+            var encodedToken = System.Text.Json.JsonSerializer.Serialize(token);
+            var fragment = System.Text.Json.JsonSerializer.Serialize(Uri.UnescapeDataString(destination[1..]));
+            var result = await _preview.InvokeScript($"(() => {{ if (document.documentElement.dataset.linkToken !== {encodedToken}) return false; const heading = document.getElementById({fragment}); if (!heading) return false; heading.scrollIntoView(); return true; }})()");
+            if (ReferenceEquals(Current, tab) && tab.Token == token && result?.Trim().Trim('"') == "true")
+            {
+                _locationHistory.RecordDeparture(previous);
+                RefreshFeatureMenus();
+            }
             return;
         }
 
@@ -171,6 +181,13 @@ public sealed partial class MainWindow
             target += ".md";
         }
 
+        var departure = await CaptureNavigationLocationAsync(tab);
+        if (!ReferenceEquals(Current, tab)) return;
         await OpenAsync(target);
+        if (Current is { } opened && SamePath(opened.Session.Path, target))
+        {
+            _locationHistory.RecordDeparture(departure);
+            RefreshFeatureMenus();
+        }
     }
 }

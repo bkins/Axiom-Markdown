@@ -20,6 +20,8 @@ public sealed partial class MainWindow
         new("document.new", "New document", "New document")
       , new("document.open", "Open document", "Open document")
       , new("document.save", "Save", "Save document")
+      , new("navigation.back", "Navigate back", "Previous document location")
+      , new("navigation.forward", "Navigate forward", "Forward document location")
       , new("view.reading", "Reading mode", "Toggle reading mode")
       , new("view.scrollSync", "Synchronized scrolling", "Toggle synchronized scrolling")
       , new("view.previewAtCaret", "Preview at caret", "Show preview at editor caret")
@@ -31,6 +33,8 @@ public sealed partial class MainWindow
         _toolbarControls.Add("document.new", CommandIconButton("document.new", "New document", "New unsaved document", "new"));
         _toolbarControls.Add("document.open", CommandIconButton("document.open", "Open document", "Open Markdown", "open"));
         _toolbarControls.Add("document.save", CommandIconButton("document.save", "Save document", "Save document", "save"));
+        _toolbarControls.Add("navigation.back", CommandIconButton("navigation.back", "Navigate back", "Previous document location", "back"));
+        _toolbarControls.Add("navigation.forward", CommandIconButton("navigation.forward", "Navigate forward", "Forward document location", "forward"));
         _readingMode = CommandIconButton("view.reading", "Toggle reading mode", "Toggle reading mode", "eye");
         _toolbarControls.Add("view.reading", _readingMode);
         _toolbarControls.Add("view.scrollSync", CommandIconButton("view.scrollSync", "Toggle synchronized scrolling", "Synchronize split editor and preview scrolling", "sync"));

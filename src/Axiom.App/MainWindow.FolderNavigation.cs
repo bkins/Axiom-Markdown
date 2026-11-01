@@ -37,6 +37,11 @@ public sealed partial class MainWindow
     internal async Task SetFolderAsync(string root)
     {
         var files = await _files.ListMarkdownFilesAsync(root);
+        if (_folder is null || !SamePath(_folder, root))
+        {
+            _locationHistory.Clear();
+            _pendingLocationPreview = null;
+        }
         _folder            = Path.GetFullPath(root);
         _folderDirectories = files.Folders ?? [];
         _folderLabel.Text  = _folder;

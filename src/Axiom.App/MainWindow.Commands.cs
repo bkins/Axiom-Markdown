@@ -138,6 +138,8 @@ public sealed partial class MainWindow
            , ApplyUpdateAsync
            , OptionalFeature.Updates);
         var view = Group("_View");
+        Item(view, "navigation.back", "Navigate back", () => NavigateLocationHistoryAsync(false));
+        Item(view, "navigation.forward", "Navigate forward", () => NavigateLocationHistoryAsync(true));
         Item(view, "view.scrollSync", "Toggle synchronized scrolling", TogglePreviewScrollAsync);
         Item(view, "view.previewAtCaret", "Show preview at editor caret", PreviewAtCaretAsync);
         Item(view, "navigation.nextTab", "Next document tab", () => CycleDocumentTabAsync(1));
@@ -323,6 +325,8 @@ public sealed partial class MainWindow
         return commandId switch
         {
             "view.previewAtCaret" => PreviewAtCaretAvailability()
+          , "navigation.back" => new(_locationHistory.CanNavigate(false), _locationHistory.CanNavigate(false) ? null : "No previous document location.")
+          , "navigation.forward" => new(_locationHistory.CanNavigate(true), _locationHistory.CanNavigate(true) ? null : "No forward document location.")
           , "navigation.nextTab" or "navigation.previousTab" => new(_items.Count > 1, _items.Count > 1 ? null : "Open another document tab first.")
           , "document.tabLeft" => TabMovementAvailability(-1)
           , "document.tabRight" => TabMovementAvailability(1)

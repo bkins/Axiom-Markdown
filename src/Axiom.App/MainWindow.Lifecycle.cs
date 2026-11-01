@@ -73,6 +73,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (Program.LocationHistoryProbeRoot is { } locationHistoryProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await LocationHistoryReviewProbe.RunAsync(this, locationHistoryProbe));
+            return;
+        }
         if (Program.ScrollSyncProbeRoot is { } scrollSyncProbe)
         {
             Dispatcher.UIThread.Post(async () => await ScrollSyncReviewProbe.RunAsync(this, scrollSyncProbe));
