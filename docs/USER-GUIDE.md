@@ -153,3 +153,10 @@ Choose **Format > Insert symbol or emoji** or find the command in the palette. S
 Settings offers **Show Go to editor navigation in Preview** and optional source-line labels beside those links. Hiding navigation also hides its labels; the label preference is retained for later. **Preserve single line breaks in Preview and exports** chooses whether an ordinary single source newline is displayed as a line break. These choices change preview/export presentation, not Markdown text or saved line endings.
 
 Apply saves the choices. Reset editor defaults stages preview defaults too; Cancel keeps the previous values. Export captures both the current unsaved buffer and its line-break choice before asking for the output path.
+
+
+### Preview at the caret (development source)
+
+Choose **View > Show preview at editor caret**, use the command palette, or click the target-shaped **Preview at caret** toolbar button. It brings the caret's Markdown block into view without moving your source caret or selection, changing Undo or saving the document. Show the preview and let the current document render first; stale or hidden previews are unavailable.
+
+New default toolbars include the action. Existing saved toolbar choices remain yours; use Customize toolbar to enable the new item or reset the toolbar defaults.

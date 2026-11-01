@@ -138,6 +138,7 @@ public sealed partial class MainWindow
            , ApplyUpdateAsync
            , OptionalFeature.Updates);
         var view = Group("_View");
+        Item(view, "view.previewAtCaret", "Show preview at editor caret", PreviewAtCaretAsync);
         Item(view, "navigation.nextTab", "Next document tab", () => CycleDocumentTabAsync(1));
         Item(view, "navigation.previousTab", "Previous document tab", () => CycleDocumentTabAsync(-1));
         Item(view, "document.tabLeft", "Move current tab left", () => MoveCurrentTabAsync(-1));
@@ -316,7 +317,8 @@ public sealed partial class MainWindow
         }
         return commandId switch
         {
-            "navigation.nextTab" or "navigation.previousTab" => new(_items.Count > 1, _items.Count > 1 ? null : "Open another document tab first.")
+            "view.previewAtCaret" => PreviewAtCaretAvailability()
+          , "navigation.nextTab" or "navigation.previousTab" => new(_items.Count > 1, _items.Count > 1 ? null : "Open another document tab first.")
           , "document.tabLeft" => TabMovementAvailability(-1)
           , "document.tabRight" => TabMovementAvailability(1)
           , "folder.refresh" => new(_folder is not null, _folder is not null ? null : "Open a folder first.")

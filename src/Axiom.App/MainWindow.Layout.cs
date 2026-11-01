@@ -18,6 +18,7 @@ public sealed partial class MainWindow
         _documentGrid.ColumnDefinitions[2].Width = _viewMode.SelectedIndex == 1 ? new GridLength(0) : new GridLength(1
                                                                                                                    , GridUnitType.Star);
         RefreshDocumentChrome();
+        RefreshFeatureMenus();
     }
 
     private void BuildUserInterface()

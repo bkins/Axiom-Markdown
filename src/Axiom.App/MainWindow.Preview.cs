@@ -28,6 +28,7 @@ public sealed partial class MainWindow
 
         try
         {
+            _previewLocationToken = null;
             tab.Token     = Guid.NewGuid().ToString("N");
             tab.Structure = new MarkdownStructureService().Parse(tab.Session.Text);
             RefreshOutline();
@@ -52,6 +53,7 @@ public sealed partial class MainWindow
             _revokeRemote.IsVisible = tab.RemoteImages.Count > 0;
             _noticeBar.IsVisible    = !string.IsNullOrWhiteSpace(_notice.Text) || _loadRemote.IsVisible || _revokeRemote.IsVisible;
             _html.Load(_preview, tab.Report.Html);
+            RefreshFeatureMenus();
         }
         catch (Exception error)
         {
@@ -196,6 +198,7 @@ public sealed partial class MainWindow
             try
             {
                 var token = tab.Token;
+                await ConfirmPreviewLocationAsync(tab, token);
                 await _preview.InvokeScript(MermaidPreviewRenderer.BuildScript(token
                                                                              , _appearance == AppearancePreference.Dark));
                 await ObserveDiagramChangesAsync(tab, token);
