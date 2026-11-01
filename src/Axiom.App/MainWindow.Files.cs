@@ -42,7 +42,7 @@ public sealed partial class MainWindow
         ValidateMarkdownPath(path);
         if (Documents.FirstOrDefault(tab => SamePath(tab.Session.Path, path)) is { } existing)
         {
-            _tabs.SelectedItem = existing.Item;
+            _tabs.SelectedItem = existing;
             return;
         }
 
@@ -149,7 +149,7 @@ public sealed partial class MainWindow
 
         var answer = await ChoiceDialog.ShowAsync(this
                                                 , "Unsaved Markdown"
-                                                , "Save changes to " + tab.Header.Text + " before closing?"
+                                                , "Save changes to " + tab.Header.Title + " before closing?"
                                                 , "Save"
                                                 , "Discard changes"
                                                 , "Cancel");

@@ -10,10 +10,17 @@ internal static class Program
     internal static string? ProbeRoot { get; private set; }
     internal static string? PaletteProbeRoot { get; private set; }
     internal static string? ShortcutProbeRoot { get; private set; }
+    internal static string? TabProbeRoot { get; private set; }
 
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--tab-probe")
+        {
+            TabProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(TabProbeRoot)) throw new IOException("Choose a fresh tab evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(TabProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--shortcut-probe")
         {
             ShortcutProbeRoot = Path.GetFullPath(args[1]);

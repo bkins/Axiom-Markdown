@@ -218,7 +218,7 @@ public sealed partial class MainWindow
         _workspaceOperations.Recycle(root, node.RelativePath);
         foreach (var tab in affected)
         {
-            _items.Remove(tab.Item);
+            _items.Remove(tab);
         }
 
         if (_items.Count == 0)
@@ -226,6 +226,7 @@ public sealed partial class MainWindow
             AddTab(_documents.NewDocument());
         }
 
+        if (_items.Count > 0 && _tabs.SelectedIndex < 0) _tabs.SelectedIndex = 0;
         WatchDocuments();
         await SetFolderAsync(root);
     }

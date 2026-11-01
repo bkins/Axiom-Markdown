@@ -21,8 +21,11 @@ public sealed partial class MainWindow
 
         _keyboardContextTarget = null;
         eventArgs.Handled      = true;
-        var menu = ReferenceEquals(target, _folderFiles) ? BuildExplorerContextMenu(_folderFiles.SelectedItem as WorkspaceTreeNode) : ReferenceEquals(target
-                                                                                                                                                    , Current?.Editor) ? BuildEditorContextMenu(Current!.Editor) : null;
+        var menu = target is WorkbenchTabHeader { Tag: EditorTab tab }
+            ? BuildTabContextMenu(tab)
+            : ReferenceEquals(target, _folderFiles)
+                ? BuildExplorerContextMenu(_folderFiles.SelectedItem as WorkspaceTreeNode)
+                : ReferenceEquals(target, Current?.Editor) ? BuildEditorContextMenu(Current!.Editor) : null;
         if (menu is null)
         {
             return;
@@ -65,7 +68,7 @@ public sealed partial class MainWindow
                 }
             }
 
-            _tabs.SelectedItem = tab.Item;
+            _tabs.SelectedItem = tab;
             BuildEditorContextMenu(editor).Open(editor);
             eventArgs.Handled = true;
         };

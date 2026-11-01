@@ -28,8 +28,8 @@ public sealed partial class MainWindow : Window
     private readonly MarkdownPreviewService _renderer = new();
     private readonly NativeHtmlContent _html;
     private readonly NativeWebView _preview = new();
-    private readonly TabControl _tabs = new() { Height = 42 };
-    private readonly ObservableCollection<TabItem> _items = [];
+    private readonly WorkbenchTabStrip _tabs = new();
+    private readonly ObservableCollection<EditorTab> _items = [];
     private readonly ContentControl _editorHost = new();
     private readonly Grid _documentGrid = new() { ColumnDefinitions = new ColumnDefinitions("*,5,*") };
     private readonly TreeView _folderFiles = new();
@@ -94,8 +94,8 @@ public sealed partial class MainWindow : Window
     private bool _closing;
     private bool _protecting;
     private bool _checkingExternal;
-    private EditorTab? Current => (_tabs.SelectedItem as TabItem)?.Tag as EditorTab;
-    private IEnumerable<EditorTab> Documents => _items.Select(item => (EditorTab)item.Tag!);
+    private EditorTab? Current => _tabs.SelectedItem as EditorTab;
+    private IEnumerable<EditorTab> Documents => _items;
 
     public MainWindow()
     {

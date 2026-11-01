@@ -27,9 +27,12 @@ public sealed partial class MainWindow
         Height            = 800;
         MinWidth          = 1000;
         MinHeight         = 580;
-        _tabs.Height      = 40;
         _tabs.ItemsSource = _items;
-        _tabs.SelectionChanged += (_, _) => ActivateCurrent();
+        _tabs.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<EditorTab>((tab, _) => tab?.Header);
+        _tabs.SelectionChanged += (_, _) =>
+        {
+            if (!_selectingTab) ActivateCurrent();
+        };
         _viewMode.SelectionChanged += (_, _) =>
         {
             if (Current is { } tab)

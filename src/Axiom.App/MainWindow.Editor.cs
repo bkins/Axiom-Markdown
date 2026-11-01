@@ -10,6 +10,7 @@ using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using AvaloniaEdit;
 using AvaloniaEdit.Highlighting;
 using Axiom.Core;
@@ -142,6 +143,18 @@ public sealed partial class MainWindow
     {
         if (eventArgs.Key == Key.Apps || eventArgs.Key == Key.F10 && eventArgs.KeyModifiers == KeyModifiers.Shift)
         {
+            if (_tabs.IsKeyboardFocusWithin)
+            {
+                var focused = eventArgs.Source as Control;
+                var header = focused as WorkbenchTabHeader ?? focused?.GetVisualAncestors().OfType<WorkbenchTabHeader>().FirstOrDefault();
+                header ??= (focused?.DataContext as EditorTab)?.Header ?? Current?.Header;
+                if (header is not null)
+                {
+                    _keyboardContextTarget = header;
+                    eventArgs.Handled = true;
+                    return;
+                }
+            }
             if (_folderFiles.IsKeyboardFocusWithin)
             {
                 _keyboardContextTarget = _folderFiles;

@@ -52,45 +52,13 @@ public sealed partial class MainWindow
         };
         AutomationProperties.SetName(editor, "Markdown source editor");
         var tab = new EditorTab(session, editor);
-        var close = new Button
-                    {
-                        Content = "×"
-                      , Padding = new Thickness(5
-                                              , 0)
-                      , Margin  = new Thickness(7
-                                              , 0
-                                              , 0
-                                              , 0)
-                    };
-        AutomationProperties.SetName(close, "Close document");
-        close.MinWidth   = close.MinHeight = 28;
-        close.Background = new SolidColorBrush(Color.Parse("#B91C1C"));
-        close.Foreground = Brushes.White;
-        ToolTip.SetTip(close, "Close document; unsaved changes offer Save, Discard or Cancel");
-        close.Click += async (_, eventArgs6) =>
+        tab.Header = new WorkbenchTabHeader { Tag = tab };
+        tab.Header.CloseRequested += async (_, _) => await RunAsync(() => CloseTabAsync(tab));
+        tab.Header.ContextRequested += (_, eventArgs) =>
         {
-            eventArgs6.Handled = true;
-            await RunAsync(() => CloseTabAsync(tab));
+            BuildTabContextMenu(tab).Open(tab.Header);
+            eventArgs.Handled = true;
         };
-        var label = new TextBlock
-                    {
-                        VerticalAlignment = VerticalAlignment.Center
-                      , FontSize          = 14
-                    };
-        tab.Header = label;
-        var item = new TabItem
-                   {
-                       Header = new StackPanel
-                                {
-                                    Orientation = Orientation.Horizontal
-                                  , Children    =
-                                    {
-                                        label
-                                      , close
-                                    }
-                                }
-                     , Tag    = tab
-                   };
         editor.TextChanged += (_, _) =>
         {
             session.UpdateText(editor.Text);
@@ -102,10 +70,9 @@ public sealed partial class MainWindow
                 _previewTimer.Start();
             }
         };
-        tab.Item = item;
         WireEditorContextMenu(tab);
-        _items.Add(item);
-        _tabs.SelectedItem = item;
+        _items.Add(tab);
+        _tabs.SelectedItem = tab;
         RefreshHeader(tab);
         WatchDocuments();
         return tab;
@@ -126,11 +93,12 @@ public sealed partial class MainWindow
 
     private void RefreshHeader(EditorTab tab)
     {
-        ToolTip.SetTip(tab.Item, tab.Session.Path ?? "Unsaved Markdown document");
-        tab.Header.Text = (tab.Session.Path is { } path ? Path.GetFileName(path) : "Untitled") + (tab.Session.IsDirty ? " *" : "") + (tab.Session.Conflict is null ? "" : " ⚠");
+        tab.Header.Description = tab.Session.Path ?? "Unsaved Markdown document";
+        tab.Header.IdentityText = tab.Session.DocumentId is null ? "▤" : "◇";
+        tab.Header.Title = (tab.Session.Path is { } path ? Path.GetFileName(path) : "Untitled") + (tab.Session.IsDirty ? " *" : "") + (tab.Session.Conflict is null ? "" : " ⚠");
         if (ReferenceEquals(Current, tab))
         {
-            Title             = tab.Header.Text + " — Axiom Markdown";
+            Title             = tab.Header.Title + " — Axiom Markdown";
             _windowTitle.Text = Title;
         }
     }
@@ -142,7 +110,7 @@ public sealed partial class MainWindow
             return;
         }
 
-        _items.Remove(tab.Item);
+        _items.Remove(tab);
         await _state.DeleteDraftAsync(tab.Session.DraftKey);
         if (_items.Count == 0)
         {

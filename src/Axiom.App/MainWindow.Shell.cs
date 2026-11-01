@@ -181,7 +181,7 @@ public sealed partial class MainWindow
             return;
         }
 
-        _windowTitle.Text = tab.Header.Text + " — Axiom Markdown";
+        _windowTitle.Text = tab.Header.Title + " — Axiom Markdown";
         var caret = tab.Editor.TextArea.Caret;
         var words = tab.Session.Text.Split((char[]? )null, StringSplitOptions.RemoveEmptyEntries).Length;
         _statistics.Text = $"{words:N0} words · Ln {caret.Line}, Col {caret.Column}";

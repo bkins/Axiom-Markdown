@@ -72,6 +72,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (Program.TabProbeRoot is { } tabProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await TabReviewProbe.RunAsync(this, tabProbe));
+            return;
+        }
         if (Program.ShortcutProbeRoot is { } shortcutProbe)
         {
             Dispatcher.UIThread.Post(async () => await ShortcutReviewProbe.RunAsync(this, shortcutProbe));

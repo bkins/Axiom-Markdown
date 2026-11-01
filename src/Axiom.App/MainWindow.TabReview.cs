@@ -1,0 +1,73 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+using Avalonia.Media.Imaging;
+using Avalonia.VisualTree;
+
+namespace Axiom.App;
+
+public sealed partial class MainWindow
+{
+    internal async Task<IReadOnlyDictionary<string, bool>> VerifyTabsForReviewAsync(string root)
+    {
+        var checks = new Dictionary<string, bool>();
+        await SetFolderAsync(root);
+        var first = Current!;
+        var saved = first.Session.Text;
+        first.Editor.AppendText("\nretained dirty draft\n");
+        first.Editor.Select(2, 3);
+        var text = first.Session.Text;
+        var caret = first.Editor.CaretOffset;
+        var selectionStart = first.Editor.SelectionStart;
+        var selectionLength = first.Editor.SelectionLength;
+        var undo = first.Editor.CanUndo;
+        for (var index = 0; index < 12; index++)
+        {
+            var path = Path.Combine(root, "Long Markdown document filename number " + index + ".md");
+            await File.WriteAllTextAsync(path, "# Fixture " + index + "\n");
+            await OpenAsync(path);
+        }
+        var active = Current!;
+        await WaitForCurrentOperationAsync();
+        MoveTab(first, _items.Count - 1);
+        checks["TabReorderRetainsActiveAndEditorObjects"] = ReferenceEquals(Current, active) && ReferenceEquals(_items[^1], first)
+                                                          && first.Session.Text == text && first.Session.IsDirty
+                                                          && first.Editor.CaretOffset == caret && first.Editor.SelectionStart == selectionStart
+                                                          && first.Editor.SelectionLength == selectionLength && first.Editor.CanUndo == undo;
+        var context = BuildTabContextMenu(first);
+        context.Items.OfType<MenuItem>().Single(item => Equals(item.Tag, "document.close"))
+               .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        await Task.Delay(100);
+        var prompt = OwnedWindows.Single(window => window.Title == "Unsaved Markdown");
+        prompt.GetLogicalDescendants().OfType<Button>().Single(button => Equals(button.Content, "Cancel"))
+              .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await WaitForCurrentOperationAsync();
+        checks["InactiveDirtyTabClosePromptsAndCancelRetainsTarget"] = _items.Contains(first) && ReferenceEquals(Current, active)
+                                                                       && first.Session.Text == text && first.Session.IsDirty;
+        var files = BuildTabContextMenu(first).Items.OfType<MenuItem>().Single(item => Equals(item.Header, "File actions"));
+        checks["DirtyTabMutationDisabledWithReason"] = files.Items.OfType<MenuItem>()
+            .Where(item => item.Tag is string id && id.StartsWith("workspace.manage.", StringComparison.Ordinal))
+            .All(item => !item.IsEnabled && ToolTip.GetTip(item)?.ToString()?.Contains("Save", StringComparison.Ordinal) == true);
+        var clean = Documents.First(tab => !ReferenceEquals(tab, active) && !ReferenceEquals(tab, first) && tab.Session.Path is not null);
+        clean.Header.CloseButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await WaitForCurrentOperationAsync();
+        checks["SharedCloseButtonRetainsOtherActiveDocument"] = !_items.Contains(clean) && ReferenceEquals(Current, active) && first.Session.Text == text;
+        UpdateLayout();
+        _tabs.ScrollIntoView(first);
+        await Task.Delay(100);
+        UpdateLayout();
+        var scrolling = _tabs.GetVisualDescendants().OfType<ScrollViewer>().Single();
+        checks["OverflowScrollLeavesCloseAndEditorUsable"] = scrolling.Extent.Width > scrolling.Viewport.Width && scrolling.Offset.X > 0
+                                                              && _tabs.Bounds.Height >= first.Header.Bounds.Height + 10
+                                                              && first.Header.CloseButton.Bounds.Width >= 28 && _editorHost.Bounds.Height > 0;
+        checks["TabActionsDoNotSaveOrReplaceDirtySource"] = await File.ReadAllTextAsync(first.Session.Path!) == saved
+                                                             && first.Session.Text == text && first.Editor.CanUndo == undo;
+        using (var bitmap = new RenderTargetBitmap(new PixelSize((int)ClientSize.Width, (int)ClientSize.Height), new Vector(96, 96)))
+        {
+            bitmap.Render(this);
+            bitmap.Save(Path.Combine(root, "tabs-overflow.png"), PngBitmapEncoderOptions.Default);
+        }
+        return checks;
+    }
+}

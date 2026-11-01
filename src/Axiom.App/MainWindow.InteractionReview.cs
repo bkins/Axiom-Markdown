@@ -126,8 +126,8 @@ public sealed partial class MainWindow
         await _documents.ProtectAsync(movingTab.Session);
         checks["MovedDraftUsesNewPath"] = (await _state.GetRecoverableDraftsAsync()).Any(draft => draft.DraftKey == movingTab.Session.DraftKey && draft.FilePath == movingTab.Session.Path && draft.Text.EndsWith(" retained"));
         await _documents.SaveAsync(movingTab.Session);
-        _items.Remove(movingTab.Item);
-        _tabs.SelectedItem = originalTab.Item;
+        _items.Remove(movingTab);
+        _tabs.SelectedItem = originalTab;
         await MoveExplorerItemAsync(folder, Path.Combine("Target", "Bundle"), confirm: false);
         checks["FolderMovePreservesDocumentsAndAssets"] = File.ReadAllText(Path.Combine(workspace
                                                                                       , "Target"

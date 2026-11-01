@@ -131,6 +131,8 @@ public sealed partial class MainWindow
            , ApplyUpdateAsync
            , OptionalFeature.Updates);
         var view = Group("_View");
+        Item(view, "document.tabLeft", "Move current tab left", () => MoveCurrentTabAsync(-1));
+        Item(view, "document.tabRight", "Move current tab right", () => MoveCurrentTabAsync(1));
         Item(view, "application.settings", "Editor and appearance settings…", ShowEditorSettingsAsync);
         Item(view, "application.shortcuts", "Keyboard shortcuts…", ShowShortcutSettingsAsync);
         Item(view, "application.toolbar", "Customize toolbar…", CustomizeToolbarAsync);
@@ -304,7 +306,9 @@ public sealed partial class MainWindow
         }
         return commandId switch
         {
-            "folder.refresh" => new(_folder is not null, _folder is not null ? null : "Open a folder first.")
+            "document.tabLeft" => TabMovementAvailability(-1)
+          , "document.tabRight" => TabMovementAvailability(1)
+          , "folder.refresh" => new(_folder is not null, _folder is not null ? null : "Open a folder first.")
           , "editor.cut"  => new(Current?.Editor.CanCut == true, Current?.Editor.CanCut == true ? null : "Select editable source text first.")
           , "editor.copy" => new(Current?.Editor.CanCopy == true, Current?.Editor.CanCopy == true ? null : "Select source text first.")
           , "editor.paste" => new(Current?.Editor.CanPaste == true, Current?.Editor.CanPaste == true ? null : "Clipboard text is unavailable.")

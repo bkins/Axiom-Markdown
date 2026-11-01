@@ -1,8 +1,5 @@
 <Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <StyleInclude Source="avares://Axiom.Ui/WorkbenchStyles.axaml" />
-  <Style Selector="TabItem"><Setter Property="CornerRadius" Value="6,6,0,0" /><Setter Property="Margin" Value="2,2,2,0" /><Setter Property="Padding" Value="7,2" /><Setter Property="MinHeight" Value="30" /></Style>
-  <Style Selector="TabItem:selected"><Setter Property="BorderBrush" Value="#4F8EDC" /><Setter Property="BorderThickness" Value="0,0,0,2" /></Style>
-  <Style Selector="TabItem:not(:selected)"><Setter Property="Background" Value="{DynamicResource SystemControlBackgroundBaseLowBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseMediumLowBrush}" /><Setter Property="BorderThickness" Value="1,1,1,2" /></Style>
   <Style Selector="TreeViewItem"><Setter Property="MinHeight" Value="30" /></Style>
   <Style Selector="TreeViewItem.move-target"><Setter Property="BorderBrush" Value="#4F8EDC" /><Setter Property="BorderThickness" Value="2" /></Style>
 </Styles>
