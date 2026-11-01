@@ -50,9 +50,35 @@ public sealed partial class MainWindow
             .Where(item => item.Tag is string id && id.StartsWith("workspace.manage.", StringComparison.Ordinal))
             .All(item => !item.IsEnabled && ToolTip.GetTip(item)?.ToString()?.Contains("Save", StringComparison.Ordinal) == true);
         var clean = Documents.First(tab => !ReferenceEquals(tab, active) && !ReferenceEquals(tab, first) && tab.Session.Path is not null);
+        var cleanPath = clean.Session.Path!;
+        var cleanFiles = BuildTabContextMenu(clean).Items.OfType<MenuItem>().Single(item => Equals(item.Header, "File actions"));
+        var rename = cleanFiles.Items.OfType<MenuItem>().Single(item => Equals(item.Tag, "workspace.manage.rename"));
+        rename.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        await Task.Delay(100);
+        var renameDialog = OwnedWindows.OfType<TextEntryDialog>().Single();
+        var renameTarget = renameDialog.GetLogicalDescendants().OfType<TextBox>().Single().Text;
+        renameDialog.GetLogicalDescendants().OfType<Button>().Single(button => Equals(button.Content, "Cancel"))
+                    .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await WaitForCurrentOperationAsync();
+        checks["CapturedTabRenameUsesTargetAndCancelRetainsFile"] = renameTarget == Path.GetFileName(cleanPath)
+                                                                    && File.Exists(cleanPath) && ReferenceEquals(Current, active);
+        var folder = _folder;
+        var ownedCount = OwnedWindows.Count;
+        try
+        {
+            _folder = null;
+            rename.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            checks["StaleTabFileContextRejectsChangedFolder"] = OwnedWindows.Count == ownedCount && !rename.IsEnabled;
+        }
+        finally
+        {
+            _folder = folder;
+        }
         clean.Header.CloseButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await WaitForCurrentOperationAsync();
         checks["SharedCloseButtonRetainsOtherActiveDocument"] = !_items.Contains(clean) && ReferenceEquals(Current, active) && first.Session.Text == text;
+        rename.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        checks["ClosedTabContextCannotInvokeAnotherFileAction"] = OwnedWindows.Count == ownedCount && !rename.IsEnabled && File.Exists(cleanPath);
         UpdateLayout();
         _tabs.ScrollIntoView(first);
         await Task.Delay(100);
