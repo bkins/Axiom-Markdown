@@ -1,6 +1,8 @@
 # Axiom.Ui
 
 One maintained Avalonia UI component source for Axiom and Axiom Markdown. Version
+0.9.0 shares the opaque-reference MRU/frozen-cycle tab history; hosts retain async
+selection and metadata/document guards. Version
 0.8.0 adds the common overflowing tab strip, tab header/identity/close surface and
 shared tab styles. Host document/context/order policies remain separate. Version
 0.7.0 shares the transactional shortcut editor, contributed gesture labels and
