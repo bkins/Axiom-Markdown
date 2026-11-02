@@ -258,3 +258,9 @@ Headings are navigation items, not file-operation selections or drop folders. Th
 Right-click selected text to keep that selection, or right-click elsewhere to place the caret at that source position. Shift+F10 or the context-menu key opens the editor menu after key release without relocating the selection. Available commands appear in History, Clipboard, Format, Paragraph, Lists, Insert and, when backed, Search groups. Unsupported actions and empty groups are omitted; temporarily unavailable actions explain why.
 
 Formatting uses the captured selection and remains undoable through History. Dismissing the menu returns focus and the unchanged selection, including a rectangular selection. Select all keeps its newly selected text. If you switch tabs or the document changes while a menu is outstanding, open a fresh menu instead; the old action cannot edit another buffer. These menu actions do not save Markdown or clear recovery/Undo history.
+
+### Save As with imported images
+
+Saving a document with Axiom's imported image references into a different folder now creates its owned image assets beside the new Markdown file. The original Markdown and images stay in place. Save As within the same folder reuses its existing owned images.
+
+If a managed image is missing, changed or redirected outside its generated asset folder, Save As stops and retains the current draft/path and existing destination. Reimport the image before trying again. Axiom validates image integrity and size; managed images are limited to2MiB each and4MiB total. Handwritten image links and ordinary relative links remain as written and may need your adjustment after Save As.

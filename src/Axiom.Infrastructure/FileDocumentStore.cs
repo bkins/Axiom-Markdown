@@ -3,7 +3,8 @@ using Axiom.Core;
 
 namespace Axiom.Infrastructure;
 
-public sealed class FileDocumentStore(IAxiomLog? log = null, bool extractImportImages = false) : IDocumentFileStore
+public sealed class FileDocumentStore(IAxiomLog? log = null, bool extractImportImages = false)
+    : IDocumentFileStore, IDocumentSaveAsFileStore
 {
     private readonly IAxiomLog _log = log ?? new NullAxiomLog();
     public Task<MarkdownDiscoveryResult> ListMarkdownFilesAsync(string            folder
@@ -102,16 +103,27 @@ public sealed class FileDocumentStore(IAxiomLog? log = null, bool extractImportI
                };
     }
 
-    public async Task<DocumentFile> WriteAsync(string            path
-                                             , string            text
-                                             , CancellationToken cancellationToken = default)
+    public Task<DocumentFile> WriteAsync(string            path
+                                       , string            text
+                                       , CancellationToken cancellationToken = default)
     {
-        var fullPath = Path.GetFullPath(path);
+        return WriteAsAsync(null, path, text, cancellationToken);
+    }
+
+    public async Task<DocumentFile> WriteAsAsync(string?           sourcePath
+                                               , string            destinationPath
+                                               , string            text
+                                               , CancellationToken cancellationToken = default)
+    {
+        var fullPath = Path.GetFullPath(destinationPath);
         var directory = Path.GetDirectoryName(fullPath) ?? throw new InvalidOperationException("The selected path has no parent directory.");
         Directory.CreateDirectory(directory);
-        using var importedImages = extractImportImages ? await ImportedImageSavePreparation.CreateAsync(fullPath
-                                                                                                      , text
-                                                                                                      , cancellationToken) : null;
+        using var importedImages = extractImportImages
+            ? await ImportedImageSavePreparation.CreateAsync(fullPath
+                                                           , text
+                                                           , cancellationToken
+                                                           , sourcePath)
+            : null;
         text = importedImages?.Text ?? text;
         var tempPath = Path.Combine(directory, $".{Path.GetFileName(fullPath)}.{Guid.NewGuid():N}.tmp");
         try
