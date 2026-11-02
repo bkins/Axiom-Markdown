@@ -99,3 +99,5 @@ is handed off as synchronized UI behavior.
 0.33.1 defers dismissal restoration until native popup focus handling completes, and focuses before restoring caret/selection so rectangular selections survive native focus changes.
 
 0.33.2 distinguishes a still-current editor target from a temporary execution guard: busy work blocks commands while dismissal can restore unchanged caret/selection for that same target.
+
+0.34 shares native image-picker presentation with host-supplied supported patterns, title and starting folder. Returned storage items remain host-owned; validation, snapshot/import, source edits and asset persistence are edition services.
