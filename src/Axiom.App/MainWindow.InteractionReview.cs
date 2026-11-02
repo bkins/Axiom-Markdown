@@ -55,7 +55,8 @@ public sealed partial class MainWindow
         await Task.Delay(100);
         checks["EditorContextFormatsSelection"] = originalTab.Session.Text.Contains("**Axiom**");
         BuildEditorContextMenu(originalTab.Editor).Items.OfType<MenuItem>()
-                                                        .Single(item => Equals(item.Header, "Undo"))
+                                                        .SelectMany(group => group.Items.OfType<MenuItem>())
+                                                        .Single(item => WorkbenchCommandPresenter.GetCommandId(item) == "editor.undo")
                                                         .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         await Task.Delay(100);
         checks["EditorContextUndoRestoresDirtyBuffer"] = originalTab.Session.Text == text && originalTab.Session.IsDirty;

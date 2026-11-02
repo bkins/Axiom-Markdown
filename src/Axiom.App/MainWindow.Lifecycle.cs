@@ -74,6 +74,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (Program.EditorContextProbeRoot is { } editorContextProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await EditorContextReviewProbe.RunAsync(this, editorContextProbe));
+            return;
+        }
         if (Program.FolderOutlineProbeRoot is { } folderOutlineProbe)
         {
             Dispatcher.UIThread.Post(async () => await FolderOutlineReviewProbe.RunAsync(this, folderOutlineProbe));

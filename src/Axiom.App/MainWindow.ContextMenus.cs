@@ -59,45 +59,27 @@ public sealed partial class MainWindow
         tab.Editor.ContextRequested += (_, eventArgs) =>
         {
             var editor = tab.Editor;
-            if (eventArgs.TryGetPosition(editor.TextArea.TextView, out var point) && editor.TextArea.TextView.GetPosition(point + editor.TextArea.TextView.ScrollOffset) is { } position)
-            {
-                var offset = editor.Document.GetOffset(position.Line, position.Column);
-                if (offset < editor.SelectionStart || offset > editor.SelectionStart + editor.SelectionLength)
-                {
-                    editor.Select(offset, 0);
-                }
-            }
+            WorkbenchEditorContextSession.ApplyPointerTarget(editor, eventArgs.TryGetPosition(editor.TextArea.TextView, out var point) ? point : null);
 
             _tabs.SelectedItem = tab;
-            BuildEditorContextMenu(editor).Open(editor);
+            _keyboardContextMenu?.Close();
+            var menu = BuildEditorContextMenu(editor);
+            _keyboardContextMenu = menu;
+            menu.Closed += (_, _) =>
+            {
+                if (ReferenceEquals(_keyboardContextMenu, menu)) _keyboardContextMenu = null;
+            };
+            menu.Open(editor);
             eventArgs.Handled = true;
         };
     }
 
     private ContextMenu BuildEditorContextMenu(TextEditor editor)
     {
-        var menu = new ContextMenu();
-        var presenter = new WorkbenchCommandPresenter(_sharedCommands);
-        menu.Items.Add(presenter.CreateMenuItem("editor.undo", "Undo")!);
-        menu.Items.Add(presenter.CreateMenuItem("editor.redo", "Redo")!);
-        menu.Items.Add(new Separator());
-        foreach (var commandId in new[] { "editor.cut", "editor.copy", "editor.paste", "editor.selectAll" })
-        {
-            menu.Items.Add(presenter.CreateMenuItem(commandId)!);
-        }
-        menu.Items.Add(new Separator());
-        menu.Items.Add(presenter.CreateMenuItem("editor.find", "Find and replace…")!);
-        var formatting = new MenuItem { Header = "Format" };
-        foreach (var contribution in WorkbenchMarkdownActions.All)
-        {
-            var item = presenter.CreateMenuItem(contribution.CommandId, contribution.Title);
-            if (item is not null)
-            {
-                formatting.Items.Add(item);
-            }
-        }
-        menu.Items.Add(formatting);
-        return menu;
+        var tab = Documents.FirstOrDefault(candidate => ReferenceEquals(candidate.Editor, editor));
+        var session = new WorkbenchEditorContextSession(editor, () => tab is not null && ReferenceEquals(Current, tab)
+            && _items.Contains(tab) && !_closing, () => !_busy);
+        return WorkbenchEditorContextMenu.Create(_sharedCommands, session);
     }
 
     private static TreeViewItem? ExplorerItem(object? source)
