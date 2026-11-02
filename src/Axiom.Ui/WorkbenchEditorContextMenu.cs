@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Threading;
 
 namespace Axiom.Ui;
 
@@ -20,7 +21,7 @@ public static class WorkbenchEditorContextMenu
         Group("Insert", insert.Concat([("editor.insertSymbol", "Symbol…"), ("editor.insertImage", "Image…"), ("editor.pasteImage", "Paste image…")]));
         Group("Search", [("editor.find", "Find and replace…")]);
         menu.Opened += (_, _) => presenter.Refresh();
-        menu.Closed += (_, _) => session.ReturnFocus();
+        menu.Closed += (_, _) => Dispatcher.UIThread.Post(session.ReturnFocus, DispatcherPriority.Input);
         return menu;
 
         void MarkdownGroup(string title, params string[] kinds)

@@ -95,3 +95,5 @@ is handed off as synchronized UI behavior.
 0.32 shares generic H1-H6 tree hierarchy construction: source order, skipped levels, sibling/ancestor boundaries and host-created nodes. Parsing, lazy reads, fingerprints, navigation and expansion state remain host-owned.
 
 0.33 shares capability-backed grouped editor context menus and captured editor selection/focus sessions. Hosts supply current-target and policy guards; stale document versions/targets reject actions, rectangular selections survive dismissal, and executed selection commands retain their own result.
+
+0.33.1 defers dismissal restoration until native popup focus handling completes, and focuses before restoring caret/selection so rectangular selections survive native focus changes.

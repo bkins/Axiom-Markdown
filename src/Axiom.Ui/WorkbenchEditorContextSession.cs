@@ -57,15 +57,15 @@ public sealed class WorkbenchEditorContextSession
     {
         if (!_canUse() || !ReferenceEquals(_editor.Document, _document)) return;
         if (!_executed && _unchanged()) RestoreSelection();
-        _editor.TextArea.Focus();
+        else _editor.TextArea.Focus();
     }
 
     private bool IsCurrent() => _canUse() && _unchanged();
 
     private void RestoreSelection()
     {
+        _editor.TextArea.Focus();
         _editor.TextArea.Caret.Position = _caret;
         _editor.TextArea.Selection = _selection;
-        _editor.TextArea.Focus();
     }
 }
