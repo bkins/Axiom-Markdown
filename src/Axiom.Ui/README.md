@@ -89,3 +89,5 @@ is handed off as synchronized UI behavior.
 0.30 shares multiple-tree keyboard/context selection and batch-action metadata. Hosts register backed operations and retain path/selection preflight, mutation and partial-result policy.
 
 0.31 shares explicit saved-item Copy/Paste, text Copy path and File Explorer action identities/titles. Hosts own snapshots, identities, destination review and OS adapters; this does not advertise an OS file-drop clipboard.
+
+0.31.1 also shares the Windows Explorer presentation adapter using shell item identifiers, so spaces/commas are not interpreted as command-line separators. Hosts validate workspace context and register the action only when backed on Windows. COM/Win32 names retain their platform spelling.
