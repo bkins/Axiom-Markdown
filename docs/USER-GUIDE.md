@@ -226,3 +226,5 @@ Drag a saved Markdown tab onto a folder in Workspace Files, or onto the tree's b
 Save the source tab and resolve its conflicts first. Unsaved tabs, existing destination names, linked paths, application state and version-control metadata are refused. A source changed outside Axiom after review is refused without overwriting a destination. The move preserves the saved file's bytes and the open editor document, selection, Undo/Redo, reading choice and tab order. Recent-document and tab-order paths follow the move; unrelated dirty tabs remain open without being saved.
 
 Relative links are retained as written and may need adjustment after a move. This workflow does not provide Full Axiom's reference-repair or deleted-document management browser. Physical drag/drop gestures and screen-reader/DPI acceptance remain part of exact-candidate review.
+
+Longer saved-file paths now retain their remembered tab order. If remembered-order storage reaches its size limit, Axiom keeps the previous saved order and reports the problem; open documents remain available.

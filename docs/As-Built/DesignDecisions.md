@@ -253,3 +253,7 @@ Share scrollable registered tool presentation and live availability; keep panel 
 ## ENH-317 saved-tab move boundary
 
 Share owned/open drag-session validation and keep file policy in edition hosts. Markdown reviews the saved file's hash, confirms exact paths and performs a non-overwriting byte-preserving move; it updates the session path without replacing the editor document or saving source. Preserve relative links as written and report that limit explicitly. Full retains its reference-repair/reconciliation service; no Full-only management browser is imported. Physical gesture acceptance and exact-candidate review remain separate.
+
+## ENH-320 bounded path-derived tab keys
+
+A file: key derives from the entire supported saved path; its bound must include the path plus prefix rather than a short generic identifier limit. Preserve metadata format1 and the1MiB load limit, and reject an oversized serialized save before replacing prior state. Keep this repair as a separately committed blocking prerequisite to UI-041, with failed/native and red/green evidence retained.
