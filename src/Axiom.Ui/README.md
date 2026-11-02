@@ -91,3 +91,5 @@ is handed off as synchronized UI behavior.
 0.31 shares explicit saved-item Copy/Paste, text Copy path and File Explorer action identities/titles. Hosts own snapshots, identities, destination review and OS adapters; this does not advertise an OS file-drop clipboard.
 
 0.31.1 also shares the Windows Explorer presentation adapter using shell item identifiers, so spaces/commas are not interpreted as command-line separators. Hosts validate workspace context and register the action only when backed on Windows. COM/Win32 names retain their platform spelling.
+
+0.32 shares generic H1-H6 tree hierarchy construction: source order, skipped levels, sibling/ancestor boundaries and host-created nodes. Parsing, lazy reads, fingerprints, navigation and expansion state remain host-owned.
