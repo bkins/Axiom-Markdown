@@ -45,6 +45,9 @@ public sealed partial class MainWindow
             _folderFiles.ItemsSource = Array.Empty<WorkspaceTreeNode>();
             _locationHistory.Clear();
             _pendingLocationPreview = null;
+            _folderHeadingExpansion.Clear();
+            _folderOutlineDocuments.Clear();
+            _folderOutlineGeneration++;
         }
         _folder            = Path.GetFullPath(root);
         _folderDirectories = files.Folders ?? [];
@@ -63,7 +66,8 @@ public sealed partial class MainWindow
         }
 
         var previous = CaptureFolderSelection();
-        var expanded = EnumerateFolderNodes(_folderFiles.Items.OfType<WorkspaceTreeNode>()).Where(node => node.IsExpanded)
+        foreach (var document in _folderOutlineDocuments.Values) RememberFolderHeadingExpansion(document);
+        var expanded = EnumerateFolderNodes(_folderFiles.Items.OfType<WorkspaceTreeNode>()).Where(node => node.IsFileSystemItem && node.IsExpanded)
             .Select(node => node.RelativePath).ToHashSet(WorkspacePathBoundary.Comparer);
         var filter = _folderFilter.Text?.Trim() ?? "";
         var paths = _folderPaths.Where(path => filter.Length == 0 || path.Contains(filter, StringComparison.OrdinalIgnoreCase));
@@ -71,12 +75,13 @@ public sealed partial class MainWindow
             || Path.GetRelativePath(root, path).Contains(filter, StringComparison.OrdinalIgnoreCase));
         var matches = paths.ToArray();
         var tree = WorkspaceTreeBuilder.Build(root, matches.Select(path => Path.Combine(root, path)), directories);
+        InitializeFolderOutlines(tree);
         if (filter.Length > 0)
         {
             ExpandFilteredTree(tree);
         }
 
-        foreach (var node in EnumerateFolderNodes(tree).Where(node => expanded.Contains(node.RelativePath))) node.IsExpanded = true;
+        foreach (var node in EnumerateFolderNodes(tree).Where(node => node.IsFileSystemItem && expanded.Contains(node.RelativePath))) node.IsExpanded = true;
         _folderFiles.ItemsSource = tree;
         FileFilter.UpdateStatus(matches.Length);
         RestoreFolderSelection(previous);
@@ -88,6 +93,7 @@ public sealed partial class MainWindow
     {
         foreach (var node in nodes)
         {
+            if (!node.IsFolder) continue;
             node.IsExpanded = true;
             ExpandFilteredTree(node.Children);
         }

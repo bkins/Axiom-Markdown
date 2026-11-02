@@ -74,6 +74,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (Program.FolderOutlineProbeRoot is { } folderOutlineProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await FolderOutlineReviewProbe.RunAsync(this, folderOutlineProbe));
+            return;
+        }
         if (Program.FileTransferProbeRoot is { } fileTransferProbe)
         {
             Dispatcher.UIThread.Post(async () => await FileTransferReviewProbe.RunAsync(this, fileTransferProbe));

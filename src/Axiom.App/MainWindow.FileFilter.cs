@@ -40,7 +40,7 @@ public sealed partial class MainWindow
     {
         foreach (var node in nodes)
         {
-            if (node.IsDocument == isDocument && node.RelativePath.Equals(relativePath, WorkspacePathBoundary.Comparison)) return node;
+            if (node.IsFileSystemItem && node.IsDocument == isDocument && node.RelativePath.Equals(relativePath, WorkspacePathBoundary.Comparison)) return node;
             if (FindFolderNode(node.Children, relativePath, isDocument) is { } found) return found;
         }
         return null;

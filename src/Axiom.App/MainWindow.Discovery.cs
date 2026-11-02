@@ -62,14 +62,7 @@ public sealed partial class MainWindow
         _folderFilterPanel.Children.Add(_folderFilter);
         _folderFilterPanel.Children.Add(clearFilter);
         Grid.SetColumn(clearFilter, 1);
-        _folderFiles.ItemTemplate = new FuncTreeDataTemplate<WorkspaceTreeNode>((node, _) => new TextBlock
-                                                                                             {
-                                                                                                 Text         = (node.IsDocument ? "▤  " : "▸  ") + node.Name
-                                                                                               , Margin       = new Thickness(0
-                                                                                                                            , 3)
-                                                                                               , TextTrimming = TextTrimming.CharacterEllipsis
-                                                                                             }
-                                                                              , node => node.Children);
+        _folderFiles.ItemTemplate = new FuncTreeDataTemplate<WorkspaceTreeNode>((node, _) => FolderTreeLabel(node), node => node.Children);
         _folderFiles.Styles.Add(new Style(selector => selector.OfType<TreeViewItem>())
                                 {
                                     Setters =
@@ -117,11 +110,24 @@ public sealed partial class MainWindow
         return navigator;
     }
 
+    private static TextBlock FolderTreeLabel(WorkspaceTreeNode node)
+    {
+        var prefix = node.Heading is { } entry ? "H" + entry.Level + "  " : node.IsPlaceholder ? "…  " : node.IsDocument ? "▤  " : "▸  ";
+        var label = new TextBlock
+        {
+            Text         = prefix + node.Name
+          , Margin       = new Thickness(0, 3)
+          , TextTrimming = TextTrimming.CharacterEllipsis
+        };
+        AutomationProperties.SetName(label, node.Description);
+        return label;
+    }
+
     private async Task OpenSelectedFolderDocumentAsync()
     {
-        if (_folderFiles.SelectedItem is WorkspaceTreeNode { IsDocument: true } node && _folder is { } root)
+        if (_folderFiles.SelectedItem is WorkspaceTreeNode node && !node.IsPlaceholder && !node.IsFolder)
         {
-            await RunAsync(() => OpenAsync(Path.Combine(root, node.RelativePath)));
+            await RunAsync(() => OpenFolderTreeNodeAsync(node));
         }
     }
 

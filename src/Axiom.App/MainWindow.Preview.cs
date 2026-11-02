@@ -33,6 +33,7 @@ public sealed partial class MainWindow
             tab.Token     = Guid.NewGuid().ToString("N");
             tab.Structure = GetLiveStructure(tab);
             RefreshOutline();
+            RefreshCurrentFolderOutline(tab);
             tab.Report               = _renderer.RenderWithReport(tab.Session.Text
                                                                 , tab.Session.Path
                                                                 , _appearance

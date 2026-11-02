@@ -244,3 +244,11 @@ Copy saved item captures one saved Markdown file or a folder, including attachme
 Copied documents with an existing identity receive fresh IDs on each paste. BOM/line endings, other Markdown content, attachments and original working buffers are retained. Links remain as written, including identity links that may still point to the originals; review them after copying. Full Axiom keeps its additional reference-copy policies. Application state, linked paths and version-control metadata cannot be copied or pasted through this workflow.
 
 Copy path separately puts the saved item's path on the system text clipboard. On Windows, Show in File Explorer selects the exact file or folder; the root actions also offer Show workspace in File Explorer. Names containing spaces and commas are supported.
+
+### Headings beneath workspace files
+
+Expand a Markdown document in Workspace Files to load its nested H1–H6 headings. Expand/collapse individual headings to browse a section; collapsed choices survive refresh in the same workspace. Filename filtering expands matching folders without loading every file's outline. An open document's outline uses its current working text, including unsaved edits.
+
+Double-click a heading or select it and press Enter to navigate to its current source location. Navigation keeps your working text, Undo history and saved file unchanged. If the source changed, Axiom relocates a uniquely matching heading; a missing or ambiguous match asks you to choose from the refreshed outline instead of using an old offset. Back/Forward can return to the departure location.
+
+Headings are navigation items, not file-operation selections or drop folders. Their context menu targets the containing document. If headings cannot be loaded, collapse and expand the document to retry. Switching workspaces clears its heading expansion cache.

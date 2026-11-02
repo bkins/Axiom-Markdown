@@ -10,7 +10,7 @@ public sealed partial class MainWindow
     private readonly MarkdownWorkspaceOperations _workspaceOperations = new();
     private Task OpenExplorerNodeAsync(WorkspaceTreeNode node)
     {
-        return OpenAsync(_workspaceOperations.Resolve(_folder!, node.RelativePath));
+        return OpenFolderTreeNodeAsync(node);
     }
 
     private static string ContainerRelativePath(WorkspaceTreeNode? node)

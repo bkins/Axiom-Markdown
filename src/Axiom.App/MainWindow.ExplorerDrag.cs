@@ -75,7 +75,7 @@ public sealed partial class MainWindow
             return;
         }
 
-        if (ExplorerItem(eventArgs.Source)?.DataContext is not WorkspaceTreeNode node)
+        if (ExplorerItem(eventArgs.Source)?.DataContext is not WorkspaceTreeNode { IsFileSystemItem: true } node)
         {
             return;
         }
@@ -138,7 +138,7 @@ public sealed partial class MainWindow
     private static string? ExplorerDropTargetFolder(DragEventArgs eventArgs)
     {
         var item = ExplorerItem(eventArgs.Source);
-        return item is null ? "" : item.DataContext is WorkspaceTreeNode { IsDocument: false } folder ? folder.RelativePath : null;
+        return item is null ? "" : item.DataContext is WorkspaceTreeNode { IsFolder: true } folder ? folder.RelativePath : null;
     }
 
     private bool CanDropExplorerItem(string folderRelative)

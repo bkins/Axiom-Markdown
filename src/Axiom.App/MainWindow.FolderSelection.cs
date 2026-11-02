@@ -12,7 +12,7 @@ public sealed partial class MainWindow
 
     private void InitializeFolderSelection()
     {
-        _folderSelectionInput = new WorkbenchTreeSelection<WorkspaceTreeNode>(_folderFiles, _ => true, () => !_busy && !_closing);
+        _folderSelectionInput = new WorkbenchTreeSelection<WorkspaceTreeNode>(_folderFiles, node => node.IsFileSystemItem, () => !_busy && !_closing);
         AutomationProperties.SetName(_folderSelectionCount, "0 selected workspace items");
         ToolTip.SetTip(_folderSelectionCount, "Top-level selected items; selected folders include their descendants.");
         _folderFiles.SelectionChanged += (_, _) =>
@@ -31,8 +31,9 @@ public sealed partial class MainWindow
     {
         if (_folder is not { } root) return [];
         var selected = _folderFiles.SelectedItems.OfType<WorkspaceTreeNode>()
+                                   .Where(node => node.IsFileSystemItem)
                                    .DistinctBy(node => node.RelativePath, WorkspacePathBoundary.Comparer).ToArray();
-        return selected.Where(node => !selected.Any(parent => !parent.IsDocument && !ReferenceEquals(parent, node)
+        return selected.Where(node => !selected.Any(parent => parent.IsFolder && !ReferenceEquals(parent, node)
             && WorkspacePathBoundary.Contains(Path.Combine(root, parent.RelativePath), Path.Combine(root, node.RelativePath)))).ToArray();
     }
 
@@ -46,7 +47,8 @@ public sealed partial class MainWindow
 
     private MarkdownBatchTarget[] CaptureFolderSelection()
     {
-        return _folderFiles.SelectedItems.OfType<WorkspaceTreeNode>().Select(node => new MarkdownBatchTarget(node.RelativePath, node.IsDocument)).ToArray();
+        return _folderFiles.SelectedItems.OfType<WorkspaceTreeNode>().Where(node => node.IsFileSystemItem)
+                           .Select(node => new MarkdownBatchTarget(node.RelativePath, node.IsDocument)).ToArray();
     }
 
     private void RestoreFolderSelection(IReadOnlyList<MarkdownBatchTarget> selected)

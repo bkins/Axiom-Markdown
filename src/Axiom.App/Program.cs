@@ -28,6 +28,7 @@ internal static class Program
     internal static string? PaneLayoutProbeRoot { get; private set; }
     internal static string? MultiSelectionProbeRoot { get; private set; }
     internal static string? FileTransferProbeRoot { get; private set; }
+    internal static string? FolderOutlineProbeRoot { get; private set; }
     internal static string? TabFolderProbeRoot { get; private set; }
     internal static string? ToolRailProbeRoot { get; private set; }
     internal static string? FileActionsProbeRoot { get; private set; }
@@ -37,6 +38,12 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--folder-outline-probe")
+        {
+            FolderOutlineProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(FolderOutlineProbeRoot)) throw new IOException("Choose a fresh folder-outline evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(FolderOutlineProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--file-transfer-probe")
         {
             FileTransferProbeRoot = Path.GetFullPath(args[1]);
