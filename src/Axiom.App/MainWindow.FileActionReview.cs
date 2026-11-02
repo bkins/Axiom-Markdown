@@ -37,7 +37,9 @@ public sealed partial class MainWindow
         _fileActionToggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         UpdateLayout();
         checks["ExpandedRootOffersOnlyBackedRootActions"] = _fileActionRow.IsVisible && _fileActionRow.Bounds.Height > 0
-            && FileActionIdsForReview().SequenceEqual(new[] { "workspace.createDocument", "workspace.manage.createfolder", "workspace.refresh" });
+            && FileActionIdsForReview().SequenceEqual(OperatingSystem.IsWindows()
+                ? new[] { "workspace.createDocument", "workspace.manage.createfolder", "workspace.showFolderInExplorer", "workspace.pasteFile", "workspace.refresh" }
+                : new[] { "workspace.createDocument", "workspace.manage.createfolder", "workspace.pasteFile", "workspace.refresh" });
         checks["ToggleChoicePersistsWithoutChangingToolbarPlacement"] = new EditorPreferencesStore(_paths.Root).Load().ShowWorkspaceActions
             && !_preferences.ToolbarOnSide;
         _folderFiles.SelectedItem = first;

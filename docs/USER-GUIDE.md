@@ -236,3 +236,11 @@ Use Ctrl+click to toggle items and Shift+click to select a range. With the tree 
 The file-action row and context menu offer backed actions for the captured group. In Markdown these are Open, Move and Windows Recycle. Open includes Markdown files under selected folders and retains existing working buffers. Save affected files and resolve conflicts before Move or Recycle; files changed outside Axiom must also be resolved. Move asks for a destination inside the workspace, and mutations ask for confirmation. Folders include descendants hidden by filtering. Relative links remain as written.
 
 A move preserves open editor documents, caret/selection, Undo/Redo, reading choices and tab order; recent paths follow the move. Recycle closes affected clean tabs and sends files to Windows Recycle Bin. Unrelated dirty documents remain open without being saved. If a batch stops, its result names completed operations and remaining sources; completed operations stay completed. Restore recycled files through Windows.
+
+### Copy saved items, paste snapshots and show files in Explorer
+
+Copy saved item captures one saved Markdown file or a folder, including attachments and empty folders. It uses an in-memory Axiom snapshot, so unsaved edits are excluded and the system clipboard is not used. Paste saved item asks for a new workspace location and confirmation; existing files and folders are never replaced. Cancel leaves everything in place. A successful Copy replaces the previous snapshot; a failed Copy retains it. Snapshots are limited to1024 nested entries and64MiB, and Markdown must be valid UTF-8.
+
+Copied documents with an existing identity receive fresh IDs on each paste. BOM/line endings, other Markdown content, attachments and original working buffers are retained. Links remain as written, including identity links that may still point to the originals; review them after copying. Full Axiom keeps its additional reference-copy policies. Application state, linked paths and version-control metadata cannot be copied or pasted through this workflow.
+
+Copy path separately puts the saved item's path on the system text clipboard. On Windows, Show in File Explorer selects the exact file or folder; the root actions also offer Show workspace in File Explorer. Names containing spaces and commas are supported.

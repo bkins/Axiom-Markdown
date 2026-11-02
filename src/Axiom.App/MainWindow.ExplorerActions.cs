@@ -234,11 +234,7 @@ public sealed partial class MainWindow
     private Task RevealExplorerItemAsync(WorkspaceTreeNode node)
     {
         var path = _workspaceOperations.Resolve(_folder!, node.RelativePath);
-        var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
-        var start = new System.Diagnostics.ProcessStartInfo(explorer) { UseShellExecute = false };
-        start.ArgumentList.Add("/select," + path);
-        System.Diagnostics.Process.Start(start)?.Dispose();
-        return Task.CompletedTask;
+        return WorkbenchWindowsExplorer.ShowAsync(path);
     }
 
     private static void RequireItemName(string name)

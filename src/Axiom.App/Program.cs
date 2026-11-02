@@ -27,6 +27,7 @@ internal static class Program
     internal static string? DensityProbeRoot { get; private set; }
     internal static string? PaneLayoutProbeRoot { get; private set; }
     internal static string? MultiSelectionProbeRoot { get; private set; }
+    internal static string? FileTransferProbeRoot { get; private set; }
     internal static string? TabFolderProbeRoot { get; private set; }
     internal static string? ToolRailProbeRoot { get; private set; }
     internal static string? FileActionsProbeRoot { get; private set; }
@@ -36,6 +37,12 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--file-transfer-probe")
+        {
+            FileTransferProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(FileTransferProbeRoot)) throw new IOException("Choose a fresh file-transfer evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(FileTransferProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--multi-selection-probe")
         {
             MultiSelectionProbeRoot = Path.GetFullPath(args[1]);

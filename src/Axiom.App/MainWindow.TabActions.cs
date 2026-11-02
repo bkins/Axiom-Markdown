@@ -103,11 +103,12 @@ public sealed partial class MainWindow
         Add("workspace.manage.move", "Move…", () => ChooseExplorerMoveAsync(node!));
         Add("workspace.manage.duplicate", "Duplicate…", () => DuplicateExplorerDocumentAsync(node!));
         Add("workspace.manage.recycle", "Recycle…", () => RecycleExplorerItemAsync(node!));
-        Add("workspace.copyPath", "Copy path", async () =>
+        Add(WorkbenchFileTransferActions.Copy.CommandId, WorkbenchFileTransferActions.Copy.Title, () => CopySavedWorkspaceItemAsync(node!), false);
+        Add(WorkbenchFileTransferActions.CopyPath.CommandId, WorkbenchFileTransferActions.CopyPath.Title, async () =>
         {
             if (Clipboard is { } clipboard) await clipboard.SetTextAsync(path!);
         }, false);
-        Add("workspace.showInExplorer", "Show in File Explorer", () => RevealExplorerItemAsync(node!), false);
+        if (OperatingSystem.IsWindows()) Add(WorkbenchFileTransferActions.Reveal.CommandId, WorkbenchFileTransferActions.Reveal.Title, () => RevealExplorerItemAsync(node!), false);
         menu.Items.Add(files);
     }
 }

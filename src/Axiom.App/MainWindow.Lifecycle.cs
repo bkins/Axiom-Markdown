@@ -74,6 +74,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (Program.FileTransferProbeRoot is { } fileTransferProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await FileTransferReviewProbe.RunAsync(this, fileTransferProbe));
+            return;
+        }
         if (Program.MultiSelectionProbeRoot is { } multiSelectionProbe)
         {
             Dispatcher.UIThread.Post(async () => await MultiSelectionReviewProbe.RunAsync(this, multiSelectionProbe));
