@@ -74,6 +74,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (Program.MultiSelectionProbeRoot is { } multiSelectionProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await MultiSelectionReviewProbe.RunAsync(this, multiSelectionProbe));
+            return;
+        }
         if (Program.TabFolderProbeRoot is { } tabFolderProbe)
         {
             Dispatcher.UIThread.Post(async () => await TabFolderReviewProbe.RunAsync(this, tabFolderProbe));

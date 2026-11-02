@@ -21,6 +21,7 @@ public sealed partial class MainWindow
 
     private void RevealActiveFolderDocument()
     {
+        if (_folderFiles.SelectedItems.Count > 1) return;
         if (_folder is not { } root || Current?.Session.Path is not { } path || !WorkspacePathBoundary.Contains(root, path, true)) return;
         var relative = Path.GetRelativePath(root, path);
         var roots = _folderFiles.Items.OfType<WorkspaceTreeNode>().ToArray();

@@ -69,6 +69,10 @@ public sealed partial class MainWindow
             if (_folder is { } root) await SetFolderAsync(root);
         });
         Item(file, "application.palette", "Command palette…     Ctrl+Shift+P", ShowCommandPaletteAsync, ownsBusy: false);
+        foreach (var action in WorkbenchFileBatchActions.All)
+        {
+            if (HasMarkdownBatchAction(action, out var operation)) Item(file, action.CommandId, action.Kind + " selected items…", () => RunSelectedFolderItemsAsync(operation));
+        }
         Item(file, "document.save", "Save     Ctrl+S", () => SaveAsync(Current, false));
         Item(file, "document.saveAs", "Save As…", () => SaveAsync(Current, true));
         Item(file, "document.saveAll", "Save all     Ctrl+Shift+S", SaveAllAsync);
@@ -328,6 +332,12 @@ public sealed partial class MainWindow
         if (_busy || _closing)
         {
             return new(false, "Wait for the current operation to finish.");
+        }
+        if (commandId.StartsWith("workspace.batch.", StringComparison.Ordinal)
+            && Enum.TryParse<MarkdownBatchOperation>(commandId["workspace.batch.".Length..], true, out var batchOperation))
+        {
+            var targets = SelectedFolderItems().Select(node => new MarkdownBatchTarget(node.RelativePath, node.IsDocument)).ToArray();
+            return BatchSelectionAvailability(batchOperation, _folder, targets);
         }
         if (feature is { } value)
         {

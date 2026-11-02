@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Axiom.Core;
 
 namespace Axiom.Infrastructure;
@@ -16,7 +15,7 @@ public sealed class SavedDocumentMoveService(string stateRoot)
         var root = Path.GetFullPath(workspaceRoot);
         source = Path.GetFullPath(source);
         var destination = ValidateTarget(root, source, destinationRelative);
-        var hash = await HashFileAsync(source, cancellationToken);
+        var hash = await WorkspaceContentFingerprint.FileAsync(source, cancellationToken);
         return new(root, source, destination, hash);
     }
 
@@ -59,18 +58,12 @@ public sealed class SavedDocumentMoveService(string stateRoot)
         return current.Destination;
     }
 
-    private static async Task<string> HashFileAsync(string path, CancellationToken cancellationToken)
-    {
-        await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 65536, FileOptions.Asynchronous | FileOptions.SequentialScan);
-        return Convert.ToHexString(await SHA256.HashDataAsync(stream, cancellationToken));
-    }
-
     private static void RequireMarkdown(string path)
     {
         if (Path.GetExtension(path).ToLowerInvariant() is not ".md" and not ".markdown") throw new IOException("Choose a saved .md or .markdown document.");
     }
 
-    private static void RejectVersionControlPath(string path)
+    internal static void RejectVersionControlPath(string path)
     {
         var parts = path.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
         if (parts.Any(part => part.Equals(".git", StringComparison.OrdinalIgnoreCase)

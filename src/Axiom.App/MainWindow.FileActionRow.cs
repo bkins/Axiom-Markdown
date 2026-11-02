@@ -32,11 +32,12 @@ public sealed partial class MainWindow
         _fileActionRow.ApplyVisibility(_preferences.ShowWorkspaceActions, suppressed);
         WorkbenchActionRow.ConfigureToggle(_fileActionToggle, _preferences.ShowWorkspaceActions);
         _fileActionRow.Actions.Children.Clear();
-        var node = _folderFiles.SelectedItem as WorkspaceTreeNode;
-        var commands = BuildExplorerCommands(node);
+        var selected = SelectedFolderItems();
+        var node = selected.Length == 1 ? selected[0] : null;
+        var commands = selected.Length > 1 ? BuildBatchExplorerCommands(selected) : BuildExplorerCommands(node);
         _fileActionSource = new WorkbenchCommandSource(id => commands.FirstOrDefault(command => command.Id == id));
         if (!_preferences.ShowWorkspaceActions) return;
-        var target = node?.RelativePath ?? (_folder is null ? "Open a folder to use file actions" : Path.GetFileName(_folder));
+        var target = selected.Length > 1 ? selected.Length + " selected items" : node?.RelativePath ?? (_folder is null ? "Open a folder to use file actions" : Path.GetFileName(_folder));
         AutomationProperties.SetName(_fileActionRow, "File actions for " + target);
         _fileActionRow.Actions.Children.Add(new TextBlock
         {

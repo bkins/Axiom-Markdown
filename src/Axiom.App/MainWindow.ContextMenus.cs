@@ -110,10 +110,7 @@ public sealed partial class MainWindow
     {
         var item = ExplorerItem(eventArgs.Source);
         var node = item?.DataContext as WorkspaceTreeNode;
-        if (node is not null)
-        {
-            _folderFiles.SelectedItem = node;
-        }
+        SelectFolderContextTarget(node);
 
         BuildExplorerContextMenu(node).Open(item ?? (Control)_folderFiles);
         eventArgs.Handled = true;
@@ -122,7 +119,10 @@ public sealed partial class MainWindow
     private ContextMenu BuildExplorerContextMenu(WorkspaceTreeNode? node)
     {
         var menu = new ContextMenu();
-        var commands = BuildExplorerCommands(node);
+        var selected = SelectedFolderItems();
+        var useSelection = node is not null && _folderFiles.SelectedItems.Contains(node);
+        if (useSelection && selected.Length == 1) node = selected[0];
+        var commands = useSelection && selected.Length > 1 ? BuildBatchExplorerCommands(selected) : BuildExplorerCommands(node);
         var source = new WorkbenchCommandSource(id => commands.FirstOrDefault(command => command.Id == id));
         var presenter = new WorkbenchCommandPresenter(source);
         foreach (var command in commands)

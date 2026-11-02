@@ -41,6 +41,8 @@ public sealed partial class MainWindow
         var files = await _files.ListMarkdownFilesAsync(root);
         if (_folder is null || !SamePath(_folder, root))
         {
+            _folderFiles.SelectedItems.Clear();
+            _folderFiles.ItemsSource = Array.Empty<WorkspaceTreeNode>();
             _locationHistory.Clear();
             _pendingLocationPreview = null;
         }
@@ -60,7 +62,9 @@ public sealed partial class MainWindow
             return;
         }
 
-        var previous = _folderFiles.SelectedItem as WorkspaceTreeNode;
+        var previous = CaptureFolderSelection();
+        var expanded = EnumerateFolderNodes(_folderFiles.Items.OfType<WorkspaceTreeNode>()).Where(node => node.IsExpanded)
+            .Select(node => node.RelativePath).ToHashSet(WorkspacePathBoundary.Comparer);
         var filter = _folderFilter.Text?.Trim() ?? "";
         var paths = _folderPaths.Where(path => filter.Length == 0 || path.Contains(filter, StringComparison.OrdinalIgnoreCase));
         var directories = _folderDirectories.Where(path => filter.Length == 0
@@ -72,10 +76,11 @@ public sealed partial class MainWindow
             ExpandFilteredTree(tree);
         }
 
+        foreach (var node in EnumerateFolderNodes(tree).Where(node => expanded.Contains(node.RelativePath))) node.IsExpanded = true;
         _folderFiles.ItemsSource = tree;
         FileFilter.UpdateStatus(matches.Length);
-        if (previous is not null) _folderFiles.SelectedItem = FindFolderNode(tree, previous.RelativePath, previous.IsDocument);
-        RevealActiveFolderDocument();
+        RestoreFolderSelection(previous);
+        if (_folderFiles.SelectedItems.Count == 0) RevealActiveFolderDocument();
         RefreshFileActionRow();
     }
 

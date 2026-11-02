@@ -228,3 +228,11 @@ Save the source tab and resolve its conflicts first. Unsaved tabs, existing dest
 Relative links are retained as written and may need adjustment after a move. This workflow does not provide Full Axiom's reference-repair or deleted-document management browser. Physical drag/drop gestures and screen-reader/DPI acceptance remain part of exact-candidate review.
 
 Longer saved-file paths now retain their remembered tab order. If remembered-order storage reaches its size limit, Axiom keeps the previous saved order and reports the problem; open documents remain available.
+
+### Select several workspace items
+
+Use Ctrl+click to toggle items and Shift+click to select a range. With the tree focused, Ctrl+Space toggles the focused item; Shift+Up/Down extends or contracts a visible range. The selection count counts top-level items: a selected folder already includes its selected descendants. Right-clicking a selected member keeps the group; blank-space context clears it. Refresh preserves available selected paths and expanded folders.
+
+The file-action row and context menu offer backed actions for the captured group. In Markdown these are Open, Move and Windows Recycle. Open includes Markdown files under selected folders and retains existing working buffers. Save affected files and resolve conflicts before Move or Recycle; files changed outside Axiom must also be resolved. Move asks for a destination inside the workspace, and mutations ask for confirmation. Folders include descendants hidden by filtering. Relative links remain as written.
+
+A move preserves open editor documents, caret/selection, Undo/Redo, reading choices and tab order; recent paths follow the move. Recycle closes affected clean tabs and sends files to Windows Recycle Bin. Unrelated dirty documents remain open without being saved. If a batch stops, its result names completed operations and remaining sources; completed operations stay completed. Restore recycled files through Windows.

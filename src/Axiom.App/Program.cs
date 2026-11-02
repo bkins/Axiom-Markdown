@@ -26,6 +26,7 @@ internal static class Program
     internal static string? ContentSearchProbeRoot { get; private set; }
     internal static string? DensityProbeRoot { get; private set; }
     internal static string? PaneLayoutProbeRoot { get; private set; }
+    internal static string? MultiSelectionProbeRoot { get; private set; }
     internal static string? TabFolderProbeRoot { get; private set; }
     internal static string? ToolRailProbeRoot { get; private set; }
     internal static string? FileActionsProbeRoot { get; private set; }
@@ -35,6 +36,12 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--multi-selection-probe")
+        {
+            MultiSelectionProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(MultiSelectionProbeRoot)) throw new IOException("Choose a fresh multi-selection evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(MultiSelectionProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--tab-folder-probe")
         {
             TabFolderProbeRoot = Path.GetFullPath(args[1]);

@@ -65,7 +65,7 @@ public sealed partial class MainWindow
     {
         _explorerDragPress    = null;
         _suppressExplorerOpen = false;
-        if (_busy || _closing || _folder is null || eventArgs.KeyModifiers != KeyModifiers.None || !eventArgs.GetCurrentPoint(_folderFiles).Properties.IsLeftButtonPressed)
+        if (_busy || _closing || _folder is null || _folderFiles.SelectedItems.Count > 1 || eventArgs.KeyModifiers != KeyModifiers.None || !eventArgs.GetCurrentPoint(_folderFiles).Properties.IsLeftButtonPressed)
         {
             return;
         }

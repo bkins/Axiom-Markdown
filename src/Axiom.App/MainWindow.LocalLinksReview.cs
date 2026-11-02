@@ -116,11 +116,11 @@ public sealed partial class MainWindow
         return checks;
     }
 
-    private async Task<TWindow> WaitForLinkDialogForReviewAsync<TWindow>() where TWindow : Window
+    private async Task<TWindow> WaitForLinkDialogForReviewAsync<TWindow>(Func<TWindow, bool>? matches = null) where TWindow : Window
     {
         for (var attempt = 0; attempt < 50; attempt++)
         {
-            if (OwnedWindows.OfType<TWindow>().SingleOrDefault() is { } dialog) return dialog;
+            if (OwnedWindows.OfType<TWindow>().SingleOrDefault(window => matches?.Invoke(window) ?? true) is { } dialog) return dialog;
             await Task.Delay(100);
         }
         throw new IOException("Expected local-link choice dialog was not shown.");

@@ -164,6 +164,11 @@ public sealed class WorkspaceOperationsTests : IDisposable
         await Assert.ThrowsAsync<IOException>(() => reviewed.ReviewAsync(_root, Path.Combine(link, "Linked.md"), "Moved.md"));
         await Assert.ThrowsAsync<IOException>(() => reviewed.ReviewAsync(_root, Path.Combine(_root, "Note.md"), "source/linked/Moved.md"));
         Assert.Equal("linked original", await File.ReadAllTextAsync(Path.Combine(target, "Linked.md")));
+        var batch = new MarkdownBatchService(Path.Combine(_root, "state"));
+        await Assert.ThrowsAsync<IOException>(() => batch.ReviewAsync(_root, MarkdownBatchOperation.Move, [new("Note.md", true), new("source", false)], "target"));
+        Assert.Equal("keep", await File.ReadAllTextAsync(Path.Combine(_root, "Note.md")));
+        Assert.False(File.Exists(Path.Combine(target, "Note.md")));
+
 
     }
 

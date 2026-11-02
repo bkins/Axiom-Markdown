@@ -34,17 +34,19 @@ public sealed partial class MainWindow
             FileFilter.Toggle();
             return Task.CompletedTask;
         });
-        var heading = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
+        var heading = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto") };
         heading.Children.Add(new TextBlock
                              {
                                  Text              = "Workspace Files"
                                , FontWeight        = FontWeight.SemiBold
                                , VerticalAlignment = VerticalAlignment.Center
                              });
+        heading.Children.Add(_folderSelectionCount);
+        Grid.SetColumn(_folderSelectionCount, 1);
         heading.Children.Add(filter);
         heading.Children.Add(more);
-        Grid.SetColumn(filter, 1);
-        Grid.SetColumn(more, 2);
+        Grid.SetColumn(filter, 2);
+        Grid.SetColumn(more, 3);
         _folderLabel.Text             = "Open a folder to browse Markdown documents.";
         _folderLabel.FontSize         = 12;
         _folderLabel.Opacity          = 0.7;
@@ -76,25 +78,23 @@ public sealed partial class MainWindow
                                                  , new Binding(nameof(WorkspaceTreeNode.IsExpanded)) { Mode = BindingMode.TwoWay })
                                     }
                                 });
-        _folderFiles.SelectionChanged += (_, _) => RefreshFileActionRow();
+        InitializeFolderSelection();
         _folderFiles.DoubleTapped += async (_, _) =>
         {
-            if (!_suppressExplorerOpen)
-            {
-                await OpenSelectedFolderDocumentAsync();
-            }
+            if (!_suppressExplorerOpen && SelectedFolderItems().Length <= 1) await OpenSelectedFolderDocumentAsync();
         };
         _folderFiles.ContextRequested += ShowExplorerContextMenu;
         InitializeExplorerDrag();
         _folderFiles.KeyDown += async (_, eventArgs) =>
         {
-            if (eventArgs.Key != Key.Enter)
+            if (eventArgs.Key != Key.Enter || eventArgs.KeyModifiers != KeyModifiers.None)
             {
                 return;
             }
 
             eventArgs.Handled = true;
-            await OpenSelectedFolderDocumentAsync();
+            if (SelectedFolderItems().Length > 1) await RunAsync(() => RunSelectedFolderItemsAsync(MarkdownBatchOperation.Open));
+            else await OpenSelectedFolderDocumentAsync();
         };
         var header = new StackPanel
                      {
