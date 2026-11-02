@@ -87,3 +87,5 @@ is handed off as synchronized UI behavior.
 0.29 shares owned open-source tab-session lookup for external folder drops as well as tab reorder. Host move services retain path, dirty/conflict, review, confirmation and file mutation policy.
 
 0.30 shares multiple-tree keyboard/context selection and batch-action metadata. Hosts register backed operations and retain path/selection preflight, mutation and partial-result policy.
+
+0.31 shares explicit saved-item Copy/Paste, text Copy path and File Explorer action identities/titles. Hosts own snapshots, identities, destination review and OS adapters; this does not advertise an OS file-drop clipboard.
