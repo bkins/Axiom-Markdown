@@ -8,24 +8,28 @@ public sealed class WorkbenchEditorContextSession
 {
     private readonly TextEditor _editor;
     private readonly Func<bool> _canUse;
+    private readonly Func<bool> _canExecute;
     private readonly Func<bool> _unchanged;
     private readonly Selection _selection;
     private readonly TextViewPosition _caret;
     private readonly object _document;
     private bool _executed;
 
-    public WorkbenchEditorContextSession(TextEditor editor, Func<bool> canUse)
+    public WorkbenchEditorContextSession(TextEditor  editor
+                                       , Func<bool>  canUse
+                                       , Func<bool>? canExecute = null)
     {
         ArgumentNullException.ThrowIfNull(editor);
         ArgumentNullException.ThrowIfNull(canUse);
         var document = editor.Document;
         var version = document.Version;
-        _editor    = editor;
-        _canUse    = canUse;
-        _document  = document;
-        _selection = editor.TextArea.Selection;
-        _caret     = editor.TextArea.Caret.Position;
-        _unchanged = () => ReferenceEquals(editor.Document, document) && ReferenceEquals(document.Version, version);
+        _editor     = editor;
+        _canUse     = canUse;
+        _canExecute = canExecute ?? (() => true);
+        _document   = document;
+        _selection  = editor.TextArea.Selection;
+        _caret      = editor.TextArea.Caret.Position;
+        _unchanged  = () => ReferenceEquals(editor.Document, document) && ReferenceEquals(document.Version, version);
     }
 
     public static void ApplyPointerTarget(TextEditor editor, Point? point)
@@ -41,10 +45,10 @@ public sealed class WorkbenchEditorContextSession
         ArgumentNullException.ThrowIfNull(source);
         return new WorkbenchCommandSource(id => source.Find(id) is not { } command ? null : command with
         {
-            Availability = () => IsCurrent() ? command.Availability() : new(false, "The context document changed; open its menu again.")
+            Availability = () => IsCurrent() && _canExecute() ? command.Availability() : new(false, "The context document changed or is busy; open its menu again.")
           , Execute      = async () =>
             {
-                if (!IsCurrent()) return;
+                if (!IsCurrent() || !_canExecute()) return;
                 RestoreSelection();
                 if (!command.Availability().Enabled) return;
                 _executed = true;

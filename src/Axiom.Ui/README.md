@@ -97,3 +97,5 @@ is handed off as synchronized UI behavior.
 0.33 shares capability-backed grouped editor context menus and captured editor selection/focus sessions. Hosts supply current-target and policy guards; stale document versions/targets reject actions, rectangular selections survive dismissal, and executed selection commands retain their own result.
 
 0.33.1 defers dismissal restoration until native popup focus handling completes, and focuses before restoring caret/selection so rectangular selections survive native focus changes.
+
+0.33.2 distinguishes a still-current editor target from a temporary execution guard: busy work blocks commands while dismissal can restore unchanged caret/selection for that same target.

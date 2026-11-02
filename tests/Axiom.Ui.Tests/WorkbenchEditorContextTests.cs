@@ -9,6 +9,19 @@ namespace Axiom.Ui.Tests;
 public sealed class WorkbenchEditorContextTests
 {
     [AvaloniaFact]
+    public async Task BusyExecutionGuardDoesNotDiscardTheCurrentDismissedSelection()
+    {
+        var editor = new TextEditor { Text = "selected text" };
+        editor.Select(0, 8);
+        var session = new WorkbenchEditorContextSession(editor, () => true, () => false);
+        var source = session.Wrap(new WorkbenchCommandSource(id => new(id, "Action", () => throw new InvalidOperationException("Busy action executed."), () => WorkbenchCommandAvailability.Available)));
+        editor.Select(0, 0);
+        Assert.False(await source.ExecuteAsync("editor.copy"));
+        session.ReturnFocus();
+        Assert.Equal("selected", editor.SelectedText);
+    }
+
+    [AvaloniaFact]
     public async Task CapturedSelectionIsRestoredForExecutionAndAnExecutedSelectionCommandIsNotUndoneOnDismissal()
     {
         var editor = new TextEditor { Text = "selected text" };
@@ -56,6 +69,7 @@ public sealed class WorkbenchEditorContextTests
     {
         var editor = new TextEditor { Text = "first line\nsecond line" };
         var rectangle = new RectangleSelection(editor.TextArea, new TextViewPosition(1, 3), new TextViewPosition(2, 5));
+        editor.TextArea.Caret.Position = rectangle.EndPosition;
         editor.TextArea.Selection = rectangle;
         var session = new WorkbenchEditorContextSession(editor, () => true);
         editor.Select(0, 0);
