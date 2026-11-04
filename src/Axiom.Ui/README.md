@@ -111,3 +111,5 @@ is handed off as synchronized UI behavior.
 
 `WorkbenchSpellingFields` supplies the shared enable and personal-dictionary controls; each host validates and persists its own settings.
 
+`WorkbenchSpellingMenu` renders host-provided suggestions and ignore/dictionary actions. Hosts validate captured document state before applying a choice.
+
