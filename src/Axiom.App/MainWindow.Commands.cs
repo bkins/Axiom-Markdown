@@ -105,6 +105,7 @@ public sealed partial class MainWindow
         Item(edit, "editor.cut", "Cut", () => EditCurrentAsync(editor => editor.Cut()));
         Item(edit, "editor.copy", "Copy", () => EditCurrentAsync(editor => editor.Copy()));
         Item(edit, "editor.paste", "Paste", () => EditCurrentAsync(editor => editor.Paste()));
+        Item(edit, "editor.reviewPaste", "Review clipboard paste…", ReviewClipboardPasteAsync);
         Item(edit, "editor.selectAll", "Select all", () => EditCurrentAsync(editor => editor.SelectAll()));
         Item(edit, "editor.find", "Find and replace…     Ctrl+F", FindAsync);
         var format = Group("F_ormat");
@@ -368,6 +369,7 @@ public sealed partial class MainWindow
           , "editor.cut"  => new(Current?.Editor.CanCut == true, Current?.Editor.CanCut == true ? null : "Select editable source text first.")
           , "editor.copy" => new(Current?.Editor.CanCopy == true, Current?.Editor.CanCopy == true ? null : "Select source text first.")
           , "editor.paste" => new(Current?.Editor.CanPaste == true, Current?.Editor.CanPaste == true ? null : "Clipboard text is unavailable.")
+          , "editor.reviewPaste" => ImageInsertionAvailability()
           , "editor.undo" => new(Current?.Editor.CanUndo == true, Current?.Editor.CanUndo == true ? null : "No editor action to undo.")
           , "editor.redo" => new(Current?.Editor.CanRedo == true, Current?.Editor.CanRedo == true ? null : "No editor action to redo.")
           , "editor.insertSymbol" => SymbolAvailability()

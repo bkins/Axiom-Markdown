@@ -68,6 +68,11 @@ public sealed partial class MainWindow
             _status.Text = "No supported bitmap image is available. Use Insert image for a local image file.";
             return null;
         }
+        return SnapshotBitmap(bitmap);
+    }
+
+    private static ImageAssetSnapshot SnapshotBitmap(Bitmap bitmap)
+    {
         if (bitmap.PixelSize.Width > 8192 || bitmap.PixelSize.Height > 8192 || (long)bitmap.PixelSize.Width * bitmap.PixelSize.Height > 16_000_000)
         {
             throw new IOException("Clipboard image exceeds 8,192 pixels per side or 16 million pixels. Resize it before insertion.");

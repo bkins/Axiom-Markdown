@@ -208,6 +208,62 @@ public sealed partial class MainWindow
         tab.Editor.Undo();
         checks["UndoRestoresTheUnrefreshedReference"] = tab.Session.Text == changedReference;
         ImagePathForReview = null;
+        ClipboardReviewForReview = () => Task.FromResult<(string?, byte[]?, Axiom.Infrastructure.ImageAssetSnapshot?, Axiom.Infrastructure.ImageAssetSnapshot?, IReadOnlyList<string>)>(("plain", Encoding.UTF8.GetBytes("<p>rich <strong>text</strong></p>"), null, null, Array.Empty<string>()));
+        tab.Editor.Select(source.Length, 0);
+        var reviewOperation = _sharedCommands.ExecuteAsync("editor.reviewPaste");
+        var pasteReview = await WaitForLinkDialogForReviewAsync<WorkbenchClipboardReviewWindow>();
+        pasteReview.CancelButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await reviewOperation;
+        checks["CancelingClipboardReviewRetainsDraft"] = tab.Session.Text == changedReference;
+        reviewOperation = _sharedCommands.ExecuteAsync("editor.reviewPaste");
+        pasteReview = await WaitForLinkDialogForReviewAsync<WorkbenchClipboardReviewWindow>();
+        pasteReview.Choices.SelectedItem = pasteReview.Choices.Items.OfType<WorkbenchClipboardChoice>().Single(choice => choice.Id == "html");
+        pasteReview.InsertButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await reviewOperation;
+        checks["ReviewedHtmlPasteInsertsMarkdownAndProtectsDraft"] = tab.Session.Text.Contains("rich **text**", StringComparison.Ordinal)
+            && (await _state.GetRecoverableDraftsAsync()).Any(draft => draft.DraftKey == tab.Session.DraftKey && draft.Text == tab.Session.Text);
+        tab.Editor.Undo();
+        checks["ReviewedPasteUndoesInOneStep"] = tab.Session.Text == changedReference;
+        tab.Editor.Undo();
+        tab.Editor.Select(source.Length, 0);
+        using var reviewBitmap = new RenderTargetBitmap(new PixelSize(3, 3));
+        var bitmapSnapshot = SnapshotBitmap(reviewBitmap);
+        ClipboardReviewForReview = () => Task.FromResult<(string?, byte[]?, Axiom.Infrastructure.ImageAssetSnapshot?, Axiom.Infrastructure.ImageAssetSnapshot?, IReadOnlyList<string>)>(("plain", null, bitmapSnapshot, null, Array.Empty<string>()));
+        reviewOperation = _sharedCommands.ExecuteAsync("editor.reviewPaste");
+        pasteReview = await WaitForLinkDialogForReviewAsync<WorkbenchClipboardReviewWindow>();
+        pasteReview.Choices.SelectedItem = pasteReview.Choices.Items.OfType<WorkbenchClipboardChoice>().Single(choice => choice.Id == "bitmap");
+        pasteReview.InsertButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await reviewOperation;
+        checks["ReviewedBitmapInsertsRecoverableImageWithoutSaving"] = tab.Session.Text.Contains(bitmapSnapshot.DataUri, StringComparison.Ordinal)
+            && await File.ReadAllTextAsync(path) == saved;
+        tab.Editor.Undo();
+        checks["ReviewedBitmapUndoesInOneStep"] = tab.Session.Text == source;
+        var fileSnapshot = await new Axiom.Infrastructure.ImageAssetSnapshotService(_paths.Root).ReadAsync(imagePath);
+        ClipboardReviewForReview = () => Task.FromResult<(string?, byte[]?, Axiom.Infrastructure.ImageAssetSnapshot?, Axiom.Infrastructure.ImageAssetSnapshot?, IReadOnlyList<string>)>(("https://example.org/path", null, null, fileSnapshot, Array.Empty<string>()));
+        reviewOperation = _sharedCommands.ExecuteAsync("editor.reviewPaste");
+        pasteReview = await WaitForLinkDialogForReviewAsync<WorkbenchClipboardReviewWindow>();
+        pasteReview.Choices.SelectedItem = pasteReview.Choices.Items.OfType<WorkbenchClipboardChoice>().Single(choice => choice.Id == "fileImage");
+        pasteReview.InsertButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await reviewOperation;
+        checks["ReviewedImageFileRetainsOriginalAndInsertsSnapshot"] = tab.Session.Text.Contains(fileSnapshot.DataUri, StringComparison.Ordinal)
+            && Convert.ToHexStringLower(SHA256.HashData(await File.ReadAllBytesAsync(imagePath))) == imageHash;
+        tab.Editor.Undo();
+        reviewOperation = _sharedCommands.ExecuteAsync("editor.reviewPaste");
+        pasteReview = await WaitForLinkDialogForReviewAsync<WorkbenchClipboardReviewWindow>();
+        pasteReview.Choices.SelectedItem = pasteReview.Choices.Items.OfType<WorkbenchClipboardChoice>().Single(choice => choice.Id == "link");
+        pasteReview.InsertButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await reviewOperation;
+        checks["ReviewedWebAddressBecomesMarkdownLink"] = tab.Session.Text.Contains("[https://example.org/path](<https://example.org/path>)", StringComparison.Ordinal);
+        tab.Editor.Undo();
+        ClipboardReviewForReview = () => Task.FromResult<(string?, byte[]?, Axiom.Infrastructure.ImageAssetSnapshot?, Axiom.Infrastructure.ImageAssetSnapshot?, IReadOnlyList<string>)>(("safe text", [255, 254], null, null, new[] { "Bitmap was not offered: invalid image." }));
+        reviewOperation = _sharedCommands.ExecuteAsync("editor.reviewPaste");
+        pasteReview = await WaitForLinkDialogForReviewAsync<WorkbenchClipboardReviewWindow>();
+        pasteReview.Choices.SelectedItem = pasteReview.Choices.Items.OfType<WorkbenchClipboardChoice>().Single(choice => choice.Id == "text");
+        checks["InvalidHtmlDoesNotHideValidPlainText"] = pasteReview.Explanation.Text?.Contains("HTML was not offered", StringComparison.Ordinal) == true
+            && pasteReview.Explanation.Text.Contains("Bitmap was not offered", StringComparison.Ordinal);
+        pasteReview.CancelButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await reviewOperation;
+        ClipboardReviewForReview = null;
         await File.WriteAllTextAsync(Path.Combine(root, "invariant-files.json"), JsonSerializer.Serialize(new[]
         {
             new { Path = path, Sha256 = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(saved))) }

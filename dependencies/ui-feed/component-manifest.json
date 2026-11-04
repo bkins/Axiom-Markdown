@@ -1,14 +1,14 @@
 {
-  "package": "Axiom.Ui.0.34.0.nupkg",
-  "version": "0.34.0",
-  "informationalVersion": "0.34.0+557d92687c64",
+  "package": "Axiom.Ui.0.35.1.nupkg",
+  "version": "0.35.1",
+  "informationalVersion": "0.35.1+56bae7da750b",
   "sourceRepository": "https://github.com/bkins/Axiom-Markdown",
-  "sourceCommit": "557d92687c64c23cb30a2e1f2b378a6be7bd1b39",
-  "sha256": "DEA6762CE1E882223BCB7759E428236AA490BAA57D4A4E4C2FE50BCDA3591573",
+  "sourceCommit": "56bae7da750bdc853ba3b7d36f29ddaa8446cac2",
+  "sha256": "515D544500B30820D56081653B511E66D048377EDF69047C21AAFE19FA6F8664",
   "files": [
     {
       "path": "src/Axiom.Ui/Axiom.Ui.csproj",
-      "sha256": "C756A6900DAA7D247957E08FD7D5618C193132EBF63EB5ADECE0EC871B49060F"
+      "sha256": "7F0636256368674BF079721BE3B31203B567CC9B9823862E0312710135707A7F"
     },
     {
       "path": "src/Axiom.Ui/IWorkbenchCommandSource.cs",
@@ -16,7 +16,7 @@
     },
     {
       "path": "src/Axiom.Ui/README.md",
-      "sha256": "CEC16FA31C091ED0BA740A786BDECF3849C6E6F9F2368A9496044694E2BDB2A1"
+      "sha256": "D541B8FA5D1219963DAC52CB1F5D1C09112EADC7095780174623E09D72DB5550"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchActionRow.cs",
@@ -49,6 +49,14 @@
     {
       "path": "src/Axiom.Ui/WorkbenchCaptionButtons.cs",
       "sha256": "4B38EA876C41C75834D79D2663F3317A0F439C3E499EEC61F9B531E25823FE51"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchClipboardChoice.cs",
+      "sha256": "222A3A26CA4F9BCFC029C2A8936E201B5BF305B0758C19BB9A93A7E9C2884A8B"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchClipboardReviewWindow.cs",
+      "sha256": "C2143EA0EFBB1D3181B665A18F72A5EF83274B9E50669DCAF4D4792989F518A5"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchCommand.cs",
@@ -100,7 +108,7 @@
     },
     {
       "path": "src/Axiom.Ui/WorkbenchEditorContextMenu.cs",
-      "sha256": "F0C13C922A673CAF176BF71E26590BB36CC708E1FCD0C055A4CE73976C2C5E9E"
+      "sha256": "7A19414EA6390CCE5F47E7B3AF6995E6AB04A514C8360EA1B82437060C948BEB"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchEditorContextSession.cs",

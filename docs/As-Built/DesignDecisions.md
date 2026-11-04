@@ -1,5 +1,9 @@
 # Design decisions
 
+## Reviewed clipboard conversion
+
+ENH-329/330 uses the common review window and Axiom.Clipboard conversion assembly in both editions. Host backends supply the existing Markdown renderer; Markdown checks import policy before and after conversion. The review captures available formats, defaults to Cancel, rejects a changed document or selection and uses its captured data after confirmation. HTML conversion does not read image sources, and unsafe or relative links are omitted with warnings. Image storage remains edition-owned. Real bitmap/file clipboard formats and human acceptance remain open.
+
 ## Shared image picker and edition-owned image handling
 
 ENH-326 shares picker presentation while each edition retains its own image policy and storage semantics. Markdown validates bounded raster snapshots with the graphics decoder, keeps them in the recoverable draft and creates owned companion files on Save. A changed owned reference requires confirmation before all its uses are refreshed; cross-folder Save As retains original assets. Physical picker and clipboard acceptance remain human review items.

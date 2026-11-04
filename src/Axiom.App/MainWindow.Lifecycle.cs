@@ -74,6 +74,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (Program.ClipboardReadProbeRoot is { } clipboardReadProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await ClipboardReadProbe.RunAsync(this, clipboardReadProbe));
+            return;
+        }
         if (Program.EditorContextProbeRoot is { } editorContextProbe)
         {
             Dispatcher.UIThread.Post(async () => await EditorContextReviewProbe.RunAsync(this, editorContextProbe));

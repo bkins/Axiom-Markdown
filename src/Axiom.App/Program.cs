@@ -30,6 +30,7 @@ internal static class Program
     internal static string? FileTransferProbeRoot { get; private set; }
     internal static string? FolderOutlineProbeRoot { get; private set; }
     internal static string? EditorContextProbeRoot { get; private set; }
+    internal static string? ClipboardReadProbeRoot { get; private set; }
     internal static string? TabFolderProbeRoot { get; private set; }
     internal static string? ToolRailProbeRoot { get; private set; }
     internal static string? FileActionsProbeRoot { get; private set; }
@@ -39,6 +40,12 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--clipboard-read-probe")
+        {
+            ClipboardReadProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(ClipboardReadProbeRoot)) throw new IOException("Choose a fresh clipboard-read evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(ClipboardReadProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--editor-context-probe")
         {
             EditorContextProbeRoot = Path.GetFullPath(args[1]);
