@@ -14,7 +14,7 @@ internal static class EditorContextReviewProbe
             {
                 Checks = checks
               , Passed = checks.Values.All(value => value)
-              , Scope  = "Owned pointer-position routing, keyboard context menu, captured grouped formatting/Undo, stale source/tab guards, rectangle dismissal/focus and saved/dirty source invariants. The system clipboard is unchanged; physical pointer/clipboard, screen reader/DPI and human acceptance remain separate."
+              , Scope  = "Owned editor context routing, formatting and image insertion, cancellation, tab guards, bitmap fixture, Save As and saved-file invariants. The system clipboard is unchanged; physical pointer/clipboard, screen reader/DPI and human acceptance remain separate."
             }, new JsonSerializerOptions { WriteIndented = true }));
         }
         catch (Exception error)

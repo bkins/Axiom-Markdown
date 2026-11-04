@@ -1,5 +1,9 @@
 # Design decisions
 
+## Shared image picker and edition-owned image handling
+
+ENH-326 shares picker presentation while each edition retains its own image policy and storage semantics. Markdown validates bounded raster snapshots with the graphics decoder, keeps them in the recoverable draft and creates owned companion files on Save. A changed owned reference requires confirmation before all its uses are refreshed; cross-folder Save As retains original assets. Physical picker and clipboard acceptance remain human review items.
+
 ## Transactional shared settings and host-owned content
 
 ENH-285 uses one shell/body composition and one settings dialog/common field set in both hosts. UI values are a small host-neutral record; host callbacks validate/map them to existing preference types, so the shared component still references Avalonia only. Optional host fields/Help are contributed only where supported. Nested toolbar edits stay in the parent dialog's draft until parent Apply; Cancel never invokes the host apply callback. Font bounds and existing Reset semantics remain host-specific compatibility rules. [Current implementation and evidence](SharedUiFoundation.md).

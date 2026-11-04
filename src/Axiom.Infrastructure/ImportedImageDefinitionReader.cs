@@ -6,10 +6,25 @@ namespace Axiom.Infrastructure;
 
 internal static partial class ImportedImageDefinitionReader
 {
-    internal static async Task<PreparedImportedImage?> ReadAsync(string            definition
-                                                               , string?           sourcePath
-                                                               , string            destinationPath
-                                                               , CancellationToken cancellation)
+    internal static Task<PreparedImportedImage?> ReadAsync(string            definition
+                                                         , string?           sourcePath
+                                                         , string            destinationPath
+                                                         , CancellationToken cancellation)
+    {
+        var readLocal = sourcePath is null || !WorkspacePathBoundary.Comparer.Equals(Path.GetDirectoryName(Path.GetFullPath(sourcePath))
+                                                                                   , Path.GetDirectoryName(Path.GetFullPath(destinationPath)));
+        return ReadCoreAsync(definition, sourcePath, readLocal, cancellation);
+    }
+
+    internal static Task<PreparedImportedImage?> ValidateAsync(string definition, string? sourcePath, CancellationToken cancellation)
+    {
+        return ReadCoreAsync(definition, sourcePath, readLocal: true, cancellation);
+    }
+
+    private static async Task<PreparedImportedImage?> ReadCoreAsync(string            definition
+                                                                  , string?           sourcePath
+                                                                  , bool              readLocal
+                                                                  , CancellationToken cancellation)
     {
         var embedded = EmbeddedDefinition().Match(definition);
         byte[] bytes;
@@ -35,8 +50,7 @@ internal static partial class ImportedImageDefinitionReader
             var owned = OwnedDefinition().Match(definition);
             if (!owned.Success) return null;
             var sourceDirectory = sourcePath is null ? null : Path.GetDirectoryName(Path.GetFullPath(sourcePath));
-            var destinationDirectory = Path.GetDirectoryName(Path.GetFullPath(destinationPath));
-            if (sourceDirectory is not null && WorkspacePathBoundary.Comparer.Equals(sourceDirectory, destinationDirectory)) return null;
+            if (!readLocal) return null;
             if (sourceDirectory is null) throw new IOException("An owned image reference has no original document location. Reimport the image before Save As.");
             var relative = owned.Groups["path"].Value;
             var local = OwnedPath().Match(relative);

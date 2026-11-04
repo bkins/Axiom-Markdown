@@ -28,6 +28,8 @@ Document scripts, event handlers, stylesheets, embedded frames/objects and unsup
 
 File → Import converts local HTML/HTM or DOCX into a new unsaved Markdown document after a conversion preview with warnings. Originals remain unchanged. Supported images travel with the draft and become local companion assets on explicit Save. PDF and OCR import are not implemented in this edition.
 
+Use **Insert image** to select a local PNG, JPEG, GIF or BMP, or **Paste clipboard image** to insert a bitmap. The image is kept with the working draft until you deliberately save, when Axiom creates owned companion assets. The original image remains unchanged. A single image is limited to 2 MiB and images in a document to 4 MiB; large bitmaps may need resizing. Selected single-line text becomes the image description. Undo removes the insertion. If an existing owned image has changed or is unavailable, Axiom asks before refreshing its references. Save As to another folder copies the owned assets and retains the originals.
+
 File → Export captures the current buffer, including unsaved edits, without saving it. Choose HTML, Word DOCX, PDF, text, EPUB or ODT. Warnings report simplified/removed content, including raw HTML reduced to text and unsupported images. Existing outputs require confirmation; open/source documents and application state are protected destinations. Export does not fetch remote images; replace remote images with local files if you need them embedded. Mermaid exports as readable diagram source. Windows PDF uses WebView2 and still needs real-document quality review.
 
 ## Git and terminal

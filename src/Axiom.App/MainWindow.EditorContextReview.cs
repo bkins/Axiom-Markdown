@@ -1,9 +1,11 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media.Imaging;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
@@ -48,8 +50,8 @@ public sealed partial class MainWindow
         var menu = _keyboardContextMenu ?? throw new IOException("The owned keyboard context menu did not open.");
         checks["ActualKeyboardMenuUsesTheSevenApplicableGroups"] = menu.IsOpen && menu.Items.OfType<MenuItem>().Select(group => group.Header?.ToString())
             .SequenceEqual(new[] { "History", "Clipboard", "Format", "Paragraph", "Lists", "Insert", "Search" });
-        checks["UnsupportedImageActionsAreAbsentRatherThanPlaceholderCommands"] = ContextActionsForReview(menu).All(item =>
-            WorkbenchCommandPresenter.GetCommandId(item) is not "editor.insertImage" and not "editor.pasteImage");
+        checks["ImageContextActionsMatchTheActualHostRegistrations"] = new[] { "editor.insertImage", "editor.pasteImage" }.All(id =>
+            ContextActionsForReview(menu).Any(item => WorkbenchCommandPresenter.GetCommandId(item) == id) == (_sharedCommands.Find(id) is not null));
         ContextActionForReview(menu, "editor.format.bold").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         await WaitForCurrentOperationAsync();
         menu.Close();
@@ -124,6 +126,88 @@ public sealed partial class MainWindow
         checks["AnExecutedSelectAllKeepsItsNewSelection"] = tab.Editor.SelectedText == source;
         checks["ContextWorkflowsRetainSavedBytesDirtySourceDocumentAndUndo"] = tab.Session.Text == source && tab.Session.IsDirty
             && ReferenceEquals(tab.Editor.Document, document) && tab.Editor.CanUndo && await File.ReadAllTextAsync(path) == saved;
+        var imagePath = Path.Combine(root, "owned-image.png");
+        using (var fixtureBitmap = new RenderTargetBitmap(new PixelSize(2, 2))) fixtureBitmap.Save(imagePath, PngBitmapEncoderOptions.Default);
+        var malformedBytes = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aXkAAAAASUVORK5CYII=");
+        var malformedRejected = false;
+        try
+        {
+            ValidateImageCanBeDecoded(Axiom.Infrastructure.ImageAssetSnapshotService.FromBytes(malformedBytes, "malformed.png"));
+        }
+        catch (IOException)
+        {
+            malformedRejected = true;
+        }
+        checks["MalformedImageIsRejectedBeforeInsertion"] = malformedRejected && tab.Session.Text == source;
+        ImagePathForReview = () => Task.FromResult<string?>(imagePath);
+        tab.Editor.Select(source.Length, 0);
+        menu = BuildEditorContextMenu(tab.Editor);
+        ContextActionForReview(menu, "editor.insertImage").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        await WaitForCurrentOperationAsync();
+        checks["ImageContextInsertsRecoverableDataWithoutSaving"] = tab.Session.Text.Contains("data:image/png;base64,", StringComparison.Ordinal)
+            && await File.ReadAllTextAsync(path) == saved;
+        var imageDraft = (await _state.GetRecoverableDraftsAsync()).SingleOrDefault(draft => draft.DraftKey == tab.Session.DraftKey);
+        checks["ImageInsertionProtectsDraftWithoutCreatingAssets"] = imageDraft?.Text == tab.Session.Text
+            && !Directory.EnumerateDirectories(workspace, "imported-assets-*", SearchOption.AllDirectories).Any();
+        tab.Editor.Undo();
+        checks["ImageInsertionUndoesInOneStep"] = tab.Session.Text == source;
+        ImagePathForReview = () => Task.FromResult<string?>(null);
+        tab.Editor.Select(source.Length, 0);
+        menu = BuildEditorContextMenu(tab.Editor);
+        ContextActionForReview(menu, "editor.insertImage").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        await WaitForCurrentOperationAsync();
+        checks["CancelingImageSelectionRetainsWorkingAndSavedText"] = tab.Session.Text == source && await File.ReadAllTextAsync(path) == saved;
+        var pendingImage = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        ImagePathForReview = () => pendingImage.Task;
+        menu = BuildEditorContextMenu(tab.Editor);
+        ContextActionForReview(menu, "editor.insertImage").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        await Task.Delay(50);
+        _tabs.SelectedItem = other;
+        pendingImage.SetResult(imagePath);
+        await WaitForCurrentOperationAsync();
+        checks["PendingImageCannotRetargetAnotherTab"] = ReferenceEquals(Current, other) && tab.Session.Text == source && other.Session.Text.Length == 0;
+        ClipboardImageForReview = () => Task.FromResult<Bitmap?>(new Bitmap(imagePath));
+        menu = BuildEditorContextMenu(other.Editor);
+        ContextActionForReview(menu, "editor.pasteImage").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        await WaitForCurrentOperationAsync();
+        checks["ClipboardBitmapInsertsIntoUntitledBuffer"] = other.Session.Text.Contains("data:image/png;base64,", StringComparison.Ordinal)
+            && other.Session.Path is null;
+        var firstFolder = Path.Combine(workspace, "first");
+        var secondFolder = Path.Combine(workspace, "second");
+        Directory.CreateDirectory(firstFolder);
+        Directory.CreateDirectory(secondFolder);
+        await SaveToAsync(other, Path.Combine(firstFolder, "Image.md"));
+        var firstAssets = Directory.GetFiles(firstFolder, "*", SearchOption.AllDirectories).Where(file => file.EndsWith(".png", StringComparison.OrdinalIgnoreCase)).ToArray();
+        await SaveToAsync(other, Path.Combine(secondFolder, "Image.md"));
+        var secondAssets = Directory.GetFiles(secondFolder, "*", SearchOption.AllDirectories).Where(file => file.EndsWith(".png", StringComparison.OrdinalIgnoreCase)).ToArray();
+        var originalSavedText = await File.ReadAllTextAsync(path);
+        var firstHash = firstAssets.Length == 1 ? Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(firstAssets[0]))) : "";
+        var secondHash = secondAssets.Length == 1 ? Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(secondAssets[0]))) : "";
+        checks["UntitledImageSaveAsCopiesOwnedAssetAndRetainsOriginal"] = firstAssets.Length == 1 && secondAssets.Length == 1
+            && firstHash == secondHash && originalSavedText == saved;
+        ClipboardImageForReview = null;
+        _tabs.SelectedItem = tab;
+        var imageHash = Convert.ToHexStringLower(SHA256.HashData(await File.ReadAllBytesAsync(imagePath)));
+        tab.Editor.AppendText("\n\n[axiom-import-image-" + imageHash + "]: ../unavailable.png\n");
+        var changedReference = tab.Session.Text;
+        ImagePathForReview = () => Task.FromResult<string?>(imagePath);
+        tab.Editor.Select(source.Length, 0);
+        menu = BuildEditorContextMenu(tab.Editor);
+        ContextActionForReview(menu, "editor.insertImage").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        var refreshDialog = await WaitForLinkDialogForReviewAsync<ChoiceDialog>(window => window.Title == "Refresh existing image data?");
+        ClickLinkChoiceForReview(refreshDialog, "Cancel");
+        await WaitForCurrentOperationAsync();
+        checks["CancelingImageRefreshRetainsAllExistingReferences"] = tab.Session.Text == changedReference;
+        menu = BuildEditorContextMenu(tab.Editor);
+        ContextActionForReview(menu, "editor.insertImage").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        refreshDialog = await WaitForLinkDialogForReviewAsync<ChoiceDialog>(window => window.Title == "Refresh existing image data?");
+        ClickLinkChoiceForReview(refreshDialog, "Refresh image");
+        await WaitForCurrentOperationAsync();
+        checks["ConfirmedImageRefreshUpdatesTheExistingReference"] = tab.Session.Text.Contains("data:image/png;base64,", StringComparison.Ordinal)
+            && !tab.Session.Text.Contains("../unavailable.png", StringComparison.Ordinal);
+        tab.Editor.Undo();
+        checks["UndoRestoresTheUnrefreshedReference"] = tab.Session.Text == changedReference;
+        ImagePathForReview = null;
         await File.WriteAllTextAsync(Path.Combine(root, "invariant-files.json"), JsonSerializer.Serialize(new[]
         {
             new { Path = path, Sha256 = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(saved))) }

@@ -109,6 +109,8 @@ public sealed partial class MainWindow
         Item(edit, "editor.find", "Find and replace…     Ctrl+F", FindAsync);
         var format = Group("F_ormat");
         Item(format, "editor.insertSymbol", "Insert symbol or emoji…", InsertSymbolAsync);
+        Item(format, "editor.insertImage", "Insert image…", InsertImageAsync, OptionalFeature.Import);
+        Item(format, "editor.pasteImage", "Paste clipboard image…", PasteImageAsync, OptionalFeature.Import);
         foreach (var contribution in WorkbenchMarkdownActions.All)
         {
             var kind = Enum.Parse<MarkdownEditKind>(contribution.Kind);
@@ -369,6 +371,7 @@ public sealed partial class MainWindow
           , "editor.undo" => new(Current?.Editor.CanUndo == true, Current?.Editor.CanUndo == true ? null : "No editor action to undo.")
           , "editor.redo" => new(Current?.Editor.CanRedo == true, Current?.Editor.CanRedo == true ? null : "No editor action to redo.")
           , "editor.insertSymbol" => SymbolAvailability()
+          , "editor.insertImage" or "editor.pasteImage" => ImageInsertionAvailability()
           , _             => WorkbenchCommandAvailability.Available
         };
     }

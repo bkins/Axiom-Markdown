@@ -20,6 +20,8 @@ public sealed partial class MainWindow
         new("document.new", "New document", "New document")
       , new("document.open", "Open document", "Open document")
       , new("document.save", "Save", "Save document")
+      , new("editor.insertImage", "Insert image", "Insert a recoverable image snapshot")
+      , new("editor.pasteImage", "Paste image", "Insert a clipboard bitmap snapshot")
       , new("navigation.back", "Navigate back", "Previous document location")
       , new("navigation.forward", "Navigate forward", "Forward document location")
       , new("view.reading", "Reading mode", "Toggle reading mode")
@@ -33,6 +35,8 @@ public sealed partial class MainWindow
         _toolbarControls.Add("document.new", CommandIconButton("document.new", "New document", "New unsaved document", "new"));
         _toolbarControls.Add("document.open", CommandIconButton("document.open", "Open document", "Open Markdown", "open"));
         _toolbarControls.Add("document.save", CommandIconButton("document.save", "Save document", "Save document", "save"));
+        _toolbarControls.Add("editor.insertImage", CommandIconButton("editor.insertImage", "Insert image", "Insert an image snapshot; original file retained", "image"));
+        _toolbarControls.Add("editor.pasteImage", CommandIconButton("editor.pasteImage", "Paste clipboard image", "Insert a bitmap snapshot; Save creates owned image files", "paste"));
         _toolbarControls.Add("navigation.back", CommandIconButton("navigation.back", "Navigate back", "Previous document location", "back"));
         _toolbarControls.Add("navigation.forward", CommandIconButton("navigation.forward", "Navigate forward", "Forward document location", "forward"));
         _readingMode = CommandIconButton("view.reading", "Toggle reading mode", "Toggle reading mode", "eye");
