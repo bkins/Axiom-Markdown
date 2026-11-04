@@ -105,3 +105,5 @@ is handed off as synchronized UI behavior.
 
 `WorkbenchClipboardReviewWindow` presents host-supplied choices, previews and explanations. It selects no format automatically and defaults to Cancel; clipboard capture, conversion and insertion stay with the host.
 
+`WorkbenchCodeFenceTokens` maps host-provided fenced-code ranges and lexical tokens back to document offsets. `WorkbenchCodeColorizer` renders those tokens using the shared light/dark palette; language detection and tokenization remain host-owned.
+
