@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.1.1</Version>
-    <InformationalVersion>0.1.1+development</InformationalVersion>
+    <Version>0.1.2</Version>
+    <InformationalVersion>0.1.2+development</InformationalVersion>
     <PackageId>Axiom.Clipboard</PackageId>
     <Description>Shared bounded clipboard conversion for Axiom editions.</Description>
     <RepositoryUrl>https://github.com/bkins/Axiom-Markdown</RepositoryUrl>

@@ -38,9 +38,9 @@ public static partial class ClipboardHtmlFragment
         }
     }
 
-    [GeneratedRegex(@"(?im)^StartFragment:(\d+)\s*$")]
+    [GeneratedRegex(@"(?im)^StartFragment:(\d+)[ \t]*\r?$")]
     private static partial Regex StartFragment();
 
-    [GeneratedRegex(@"(?im)^EndFragment:(\d+)\s*$")]
+    [GeneratedRegex(@"(?im)^EndFragment:(\d+)[ \t]*\r?$")]
     private static partial Regex EndFragment();
 }
