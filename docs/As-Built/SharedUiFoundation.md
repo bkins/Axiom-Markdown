@@ -1,5 +1,7 @@
 # Shared UI foundation
 
+ENH-331 in progress: shared UI 0.36.0+907fece36ebe maps host-supplied C# fence ranges and tokens to source offsets and renders the common light/dark colors. Markdown maintains a colorizer per tab, clears stale tokens on edit and refreshes on the editor timer even when the preview is unavailable; Full retains its existing live structure and tokenizer. Native probes cover source, tab and Undo behavior; cross-edition regression and human visual review remain open.
+
 ENH-329/330 in progress: shared UI 0.35.1+56bae7da750b provides clipboard review and capability-filtered context access. Axiom.Clipboard 0.1.2+c9cf32bbff56 shares bounded HTML fragment extraction, conversion orchestration and web-link formatting. Host-owned renderers, policies and image persistence remain independent. Both editions passed 962 aggregate tests; read-only real Windows text/HTML capture passed in each. Owned fixture tests cover choices, cancellation, recovery, Undo and image files. Real bitmap/file transfer and human acceptance remain open.
 
 ENH-280, first implementation slice; October 30, 2026 Pacific. The approved 98-row inventory remains the scope baseline. This is a development checkpoint, not a new review candidate or completion of the shared-shell/parity workstream.

@@ -18,6 +18,8 @@ External changes reload a clean buffer. If your buffer is dirty, choose Reload s
 
 Markdown, tables, task lists, fenced code, basic raw HTML and local raster images are supported. Mermaid uses a bundled local runtime with strict settings. Local images must be inside the document folder or selected containing folder and cannot traverse linked filesystem ancestors. SVG image embedding and active HTML elements are blocked.
 
+C# fenced blocks labelled `csharp`, `c#` or `cs` receive offline lexical coloring in the editor and preview. Colors follow the selected appearance; other code languages keep their existing presentation. This does not compile or execute code. Very large blocks or blocks exceeding the token limit may remain uncolored without changing their content.
+
 When HTML sanitization removes or changes content, a visible banner says **Preview sanitized**. Details lists the types of changes. Mermaid output cleanup is reported as well. The Markdown source and its unsaved state are not changed by preview sanitization.
 
 Remote images show as blocked. **Review external content** lists exact destinations and explains the connection/privacy risk. **Keep blocked** is the default; **Load for this session** fetches only the displayed raster images without redirects, cookies or credentials. Loaded images are kept in memory for that document session. **Block external content**, closing the tab or externally reloading the file clears them; closing the app also clears trust. New destinations require review. Organization policy can prohibit remote content entirely. The preview webview never loads HTTP(S) resources directly.

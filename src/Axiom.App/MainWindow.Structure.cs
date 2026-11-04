@@ -8,6 +8,12 @@ public sealed partial class MainWindow
     private EditorTab? _outlineOwner;
     private string? _outlineSource;
 
+    private void RefreshCodeColoring(EditorTab tab)
+    {
+        tab.CodeColorizer.Update(CSharpFenceTokenBuilder.Build(GetLiveStructure(tab)));
+        tab.Editor.TextArea.TextView.Redraw();
+    }
+
     private DocumentStructure GetLiveStructure(EditorTab tab)
     {
         if (tab.LiveStructure is not { } current || current.SourceText != tab.Session.Text)

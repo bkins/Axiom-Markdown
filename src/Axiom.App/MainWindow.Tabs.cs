@@ -51,6 +51,8 @@ public sealed partial class MainWindow
         };
         AutomationProperties.SetName(editor, "Markdown source editor");
         var tab = new EditorTab(session, editor);
+        tab.CodeColorizer.Dark = WorkbenchAppearance.Resolve(_appearance.ToString(), ActualThemeVariant).IsDark;
+        editor.TextArea.TextView.LineTransformers.Add(tab.CodeColorizer);
         tab.Header = new WorkbenchTabHeader { Tag = tab };
         tab.Header.CloseRequested += async (_, _) => await RunAsync(() => CloseTabAsync(tab));
         tab.Header.ContextRequested += (_, eventArgs) =>
@@ -62,6 +64,8 @@ public sealed partial class MainWindow
         {
             if (_pendingLocationPreview is { } pending && ReferenceEquals(pending.Tab, tab)) _pendingLocationPreview = null;
             session.UpdateText(editor.Text);
+            tab.CodeColorizer.Update([]);
+            editor.TextArea.TextView.Redraw();
             RefreshHeader(tab);
             RefreshDocumentChrome();
             if (ReferenceEquals(Current, tab))
@@ -93,6 +97,7 @@ public sealed partial class MainWindow
         RenderPreview();
         if (Current is { } tab)
         {
+            RefreshCodeColoring(tab);
             RefreshHeader(tab);
             if (!_tabHistory.IsCycling) _tabHistory.Remember(tab, _items);
             _tabs.ScrollIntoView(tab);

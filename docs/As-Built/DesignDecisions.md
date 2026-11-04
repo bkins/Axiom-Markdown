@@ -1,5 +1,9 @@
 # Design decisions
 
+## Shared fenced-code coloring
+
+ENH-331 shares fence-offset mapping and light/dark editor coloring while each host retains its structure parser and tokenizer. Markdown owns a colorizer per tab, clears stale tokens on edits and refreshes on its existing editor timer without requiring a ready preview. Coloring is presentation only and never changes document text or Undo history.
+
 ## Reviewed clipboard conversion
 
 ENH-329/330 uses the common review window and Axiom.Clipboard conversion assembly in both editions. Host backends supply the existing Markdown renderer; Markdown checks import policy before and after conversion. The review captures available formats, defaults to Cancel, rejects a changed document or selection and uses its captured data after confirmation. HTML conversion does not read image sources, and unsafe or relative links are omitted with warnings. Image storage remains edition-owned. Real bitmap/file clipboard formats and human acceptance remain open.

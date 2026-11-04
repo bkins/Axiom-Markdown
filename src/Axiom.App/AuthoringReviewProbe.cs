@@ -9,7 +9,10 @@ internal static class AuthoringReviewProbe
         Directory.CreateDirectory(root);
         try
         {
-            var checks = window.VerifyAuthoringInputForReview();
+            var checks = new Dictionary<string, bool>(window.VerifyAuthoringInputForReview())
+                         {
+                             ["CodeColorTimerWorksWithoutPreview"] = await window.VerifyCodeColorTimerWithoutPreviewAsync()
+                         };
             await File.WriteAllTextAsync(Path.Combine(root, "result.json"), JsonSerializer.Serialize(new
             {
                 Checks = checks

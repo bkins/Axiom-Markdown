@@ -1,14 +1,14 @@
 {
-  "package": "Axiom.Ui.0.35.1.nupkg",
-  "version": "0.35.1",
-  "informationalVersion": "0.35.1+56bae7da750b",
+  "package": "Axiom.Ui.0.36.0.nupkg",
+  "version": "0.36.0",
+  "informationalVersion": "0.36.0+907fece36ebe",
   "sourceRepository": "https://github.com/bkins/Axiom-Markdown",
-  "sourceCommit": "56bae7da750bdc853ba3b7d36f29ddaa8446cac2",
-  "sha256": "515D544500B30820D56081653B511E66D048377EDF69047C21AAFE19FA6F8664",
+  "sourceCommit": "907fece36ebeb81f0d57171b539862a15fc7ffce",
+  "sha256": "59BFCE8A52EE20698469D4797617917184291FFD9FD027D3E596EED783979376",
   "files": [
     {
       "path": "src/Axiom.Ui/Axiom.Ui.csproj",
-      "sha256": "7F0636256368674BF079721BE3B31203B567CC9B9823862E0312710135707A7F"
+      "sha256": "54B2DE5FBEE3318C3E6C48273BEB69FE597A960573A4A97D57F82A74A44B915E"
     },
     {
       "path": "src/Axiom.Ui/IWorkbenchCommandSource.cs",
@@ -16,7 +16,7 @@
     },
     {
       "path": "src/Axiom.Ui/README.md",
-      "sha256": "D541B8FA5D1219963DAC52CB1F5D1C09112EADC7095780174623E09D72DB5550"
+      "sha256": "4234DB747F5C55C0AC43F0CE0CD72A14328D10BE609717FD8D5FB13F1B7C95A2"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchActionRow.cs",
@@ -57,6 +57,22 @@
     {
       "path": "src/Axiom.Ui/WorkbenchClipboardReviewWindow.cs",
       "sha256": "C2143EA0EFBB1D3181B665A18F72A5EF83274B9E50669DCAF4D4792989F518A5"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchCodeColorizer.cs",
+      "sha256": "E752F19F73602E7F9CA371901AC3A8DE247672E4D5EE385F88CCB135D26B50FC"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchCodeFence.cs",
+      "sha256": "138E8309F1DD82D87FF43432E9B7085AECF470ABAAA2600211C7C983EB764DBD"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchCodeFenceTokens.cs",
+      "sha256": "349A3728BAA7157B0F35521E5FD32C26D5531040AFE1565B527001D2702C4D4F"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchCodeToken.cs",
+      "sha256": "56D7FDFB4E4A139AB403AEF06ECB690F0ED999B08B74457E271D42E38308B79B"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchCommand.cs",

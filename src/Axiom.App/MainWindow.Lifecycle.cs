@@ -347,6 +347,7 @@ public sealed partial class MainWindow
         _previewTimer.Tick += (_, _) =>
         {
             _previewTimer.Stop();
+            if (Current is { } tab) RefreshCodeColoring(tab);
             RefreshOutline();
             RenderPreview();
         };

@@ -22,6 +22,7 @@ internal sealed class EditorTab(DocumentSession session
 {
     internal DocumentSession Session { get; } = session;
     internal TextEditor Editor { get; } = editor;
+    internal WorkbenchCodeColorizer CodeColorizer { get; } = new();
     internal WorkbenchTabHeader Header { get; set; } = null!;
     internal string Token { get; set; } = Guid.NewGuid().ToString("N");
     internal Dictionary<string, string> RemoteImages { get; } = new(StringComparer.Ordinal);

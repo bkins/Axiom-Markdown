@@ -35,6 +35,8 @@ public sealed partial class MainWindow
             WorkbenchEditorAppearance.Apply(tab.Editor, _preferences.FontSize, _preferences.WordWrap
                                           , new WorkbenchEditorValues(_preferences.HighlightCurrentLine, _preferences.ShowNonPrintingCharacters, _preferences.TabWidth));
             ApplyEditorColors(tab.Editor);
+            tab.CodeColorizer.Dark = palette.IsDark;
+            tab.Editor.TextArea.TextView.Redraw();
         }
 
         if (save)
