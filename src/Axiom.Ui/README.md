@@ -101,3 +101,7 @@ is handed off as synchronized UI behavior.
 0.33.2 distinguishes a still-current editor target from a temporary execution guard: busy work blocks commands while dismissal can restore unchanged caret/selection for that same target.
 
 0.34 shares native image-picker presentation with host-supplied supported patterns, title and starting folder. Returned storage items remain host-owned; validation, snapshot/import, source edits and asset persistence are edition services.
+# Clipboard review
+
+`WorkbenchClipboardReviewWindow` presents host-supplied choices, previews and explanations. It selects no format automatically and defaults to Cancel; clipboard capture, conversion and insertion stay with the host.
+
