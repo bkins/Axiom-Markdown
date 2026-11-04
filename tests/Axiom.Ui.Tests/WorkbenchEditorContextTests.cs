@@ -92,4 +92,17 @@ public sealed class WorkbenchEditorContextTests
         Assert.False(bold.IsEnabled);
         Assert.Contains("Host policy", ToolTip.GetTip(bold)?.ToString());
     }
+
+    [AvaloniaFact]
+    public void ClipboardReviewAppearsOnlyWhenTheHostRegistersIt()
+    {
+        var editor = new TextEditor { Text = "source" };
+        var source = new WorkbenchCommandSource(id => id == "editor.reviewPaste"
+            ? new(id, "Review clipboard paste", () => Task.CompletedTask, () => WorkbenchCommandAvailability.Available) : null);
+        var menu = WorkbenchEditorContextMenu.Create(source, new(editor, () => true));
+        var group = Assert.IsType<MenuItem>(Assert.Single(menu.Items));
+        Assert.Equal("Clipboard", group.Header);
+        var action = Assert.IsType<MenuItem>(Assert.Single(group.Items));
+        Assert.Equal("editor.reviewPaste", WorkbenchCommandPresenter.GetCommandId(action));
+    }
 }

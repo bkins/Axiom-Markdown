@@ -12,7 +12,7 @@ public static class WorkbenchEditorContextMenu
         var menu = new ContextMenu();
         var presenter = new WorkbenchCommandPresenter(session.Wrap(commands));
         Group("History", [("editor.undo", "Undo"), ("editor.redo", "Redo")]);
-        Group("Clipboard", [("editor.cut", "Cut"), ("editor.copy", "Copy"), ("editor.paste", "Paste"), ("editor.selectAll", "Select all")]);
+        Group("Clipboard", [("editor.cut", "Cut"), ("editor.copy", "Copy"), ("editor.paste", "Paste"), ("editor.reviewPaste", "Review clipboard paste…"), ("editor.selectAll", "Select all")]);
         MarkdownGroup("Format", "Bold", "Italic", "Strikethrough", "InlineCode", "Link");
         MarkdownGroup("Paragraph", "Paragraph", "Heading1", "Heading2", "Heading3");
         MarkdownGroup("Lists", "UnorderedList", "OrderedList", "TaskList");
