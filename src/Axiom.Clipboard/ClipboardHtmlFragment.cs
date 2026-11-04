@@ -22,7 +22,8 @@ public static partial class ClipboardHtmlFragment
             if (!startMatch.Success || !endMatch.Success
                 || !int.TryParse(startMatch.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out start)
                 || !int.TryParse(endMatch.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out end)
-                || start > end || end > length)
+                || start < Math.Max(startMatch.Index + startMatch.Length, endMatch.Index + endMatch.Length)
+                || start >= end || end > length)
             {
                 throw new IOException("Clipboard HTML fragment boundaries are invalid.");
             }
