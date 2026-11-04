@@ -109,3 +109,5 @@ is handed off as synchronized UI behavior.
 
 `WorkbenchSpellingUnderline` draws host-supplied text ranges without knowing the dictionary or storing document state. Hosts clear and replace ranges as their own source revisions change.
 
+`WorkbenchSpellingFields` supplies the shared enable and personal-dictionary controls; each host validates and persists its own settings.
+
