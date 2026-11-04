@@ -107,3 +107,5 @@ is handed off as synchronized UI behavior.
 
 `WorkbenchCodeFenceTokens` maps host-provided fenced-code ranges and lexical tokens back to document offsets. `WorkbenchCodeColorizer` renders those tokens using the shared light/dark palette; language detection and tokenization remain host-owned.
 
+`WorkbenchSpellingUnderline` draws host-supplied text ranges without knowing the dictionary or storing document state. Hosts clear and replace ranges as their own source revisions change.
+
