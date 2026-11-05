@@ -46,4 +46,20 @@ public sealed class WorkbenchOperationProgressTests
         cancel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert.Equal(1, calls);
     }
+
+    [AvaloniaFact]
+    public void NarrowActivityWrapsWithoutLosingTheCancelAction()
+    {
+        var region = new WorkbenchOperationProgress();
+        region.CancelButton.Content = "Cancel search";
+        region.Show("Searching saved Markdown…", null, true);
+        var window = new Window { Width = 240, Height = 200, Content = region };
+        window.Show();
+        window.UpdateLayout();
+        var layout = Assert.IsType<WrapPanel>(region.Child);
+        Assert.True(region.CancelButton.IsVisible);
+        Assert.True(region.CancelButton.Bounds.Right <= layout.Bounds.Width);
+        Assert.True(region.Message.Bounds.Right <= layout.Bounds.Width);
+        window.Close();
+    }
 }

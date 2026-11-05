@@ -316,3 +316,6 @@ The red case fails on a missing destination asset, then focused real-store cover
 # Shared offline spelling
 
 ENH-332 shares the offline English dictionary and checking engine in Axiom.Spelling 0.1.0+3de5ee9 and shares underline, settings and suggestion-menu presentation in Axiom.Ui 0.37.3+081e0377f5d5. Hosts retain Markdown prose parsing, preference storage, document identity and edit policy. Markdown checks each tab asynchronously, cancels obsolete work and validates document version before presenting results; ignored words are scoped to the tab and personal words persist only after successful validation. Full preserves its existing session-ignore and settings behavior. The shared dictionary's licenses travel with the package.
+# Shared operation feedback
+
+ENH-333 uses shared operation message and progress controls while hosts retain control of operation lifetimes and cancellation. Markdown keeps failure details until dismissed even when later information arrives, and exposes a footer cancel action for its existing cancellable saved-file search. Full adopts the shared layout for its existing export and workspace-loading controls, preserving their command bindings and concurrent activity regions. Generic Markdown operations show indeterminate progress without a cancel action when no cancellation callback is available.

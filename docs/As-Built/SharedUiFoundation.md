@@ -344,3 +344,6 @@ ENH-326 adds Markdown image actions backed by bounded local image and bitmap sna
 # Shared offline spelling (ENH-332 / UI-057)
 
 Both editions consume Axiom.Spelling 0.1.0+3de5ee9 and Axiom.Ui 0.37.3+081e0377f5d5. The former owns offline English checking and packaged dictionary notices; the latter owns spelling underlines, settings fields and suggestion menus. Each host supplies prose ranges, personal words and safe edit callbacks. Markdown checks tabs independently with cancellation and version guards, preserves Undo for suggestions, and validates staged dictionary edits before applying them. Full retains its existing storage and ignore policy. Physical input, accessibility and exact-candidate acceptance remain separate checks.
+# Shared operation feedback (ENH-333 / UI-090)
+
+WorkbenchOperationMessage and WorkbenchOperationProgress provide common message, details, dismissal, progress and optional cancellation presentation. Hosts supply operation state and actions. Full retains its existing export and workspace-loading controls and command bindings; Markdown contributes an indeterminate activity for general operations and a separately cancellable activity for saved-file search. Markdown retains failure text until dismissal and restores later informational status afterwards. Exact-candidate physical and accessibility acceptance remains separate.

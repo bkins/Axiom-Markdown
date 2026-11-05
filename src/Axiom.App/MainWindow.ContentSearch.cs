@@ -79,6 +79,7 @@ public sealed partial class MainWindow
         var generation = _contentSearchGeneration;
         _contentSearchRunning = true;
         _contentSearch.Status.Text = "Searching saved Markdown…";
+        _searchOperationProgress.Show("Searching saved Markdown…", null, true);
         RefreshFeatureMenus();
         try
         {
@@ -99,7 +100,11 @@ public sealed partial class MainWindow
         }
         finally
         {
-            if (generation == _contentSearchGeneration) _contentSearchRunning = false;
+            if (generation == _contentSearchGeneration)
+            {
+                _contentSearchRunning = false;
+                _searchOperationProgress.Hide();
+            }
             RefreshFeatureMenus();
         }
     }
@@ -119,6 +124,7 @@ public sealed partial class MainWindow
         _contentSearchCancellation = null;
         _contentSearchGeneration++;
         _contentSearchRunning = false;
+        _searchOperationProgress.Hide();
         _contentSearchResults.Clear();
     }
 

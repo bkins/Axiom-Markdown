@@ -120,7 +120,8 @@ public sealed partial class MainWindow
         _status.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
         _status.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;
         _buildIdentity.Text  = ApplicationBuildIdentity.FromAssembly(typeof(MainWindow).Assembly).InformationalVersion;
-        _statusBar.Compose(_status, [_recoveryStatus], [_statistics], _buildIdentity);
+        InitializeOperationFeedback();
+        _statusBar.Compose(_operationMessage, [_recoveryStatus], [_statistics], _buildIdentity, [_operationProgress, _searchOperationProgress]);
         AutomationProperties.SetName(_statistics, "Source words and caret position");
         AutomationProperties.SetName(_buildIdentity, "Application version");
     }

@@ -67,10 +67,24 @@ public sealed partial class MainWindow
         _contentSearch.Query.Text = "needle";
         var canceled = RunContentSearchAsync();
         var cancelEnabled = _contentSearch.CancelButton.IsEnabled;
-        _contentSearch.CancelButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        var footerCancelVisible = _searchOperationProgress.IsVisible && _searchOperationProgress.CancelButton.IsVisible;
+        _searchOperationProgress.CancelButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await canceled;
         checks["SharedCancelStopsPublicationAndRetainsTheQuery"] = cancelEnabled && !_contentSearchRunning && _contentSearchResults.Count == 0
             && _contentSearch.Query.Text == "needle" && _contentSearch.Status.Text!.StartsWith("Search canceled", StringComparison.Ordinal);
+        checks["FooterCancellationIsBackedAndHidesAfterCancellation"] = footerCancelVisible && !_searchOperationProgress.IsVisible;
+        ShowOperationFailure("An operation failed");
+        _status.Text = "Later information";
+        checks["FooterFailureSurvivesLaterStatusMessages"] = _status.Text == "An operation failed"
+            && _operationDetails.IsVisible && _dismissOperationFailure.IsVisible;
+        _operationDetails.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        var failureDetails = await WaitForLinkDialogForReviewAsync<ChoiceDialog>(window => window.Title == "Operation details");
+        checks["FooterDetailsShowsTheRetainedFailure"] = failureDetails.GetLogicalDescendants().OfType<TextBlock>()
+            .Any(text => text.Text == "An operation failed");
+        ClickLinkChoiceForReview(failureDetails, "Close");
+        _dismissOperationFailure.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        checks["DismissingFailureRestoresLaterInformation"] = _status.Text == "Later information"
+            && !_operationDetails.IsVisible && !_dismissOperationFailure.IsVisible;
         var older = RunContentSearchAsync();
         _contentSearch.Query.Text = "supersession-only";
         var newer = RunContentSearchAsync();

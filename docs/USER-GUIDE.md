@@ -98,6 +98,8 @@ Spelling checks English prose locally and underlines unrecognized words; code bl
 
 Development shared UI: both editions use the same System/Light/Dark palette and status layout. The bottom bar retains operation messages, recovery state, source statistics and exact version; Full Axiom also contributes its existing progress and document-details controls.
 
+The bottom bar shows work in progress. When a saved-file search is running, its Cancel search control stops that search and retains the query. If an operation fails, the message stays visible while other status messages arrive; choose Details to read it or Dismiss to clear the message. Dismissing a message does not repair the underlying problem.
+
 
 Development shared commands: the Format menu and editor context menu expose bold, italic, strikethrough, inline code, links, paragraphs, headings 1–3, bullet/number/task lists, fenced code, tables, horizontal rules, callouts and hard line breaks. Changes use the current unsaved buffer and support Undo. Unavailable commands explain their reason; an old folder context cannot apply its action to another folder. Markdown also exposes Cut/Copy/Paste/Select all and Refresh folder through the common command binding.
 

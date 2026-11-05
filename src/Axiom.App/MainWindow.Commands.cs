@@ -284,6 +284,7 @@ public sealed partial class MainWindow
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _activeOperation = completion.Task;
         _busy = true;
+        _operationProgress.Show("Working…", null, false);
         try
         {
             RefreshFeatureMenus();
@@ -295,7 +296,7 @@ public sealed partial class MainWindow
         }
         catch (Exception error)
         {
-            _status.Text = error.Message;
+            ShowOperationFailure(error.Message);
             await ChoiceDialog.ShowAsync(this
                                        , "Operation not completed"
                                        , error.Message
@@ -303,6 +304,7 @@ public sealed partial class MainWindow
         }
         finally
         {
+            _operationProgress.Hide();
             _busy = false;
             completion.TrySetResult();
             RefreshFeatureMenus();
