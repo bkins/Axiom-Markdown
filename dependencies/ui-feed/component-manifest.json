@@ -1,14 +1,14 @@
 {
-  "package": "Axiom.Ui.0.40.0.nupkg",
-  "version": "0.40.0",
-  "informationalVersion": "0.40.0+d3dae422a69e",
+  "package": "Axiom.Ui.0.41.0.nupkg",
+  "version": "0.41.0",
+  "informationalVersion": "0.41.0+53d74ba85ea3",
   "sourceRepository": "https://github.com/bkins/Axiom-Markdown",
-  "sourceCommit": "d3dae422a69ecbcb7358e447aae419db1a03328f",
-  "sha256": "13A8A774593A006B88A3DA2309183228A45568D19E1F87C0053AB304B5B18711",
+  "sourceCommit": "53d74ba85ea357fbea59e274da9815229cbb042c",
+  "sha256": "1CF775D5CA619DD10F78FB22B95FEAA26F2B4E0033EF5F0A20A71585B48C4D3D",
   "files": [
     {
       "path": "src/Axiom.Ui/Axiom.Ui.csproj",
-      "sha256": "B71772559AB64DD1F27E7B4251BCD38E7F3A5E0D5428526F1EDA1935C26B5EFB"
+      "sha256": "74B3FF14607FB2231DE2EA4BC489F88A899D3874585D7D47021B865D6805E4B6"
     },
     {
       "path": "src/Axiom.Ui/IWorkbenchCommandSource.cs",
@@ -277,6 +277,10 @@
     {
       "path": "src/Axiom.Ui/WorkbenchPreviewScrollSnapshot.cs",
       "sha256": "DB5EB699B83BE9DC8E435B24F3D9437C4FBAA621816C5B5FFC3A925F9529F9AE"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPreviewTaskRequest.cs",
+      "sha256": "7C238220B5A43BB4D2D515F090772C0181B02C6FA4EC3F9AFB1AC78883DC89FA"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchPreviewValues.cs",

@@ -325,3 +325,6 @@ ENH-334 shares the progress and staged update-settings windows while each editio
 # Shared find and replace
 
 ENH-335 uses WorkbenchFindReplaceWindow with a captured editor document, version and host context. Find reports no match and wrapping; replacements stay in the current unsaved buffer and Replace all is one Undo action. A changed document or host context invalidates the dialog. Full additionally rejects replacements that change its canonical document identity or protected rectangular selection; Markdown retains its own tab and draft checks.
+# Shared preview task requests
+
+ENH-336 centralizes task-link parsing in WorkbenchPreviewTaskRequest. Both hosts require the expected render token, exact toggle host, valid checked state and offset, with no query or fragment; host parsers still confirm the rendered source and task marker before editing. Markdown invalidates the old token immediately after a successful edit, as Full already did. The edit remains in the current buffer and supports Undo.

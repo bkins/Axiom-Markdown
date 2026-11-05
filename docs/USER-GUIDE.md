@@ -10,6 +10,8 @@ Each document has its own editor, Undo history, cursor, view mode and unsaved ma
 
 Ctrl+H also opens find/replace from the editor. Find next searches the current buffer without regard to case, wraps at the end and reports when there is no match. Replace changes a selected match; Replace all is one Undo step. Close leaves the buffer as it is. If the document changes outside the open dialog, close and reopen it before using it again.
 
+In Preview, click a task checkbox or focus it and press Enter or Space to change its marker in the current unsaved buffer. Undo restores the previous marker. An outdated preview cannot apply a task change; wait for the preview to refresh.
+
 Use Format for headings, bold, italic, lists, links, tables, code and hard breaks; Ctrl+B and Ctrl+I format the selection. View controls font size, word wrap and System/Light/Dark appearance. Those presentation preferences persist locally.
 
 Draft recovery protects unsaved buffers in local SQLite without saving document files. On the next launch, choose Recover, Discard draft or Keep for later. Closing the recovery prompt keeps the draft. Recovery is not an independent backup of saved files.

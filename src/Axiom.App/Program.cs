@@ -19,6 +19,7 @@ internal static class Program
     internal static string? SymbolProbeRoot { get; private set; }
     internal static string? PreviewSettingsProbeRoot { get; private set; }
     internal static string? PreviewLocationProbeRoot { get; private set; }
+    internal static string? PreviewTaskProbeRoot { get; private set; }
     internal static string? ScrollSyncProbeRoot { get; private set; }
     internal static string? LocationHistoryProbeRoot { get; private set; }
     internal static string? LocalLinksProbeRoot { get; private set; }
@@ -40,6 +41,12 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--preview-task-probe")
+        {
+            PreviewTaskProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(PreviewTaskProbeRoot)) throw new IOException("Choose a fresh preview-task evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(PreviewTaskProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--clipboard-read-probe")
         {
             ClipboardReadProbeRoot = Path.GetFullPath(args[1]);

@@ -154,6 +154,11 @@ public sealed partial class MainWindow
             Dispatcher.UIThread.Post(async () => await ScrollSyncReviewProbe.RunAsync(this, scrollSyncProbe));
             return;
         }
+        if (Program.PreviewTaskProbeRoot is { } previewTaskProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await PreviewTaskReviewProbe.RunAsync(this, previewTaskProbe));
+            return;
+        }
         if (Program.PreviewLocationProbeRoot is { } previewLocationProbe)
         {
             Dispatcher.UIThread.Post(async () => await PreviewLocationReviewProbe.RunAsync(this, previewLocationProbe));

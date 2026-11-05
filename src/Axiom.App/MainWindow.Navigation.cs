@@ -63,6 +63,17 @@ public sealed partial class MainWindow
 
         if (uri.Scheme.StartsWith("axiom-", StringComparison.Ordinal))
         {
+            if (uri.Scheme == "axiom-task")
+            {
+                if (!_closing && !tab.Editor.IsReadOnly
+                    && WorkbenchPreviewTaskRequest.TryParse(uri, tab.Token, out var offset, out var wasChecked)
+                    && PreviewTaskToggle.TryToggle(structure, tab.Session.Text, offset, wasChecked, out var replacement))
+                {
+                    tab.Token = Guid.NewGuid().ToString("N");
+                    tab.Editor.Document.Replace(offset, 1, replacement.ToString());
+                }
+                return;
+            }
             var parts = uri.AbsolutePath.Trim('/').Split('/');
             if (parts.Length < 2 || parts[0] != tab.Token || structure.SourceText != tab.Session.Text)
             {
@@ -90,16 +101,6 @@ public sealed partial class MainWindow
                 }
 
                 tab.Editor.Focus();
-                return;
-            }
-
-            if (uri.Scheme == "axiom-task" && parts.Length == 3 && PreviewTaskToggle.TryToggle(structure
-                                                                                             , tab.Session.Text
-                                                                                             , number
-                                                                                             , parts[2] == "1"
-                                                                                             , out var replacement))
-            {
-                tab.Editor.Document.Replace(number, 1, replacement.ToString());
                 return;
             }
 

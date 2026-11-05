@@ -353,3 +353,6 @@ WorkbenchUpdateProgressWindow and WorkbenchUpdateSettingsWindow provide immediat
 # Shared find and replace (ENH-335 / UI-049)
 
 WorkbenchFindReplaceWindow shares the dialog, case-insensitive selection, wrap feedback and replacement behavior across editions. Hosts provide active-document guards; Full also validates its canonical identity and rectangular selection before mutation. Both expose the shared action through editor commands, with Ctrl+F and Ctrl+H routed for the editor. Changed-document dialogs refuse further edits; one Undo restores Replace all.
+# Shared preview task requests (ENH-336 / UI-065)
+
+WorkbenchPreviewTaskRequest validates the common task-link scheme, host, token, offset and checked state. Each edition retains its own parsed structure, current-source guard and editor mutation policy. Full and Markdown reject replayed or malformed links; successful changes remain unsaved and can be undone. The separate ENH-337 tracks intermittent Markdown preview-at-caret positioning evidence.
