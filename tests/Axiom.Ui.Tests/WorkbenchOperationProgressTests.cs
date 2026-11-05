@@ -1,5 +1,6 @@
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
+using Avalonia.Controls;
 using Xunit;
 
 namespace Axiom.Ui.Tests;
@@ -25,5 +26,24 @@ public sealed class WorkbenchOperationProgressTests
         Assert.Equal(1, calls);
         progress.Hide();
         Assert.False(progress.IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void ComposeAdoptsHostControlsAndRetainsTheirActions()
+    {
+        var progress = new ProgressBar();
+        var message = new TextBlock { Text = "Host progress" };
+        var cancel = new Button { Content = "Cancel host operation" };
+        var formerParent = new StackPanel { Children = { progress, message, cancel } };
+        var calls = 0;
+        cancel.Click += (_, _) => calls++;
+        var region = new WorkbenchOperationProgress();
+        region.Compose(progress, message, cancel);
+        Assert.Empty(formerParent.Children);
+        Assert.Same(progress, region.Progress);
+        Assert.Same(message, region.Message);
+        Assert.Same(cancel, region.CancelButton);
+        cancel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(1, calls);
     }
 }
