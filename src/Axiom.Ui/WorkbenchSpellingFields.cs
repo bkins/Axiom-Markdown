@@ -28,6 +28,9 @@ public sealed class WorkbenchSpellingFields : StackPanel
         Children.Add(PersonalWordsField);
     }
 
-    public string ReadPersonalDictionary() => string.Join('\n', (PersonalWordsField.Text ?? "").Replace("\r", "", StringComparison.Ordinal)
-        .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase));
+    public string ReadPersonalDictionary()
+    {
+        return string.Join('\n', (PersonalWordsField.Text ?? "").Replace("\r", "", StringComparison.Ordinal)
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase));
+    }
 }
