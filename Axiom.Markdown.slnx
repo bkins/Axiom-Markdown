@@ -5,10 +5,12 @@
     <Project Path="src/Axiom.App/Axiom.App.csproj" />
     <Project Path="src/Axiom.Ui/Axiom.Ui.csproj" />
     <Project Path="src/Axiom.Spelling/Axiom.Spelling.csproj" />
+    <Project Path="src/Axiom.Templates/Axiom.Templates.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Axiom.Markdown.Tests/Axiom.Markdown.Tests.csproj" />
     <Project Path="tests/Axiom.Ui.Tests/Axiom.Ui.Tests.csproj" />
     <Project Path="tests/Axiom.Spelling.Tests/Axiom.Spelling.Tests.csproj" />
+    <Project Path="tests/Axiom.Templates.Tests/Axiom.Templates.Tests.csproj" />
   </Folder>
 </Solution>
