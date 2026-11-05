@@ -90,9 +90,11 @@ Markdown offers New, Open, Save, Reading mode and Settings. The main menu stays 
 
 ### Appearance and editor settings
 
-The development build uses the same settings dialog and common appearance controls as full Axiom. Open View → Editor and appearance settings for theme, Quiet/Rounded menu style, font size, wrapping and compact/system title bar. Markdown also offers its file-navigator and outline options. Full Axiom's additional editor, dictionary, discovery and Help controls are not shown here.
+The development build uses the same settings dialog and common appearance controls as full Axiom. Open View → Editor and appearance settings for theme, Quiet/Rounded menu style, font size, wrapping, compact/system title bar and offline spelling. Markdown also offers its file-navigator and outline options. Edition-specific controls appear when their functionality is available.
 
 Apply saves the selections. Cancel, Escape and closing the settings window discard unapplied changes. Theme choices take effect after Apply. If you open Customize toolbar inside Settings, applying that smaller dialog updates only the draft: you must also Apply the parent Settings window to save it. Cancelling the parent discards those nested edits. The existing Markdown font-size range remains 10–32; the full edition retains 8–40.
+
+Spelling checks English prose locally and underlines unrecognized words; code blocks and web addresses are excluded. Right-click a marked word for suggestions, Ignore for the current tab, or Add to dictionary for future sessions. In settings, turn checking on or off and edit personal words one per line. Apply saves the dictionary; Cancel leaves it unchanged. Spelling suggestions edit the current buffer and can be undone.
 
 Development shared UI: both editions use the same System/Light/Dark palette and status layout. The bottom bar retains operation messages, recovery state, source statistics and exact version; Full Axiom also contributes its existing progress and document-details controls.
 

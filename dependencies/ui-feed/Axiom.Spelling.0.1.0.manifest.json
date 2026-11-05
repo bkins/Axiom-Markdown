@@ -1,0 +1,41 @@
+{
+  "package": "Axiom.Spelling.0.1.0.nupkg",
+  "version": "0.1.0",
+  "informationalVersion": "0.1.0+3de5ee9",
+  "sourceCommit": "3de5ee94029e1987e9f85694e21eeba7ceda3862",
+  "sha256": "EB964005D39D4BF8D3BB2E5EAC53D2AB7EE8069B1C67A97C23154B4E59374E1B",
+  "files": [
+    {
+      "path": "src/Axiom.Spelling/Assets/Spellcheck/DICTIONARY-LICENSE.txt",
+      "sha256": "2A7E8D8AE9E8FACC84818546AE2A8D83AEC5E9C80A675FF789ACD1C338B53B3D"
+    },
+    {
+      "path": "src/Axiom.Spelling/Assets/Spellcheck/en.aff",
+      "sha256": "8AE1F19D4840D957728AD90555D5A8DFF6CC5C046279C95FF0C00FC0A0136C7B"
+    },
+    {
+      "path": "src/Axiom.Spelling/Assets/Spellcheck/en.dic",
+      "sha256": "F0B1A234BD178BDD01875B2A392A9647F888B8FE879F79C52AAE62C2759B3647"
+    },
+    {
+      "path": "src/Axiom.Spelling/Assets/Spellcheck/HUNSPELL-LICENSE.txt",
+      "sha256": "F25E0F8A8B9D551C3D5EAD234EFB2C89E2F24A0943C4E919173C89E7D4BE9A23"
+    },
+    {
+      "path": "src/Axiom.Spelling/Assets/Spellcheck/package-lock.json",
+      "sha256": "90B31701AC951FAEFE54E0571C4B4FF8EBFB7F23D93644559A6A2086F0BA47E6"
+    },
+    {
+      "path": "src/Axiom.Spelling/Axiom.Spelling.csproj",
+      "sha256": "428B88699ED1292938395877D6D2C799903A6C6EC398D41B5D0B7946A6BC5265"
+    },
+    {
+      "path": "src/Axiom.Spelling/EnglishSpellingService.cs",
+      "sha256": "61269C7084984446843A6A51CC164FD94566522E0AA10846DB77B5167E5C79A6"
+    },
+    {
+      "path": "src/Axiom.Spelling/SpellingIssue.cs",
+      "sha256": "8BDB7B68789D0242BE56252A569C6F4A2566459F7F9C7AEE1F3CA2ACABB27686"
+    }
+  ]
+}

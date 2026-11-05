@@ -79,7 +79,9 @@ public sealed partial class MainWindow
         var tab = Documents.FirstOrDefault(candidate => ReferenceEquals(candidate.Editor, editor));
         var session = new WorkbenchEditorContextSession(editor, () => tab is not null && ReferenceEquals(Current, tab)
             && _items.Contains(tab) && !_closing, () => !_busy);
-        return WorkbenchEditorContextMenu.Create(_sharedCommands, session);
+        var menu = WorkbenchEditorContextMenu.Create(_sharedCommands, session);
+        if (tab is not null) AddSpellingMenu(menu, tab);
+        return menu;
     }
 
     private static TreeViewItem? ExplorerItem(object? source)

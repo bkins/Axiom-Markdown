@@ -23,6 +23,10 @@ internal sealed class EditorTab(DocumentSession session
     internal DocumentSession Session { get; } = session;
     internal TextEditor Editor { get; } = editor;
     internal WorkbenchCodeColorizer CodeColorizer { get; } = new();
+    internal WorkbenchSpellingUnderline SpellingUnderline { get; } = new();
+    internal IReadOnlyList<Axiom.Spelling.SpellingIssue> SpellingIssues { get; set; } = [];
+    internal HashSet<string> IgnoredSpelling { get; } = new(StringComparer.OrdinalIgnoreCase);
+    internal CancellationTokenSource? SpellingCancellation { get; set; }
     internal WorkbenchTabHeader Header { get; set; } = null!;
     internal string Token { get; set; } = Guid.NewGuid().ToString("N");
     internal Dictionary<string, string> RemoteImages { get; } = new(StringComparer.Ordinal);

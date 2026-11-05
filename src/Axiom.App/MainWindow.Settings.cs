@@ -37,6 +37,7 @@ public sealed partial class MainWindow
             ApplyEditorColors(tab.Editor);
             tab.CodeColorizer.Dark = palette.IsDark;
             tab.Editor.TextArea.TextView.Redraw();
+            ScheduleSpelling(tab);
         }
 
         if (save)

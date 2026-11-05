@@ -23,4 +23,9 @@ public sealed record MarkdownPreferences(AppearancePreference Appearance = Appea
     public bool ShowPreviewNavigation { get; init; } = true;
     public bool ShowPreviewLineNumbers { get; init; }
     public bool PreserveLineBreaks { get; init; } = true;
+    public bool SpellCheck { get; init; } = true;
+    public string PersonalDictionary { get; init; } = string.Empty;
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string[] PersonalWords => PersonalDictionary.Split('\n', StringSplitOptions.RemoveEmptyEntries);
 }

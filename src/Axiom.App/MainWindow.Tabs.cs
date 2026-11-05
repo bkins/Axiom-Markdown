@@ -53,6 +53,7 @@ public sealed partial class MainWindow
         var tab = new EditorTab(session, editor);
         tab.CodeColorizer.Dark = WorkbenchAppearance.Resolve(_appearance.ToString(), ActualThemeVariant).IsDark;
         editor.TextArea.TextView.LineTransformers.Add(tab.CodeColorizer);
+        editor.TextArea.TextView.BackgroundRenderers.Add(tab.SpellingUnderline);
         tab.Header = new WorkbenchTabHeader { Tag = tab };
         tab.Header.CloseRequested += async (_, _) => await RunAsync(() => CloseTabAsync(tab));
         tab.Header.ContextRequested += (_, eventArgs) =>
@@ -66,6 +67,7 @@ public sealed partial class MainWindow
             session.UpdateText(editor.Text);
             tab.CodeColorizer.Update([]);
             editor.TextArea.TextView.Redraw();
+            ScheduleSpelling(tab);
             RefreshHeader(tab);
             RefreshDocumentChrome();
             if (ReferenceEquals(Current, tab))
@@ -78,6 +80,7 @@ public sealed partial class MainWindow
         WireAuthoringInput(tab);
         _previewScrollSynchronization.Attach(editor);
         _items.Add(tab);
+        ScheduleSpelling(tab);
         ApplyRememberedTabOrder();
         _tabs.SelectedItem = tab;
         RefreshHeader(tab);
@@ -128,6 +131,8 @@ public sealed partial class MainWindow
 
         _tabHistory.Cancel();
         _previewScrollSynchronization.Detach(tab.Editor);
+        tab.SpellingCancellation?.Cancel();
+        tab.SpellingCancellation?.Dispose();
         _items.Remove(tab);
         await _state.DeleteDraftAsync(tab.Session.DraftKey);
         if (_items.Count == 0)

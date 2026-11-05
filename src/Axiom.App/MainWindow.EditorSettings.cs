@@ -21,9 +21,12 @@ public sealed partial class MainWindow
         window.ConfigureEditor(new WorkbenchEditorValues(current.HighlightCurrentLine, current.ShowNonPrintingCharacters, current.TabWidth));
         window.ConfigurePreview(new WorkbenchPreviewValues(current.ShowPreviewNavigation, current.ShowPreviewLineNumbers, current.PreserveLineBreaks));
         window.ConfigureDensity(current.CompactWorkbench);
+        var spelling = new WorkbenchSpellingFields(current.SpellCheck, current.PersonalDictionary);
+        window.Body.Children.Add(spelling);
         var defaults = new MarkdownPreferences();
         window.ConfigureEditorReset((decimal)defaults.FontSize, defaults.WordWrap
                                   , new WorkbenchEditorValues(defaults.HighlightCurrentLine, defaults.ShowNonPrintingCharacters, defaults.TabWidth)
+                                  , resetHostEditor: () => spelling.EnabledField.IsChecked = defaults.SpellCheck
                                   , previewValues: new WorkbenchPreviewValues(defaults.ShowPreviewNavigation, defaults.ShowPreviewLineNumbers, defaults.PreserveLineBreaks));
         window.ApplyButton.IsDefault = true;
         window.AddHelp(() => _ = ShowHelpAsync("settings", window));
@@ -38,7 +41,7 @@ public sealed partial class MainWindow
         {
             var editor = window.EditorFields!.Read();
             var preview = window.PreviewFields!.Read();
-            return current with
+            var choice = current with
                    {
                        Appearance                = Enum.Parse<AppearancePreference>(values.Theme)
                      , MenuStyle                 = Enum.Parse<MenuStyle>(values.MenuStyle)
@@ -56,7 +59,11 @@ public sealed partial class MainWindow
                      , ShowOutline               = outline.IsChecked == true
                      , ToolbarCommands           = window.ToolbarSettings!.Commands
                      , ToolbarOnSide             = window.ToolbarSettings.Placement == WorkbenchToolbarPlacement.Side
+                     , SpellCheck                = spelling.EnabledField.IsChecked == true
+                     , PersonalDictionary        = spelling.ReadPersonalDictionary()
                    };
+            EditorPreferencesStore.ValidateDictionary(choice);
+            return choice;
         };
         var choice = await window.ShowDialog<MarkdownPreferences?>(this);
         if (choice is not null)
