@@ -75,7 +75,7 @@ public sealed partial class MainWindow : Window
     private readonly DispatcherTimer _protectTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromHours(6) };
     private readonly CancellationTokenSource _lifetime = new();
-    private readonly AutomaticUpdateService _updates = new(preferences => new VelopackUpdateClient(preferences));
+    private AutomaticUpdateService _updates = new(preferences => new VelopackUpdateClient(preferences));
     private readonly List<(Window Window, GitTerminalView View)> _terminals = [];
     private readonly List<(Window Window, WorkspaceGitView View)> _gitWindows = [];
     private readonly Queue<string?> _externalRequests = new();

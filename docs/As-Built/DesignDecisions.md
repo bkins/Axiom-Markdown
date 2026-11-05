@@ -319,3 +319,6 @@ ENH-332 shares the offline English dictionary and checking engine in Axiom.Spell
 # Shared operation feedback
 
 ENH-333 uses shared operation message and progress controls while hosts retain control of operation lifetimes and cancellation. Markdown keeps failure details until dismissed even when later information arrives, and exposes a footer cancel action for its existing cancellable saved-file search. Full adopts the shared layout for its existing export and workspace-loading controls, preserving their command bindings and concurrent activity regions. Generic Markdown operations show indeterminate progress without a cancel action when no cancellation callback is available.
+# Shared update presentation
+
+ENH-334 shares the progress and staged update-settings windows while each edition retains its own updater, installed identity, feed, policy and restart safeguards. Markdown now loads and saves its existing edition-local automatic-check and channel preferences, applies the current preferences when restarting, and prevents a canceled late result from becoming ready. Full retains its own updater and preference store. Portable builds and installed-update acceptance remain distinct.

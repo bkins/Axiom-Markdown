@@ -141,6 +141,9 @@ public sealed partial class MainWindow
         Item(tools, "application.checkUpdate", "Check for updates…"
            , () => CheckUpdatesAsync(true)
            , OptionalFeature.Updates);
+        Item(tools, "application.updateSettings", "Update settings…"
+           , ConfigureUpdatesAsync
+           , OptionalFeature.Updates);
         Item(tools, "application.applyUpdate", "Restart to apply downloaded update…"
            , ApplyUpdateAsync
            , OptionalFeature.Updates);

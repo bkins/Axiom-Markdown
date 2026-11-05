@@ -14,6 +14,7 @@ internal static class AuthoringReviewProbe
                              ["CodeColorTimerWorksWithoutPreview"] = await window.VerifyCodeColorTimerWithoutPreviewAsync()
                          };
             foreach (var check in await window.VerifySpellingForReviewAsync()) checks.Add(check.Key, check.Value);
+            foreach (var check in await window.VerifyUpdateSettingsForReviewAsync()) checks.Add(check.Key, check.Value);
             await File.WriteAllTextAsync(Path.Combine(root, "result.json"), JsonSerializer.Serialize(new
             {
                 Checks = checks
