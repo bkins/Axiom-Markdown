@@ -1,14 +1,14 @@
 {
-  "package": "Axiom.Ui.0.41.0.nupkg",
-  "version": "0.41.0",
-  "informationalVersion": "0.41.0+53d74ba85ea3",
+  "package": "Axiom.Ui.0.42.0.nupkg",
+  "version": "0.42.0",
+  "informationalVersion": "0.42.0+e487c3dee7dc",
   "sourceRepository": "https://github.com/bkins/Axiom-Markdown",
-  "sourceCommit": "53d74ba85ea357fbea59e274da9815229cbb042c",
-  "sha256": "1CF775D5CA619DD10F78FB22B95FEAA26F2B4E0033EF5F0A20A71585B48C4D3D",
+  "sourceCommit": "e487c3dee7dc35074c6333b038b3a820a25f3050",
+  "sha256": "0AEDDDC69401622F12D713629B9685E4C43A6F0A066346A600264243C3C4EDB5",
   "files": [
     {
       "path": "src/Axiom.Ui/Axiom.Ui.csproj",
-      "sha256": "74B3FF14607FB2231DE2EA4BC489F88A899D3874585D7D47021B865D6805E4B6"
+      "sha256": "DFF0D7B1294B20C0BF25D8D1EE4F9127366F109831FD76592DB19F360F653E08"
     },
     {
       "path": "src/Axiom.Ui/IWorkbenchCommandSource.cs",
@@ -205,6 +205,14 @@
     {
       "path": "src/Axiom.Ui/WorkbenchImagePicker.cs",
       "sha256": "CD08CB381C2A9332F39DECE410247BF293568DD1C6037BA84EBCC93928271AB9"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchImportPreviewWindow.cs",
+      "sha256": "D71492F6D90A3EEABB750582C8514E69B2D48B9D57F847B7CA27F97103ED317E"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchImportProgressWindow.cs",
+      "sha256": "44A1ED397034255DBB2E570014D7DB06D2D46C8F4206F3DD9AF2416BD4E37A5F"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchLocationHistory.cs",

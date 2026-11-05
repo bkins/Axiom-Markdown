@@ -356,3 +356,6 @@ WorkbenchFindReplaceWindow shares the dialog, case-insensitive selection, wrap f
 # Shared preview task requests (ENH-336 / UI-065)
 
 WorkbenchPreviewTaskRequest validates the common task-link scheme, host, token, offset and checked state. Each edition retains its own parsed structure, current-source guard and editor mutation policy. Full and Markdown reject replayed or malformed links; successful changes remain unsaved and can be undone. The separate ENH-337 tracks intermittent Markdown preview-at-caret positioning evidence.
+# Shared HTML and DOCX import presentation (ENH-338 / UI-080)
+
+WorkbenchImportProgressWindow and WorkbenchImportPreviewWindow share progress, cancel, warning review and the bounded read-only preview. Conversion and policy remain host-owned. Both editions preserve source files and create an unsaved result only after review; Markdown protects the draft before adding its tab. The full converted text, including supported image snapshots, remains available beyond the preview limit. PDF and OCR remain deferred.

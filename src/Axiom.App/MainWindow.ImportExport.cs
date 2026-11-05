@@ -35,6 +35,12 @@ public sealed partial class MainWindow
             return;
         }
 
+        await ImportPathAsync(path);
+    }
+
+    private async Task ImportPathAsync(string path)
+    {
+        FeatureAccess.Require(OptionalFeature.Import);
         var result = await DocumentImportProgressWindow.RunAsync(this, path, _lifetime.Token);
         if (result is null || !await new DocumentImportPreviewWindow(result).ShowDialog<bool>(this))
         {
@@ -44,8 +50,9 @@ public sealed partial class MainWindow
         FeatureAccess.Require(OptionalFeature.Import);
         var session = _documents.NewDocument();
         session.UpdateText(result.Markdown);
-        AddTab(session);
         await _documents.ProtectAsync(session);
+        FeatureAccess.Require(OptionalFeature.Import);
+        AddTab(session);
         _status.Text = "Imported into a new unsaved document. " + string.Join(" ", result.Warnings);
     }
 

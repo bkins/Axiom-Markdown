@@ -328,3 +328,6 @@ ENH-335 uses WorkbenchFindReplaceWindow with a captured editor document, version
 # Shared preview task requests
 
 ENH-336 centralizes task-link parsing in WorkbenchPreviewTaskRequest. Both hosts require the expected render token, exact toggle host, valid checked state and offset, with no query or fragment; host parsers still confirm the rendered source and task marker before editing. Markdown invalidates the old token immediately after a successful edit, as Full already did. The edit remains in the current buffer and supports Undo.
+# Shared document import presentation
+
+ENH-338 shares conversion-progress cancellation and bounded read-only Markdown/warning review in Axiom.Ui. Hosts supply their own HTML/DOCX converter, feature policy and document state. Markdown protects an accepted converted draft before adding its tab and rechecks import policy before publishing it; Full retains its existing protection and session safeguards. The shared preview truncates display only and opening uses the complete converted text. PDF/OCR remains deferred.
