@@ -350,3 +350,6 @@ WorkbenchOperationMessage and WorkbenchOperationProgress provide common message,
 # Shared update presentation (ENH-334 / UI-088)
 
 WorkbenchUpdateProgressWindow and WorkbenchUpdateSettingsWindow provide immediate progress, backed cancellation and staged channel/automatic-check choices. The hosts supply all update operations and persist their own preferences; Markdown uses its existing Axiom-Markdown feed, while Full uses its own feed. Markdown guards late progress and canceled results and rechecks current preferences before applying. Update-enabled installed candidates, Security review and human acceptance remain separate.
+# Shared find and replace (ENH-335 / UI-049)
+
+WorkbenchFindReplaceWindow shares the dialog, case-insensitive selection, wrap feedback and replacement behavior across editions. Hosts provide active-document guards; Full also validates its canonical identity and rectangular selection before mutation. Both expose the shared action through editor commands, with Ctrl+F and Ctrl+H routed for the editor. Changed-document dialogs refuse further edits; one Undo restores Replace all.

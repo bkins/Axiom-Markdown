@@ -322,3 +322,6 @@ ENH-333 uses shared operation message and progress controls while hosts retain c
 # Shared update presentation
 
 ENH-334 shares the progress and staged update-settings windows while each edition retains its own updater, installed identity, feed, policy and restart safeguards. Markdown now loads and saves its existing edition-local automatic-check and channel preferences, applies the current preferences when restarting, and prevents a canceled late result from becoming ready. Full retains its own updater and preference store. Portable builds and installed-update acceptance remain distinct.
+# Shared find and replace
+
+ENH-335 uses WorkbenchFindReplaceWindow with a captured editor document, version and host context. Find reports no match and wrapping; replacements stay in the current unsaved buffer and Replace all is one Undo action. A changed document or host context invalidates the dialog. Full additionally rejects replacements that change its canonical document identity or protected rectangular selection; Markdown retains its own tab and draft checks.

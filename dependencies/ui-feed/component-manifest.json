@@ -1,14 +1,14 @@
 {
-  "package": "Axiom.Ui.0.39.0.nupkg",
-  "version": "0.39.0",
-  "informationalVersion": "0.39.0+6b173d2abff8",
+  "package": "Axiom.Ui.0.40.0.nupkg",
+  "version": "0.40.0",
+  "informationalVersion": "0.40.0+d3dae422a69e",
   "sourceRepository": "https://github.com/bkins/Axiom-Markdown",
-  "sourceCommit": "6b173d2abff8eaffe573169eacd1321a6f69e244",
-  "sha256": "FB2C624077623F473A393373B81729456A5DE65911A4EDD2F38DB12BD7B86941",
+  "sourceCommit": "d3dae422a69ecbcb7358e447aae419db1a03328f",
+  "sha256": "13A8A774593A006B88A3DA2309183228A45568D19E1F87C0053AB304B5B18711",
   "files": [
     {
       "path": "src/Axiom.Ui/Axiom.Ui.csproj",
-      "sha256": "209C3B3EF14EF7F3027B35239C88CD3EA20882B36E91A0D3A8C7A93FB4C615E8"
+      "sha256": "B71772559AB64DD1F27E7B4251BCD38E7F3A5E0D5428526F1EDA1935C26B5EFB"
     },
     {
       "path": "src/Axiom.Ui/IWorkbenchCommandSource.cs",
@@ -161,6 +161,10 @@
     {
       "path": "src/Axiom.Ui/WorkbenchFileTransferActions.cs",
       "sha256": "8C989D50CFF0F5B40C3FAEFFD5E4E1A306752797C237DE64A32CC9A033AB6278"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchFindReplaceWindow.cs",
+      "sha256": "A79B50716D20C55FA23C47381FD363C5D11F249A0308CDD9550AC6D85B179FEE"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchFrame.cs",

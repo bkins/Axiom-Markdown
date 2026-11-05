@@ -8,6 +8,8 @@ Launching another Markdown file with the same build/state forwards it into the r
 
 Each document has its own editor, Undo history, cursor, view mode and unsaved marker. Choose Split, Editor or Preview above the document. Ctrl+N creates a new document, Ctrl+S saves, Ctrl+Shift+S saves all, Ctrl+W closes the current tab, and Ctrl+F opens find/replace. Save As chooses another Markdown path. Closing unsaved work offers Save, Discard changes or Cancel.
 
+Ctrl+H also opens find/replace from the editor. Find next searches the current buffer without regard to case, wraps at the end and reports when there is no match. Replace changes a selected match; Replace all is one Undo step. Close leaves the buffer as it is. If the document changes outside the open dialog, close and reopen it before using it again.
+
 Use Format for headings, bold, italic, lists, links, tables, code and hard breaks; Ctrl+B and Ctrl+I format the selection. View controls font size, word wrap and System/Light/Dark appearance. Those presentation preferences persist locally.
 
 Draft recovery protects unsaved buffers in local SQLite without saving document files. On the next launch, choose Recover, Discard draft or Keep for later. Closing the recovery prompt keeps the draft. Recovery is not an independent backup of saved files.

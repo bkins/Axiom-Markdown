@@ -44,98 +44,13 @@ public sealed partial class MainWindow
 
     private async Task FindAsync()
     {
-        if (Current is not { } tab)
-        {
-            return;
-        }
-
-        var find = new TextBox { PlaceholderText = "Find text" };
-        var replace = new TextBox { PlaceholderText = "Replace with" };
-        var status = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        var next = new Button { Content = "Find next" };
-        var one = new Button { Content = "Replace" };
-        var all = new Button { Content = "Replace all" };
-        var window = new Window
-                     {
-                         Title                 = "Find and replace"
-                       , Width                 = 480
-                       , Height                = 255
-                       , WindowStartupLocation = WindowStartupLocation.CenterOwner
-                     };
-        void Next()
-        {
-            if (string.IsNullOrEmpty(find.Text))
-            {
-                return;
-            }
-
-            var text = tab.Editor.Text;
-            var start = Math.Min(text.Length, tab.Editor.SelectionStart + tab.Editor.SelectionLength);
-            var at = text.IndexOf(find.Text, start, StringComparison.OrdinalIgnoreCase);
-            if (at < 0)
-            {
-                at = text.IndexOf(find.Text, StringComparison.OrdinalIgnoreCase);
-            }
-
-            if (at < 0)
-            {
-                status.Text = "No match.";
-                return;
-            }
-
-            tab.Editor.Select(at, find.Text.Length);
-            tab.Editor.ScrollToLine(tab.Editor.Document.GetLineByOffset(at).LineNumber);
-            status.Text = "Match selected in editor.";
-        }
-
-        next.Click += (_, _) => Next();
-        one.Click += (_, _) =>
-        {
-            if (!string.IsNullOrEmpty(find.Text) && tab.Editor.SelectedText.Equals(find.Text
-                                                                                 , StringComparison.OrdinalIgnoreCase))
-            {
-                tab.Editor.Document.Replace(tab.Editor.SelectionStart
-                                          , tab.Editor.SelectionLength
-                                          , replace.Text ?? "");
-            }
-
-            Next();
-        };
-        all.Click += (_, _) =>
-        {
-            if (string.IsNullOrEmpty(find.Text))
-            {
-                return;
-            }
-
-            tab.Editor.Document.Replace(0
-                                      , tab.Editor.Document.TextLength
-                                      , tab.Editor.Text.Replace(find.Text
-                                                              , replace.Text ?? ""
-                                                              , StringComparison.OrdinalIgnoreCase));
-            status.Text = "All matches replaced; use Undo to restore.";
-        };
-        window.Content = new StackPanel
-                         {
-                             Margin   = new Thickness(15)
-                           , Spacing  = 10
-                           , Children =
-                             {
-                                 find
-                               , replace
-                               , new WrapPanel
-                                 {
-                                     Children =
-                                     {
-                                         next
-                                       , one
-                                       , all
-                                     }
-                                 }
-                               , status
-                             }
-                         };
+        if (Current is not { } tab) return;
+        var document = tab.Editor.Document;
+        var draftKey = tab.Session.DraftKey;
+        var window = new WorkbenchFindReplaceWindow(tab.Editor, () => !_closing && _items.Contains(tab)
+            && ReferenceEquals(Current, tab) && tab.Session.DraftKey == draftKey && ReferenceEquals(tab.Editor.Document, document));
         await window.ShowDialog(this);
+        if (ReferenceEquals(Current, tab)) tab.Editor.TextArea.Focus();
     }
 
     private async void OnKeyDown(object?      sender
@@ -208,6 +123,12 @@ public sealed partial class MainWindow
             }
         }
 
+        if (eventArgs.Key == Key.H && eventArgs.KeyModifiers == KeyModifiers.Control && Current?.Editor.IsKeyboardFocusWithin == true)
+        {
+            eventArgs.Handled = true;
+            await _sharedCommands.ExecuteAsync("editor.find");
+            return;
+        }
         var commandId = WorkbenchShortcutRouter.Find(_shortcutBindings, eventArgs);
         if (commandId is null || NativeShortcutIds.Contains(commandId) || commandId.StartsWith("editor.format.", StringComparison.Ordinal) && Current?.Editor.IsKeyboardFocusWithin != true)
         {

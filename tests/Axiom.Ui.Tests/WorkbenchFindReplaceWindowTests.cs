@@ -44,6 +44,21 @@ public sealed class WorkbenchFindReplaceWindowTests
     }
 
     [AvaloniaFact]
+    public void ReplaceChangesTheSelectedMatchAndSelectsTheNext()
+    {
+        var editor = new TextEditor { Text = "one Two one" };
+        var window = new WorkbenchFindReplaceWindow(editor, () => true);
+        window.FindField.Text = "one";
+        window.ReplaceField.Text = "three";
+        window.NextButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        window.ReplaceButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal("three Two one", editor.Text);
+        Assert.Equal("one", editor.SelectedText);
+        editor.Undo();
+        Assert.Equal("one Two one", editor.Text);
+    }
+
+    [AvaloniaFact]
     public void HostContextGuardBlocksReplacement()
     {
         var editor = new TextEditor { Text = "source" };
