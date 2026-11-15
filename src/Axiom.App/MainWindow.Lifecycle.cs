@@ -392,6 +392,7 @@ public sealed partial class MainWindow
         };
         AddHandler(KeyDownEvent, OnKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, OnContextMenuKeyUp, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        AddHandler(KeyUpEvent, OnMenuKeyUp, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, OnTabCycleKeyUp, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         Deactivated += async (_, _) =>
         {

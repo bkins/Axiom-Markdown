@@ -82,6 +82,7 @@ public sealed partial class MainWindow
         }
 
         var menu = WorkbenchMenu.Compose(_commandGroups);
+        _menuKeyboard = new WorkbenchMenuKeyboard(menu);
         menu.Opening += (_, _) => _sharedMenuBuilder.Refresh();
 
         _mainMenuButton = new Button
@@ -92,7 +93,7 @@ public sealed partial class MainWindow
         _mainMenuButton.Classes.Add("toolbar-icon");
         _mainMenuButton.Classes.Add("quiet-menu");
         AutomationProperties.SetName(_mainMenuButton, "Main menu: File Edit Format Tools View Help");
-        ToolTip.SetTip(_mainMenuButton, "Main menu — F10; Alt+F/E/M/T/V/H opens a section");
+        ToolTip.SetTip(_mainMenuButton, "Main menu — Alt or F10; Alt+F/E/M/T/V/H opens an available section");
         _menuButtons.Add(_mainMenuButton);
         commands.Children.Insert(0, _mainMenuButton);
         InitializeFileActionRow();
@@ -112,13 +113,16 @@ public sealed partial class MainWindow
         return _commandBar;
     }
 
-    private void OpenMainMenu(int section = -1)
+    private void OpenMainMenu(string? section = null)
     {
-        var title = section >= 0 && section < _commandGroups.Count
-            ? _commandGroups[section].Header?.ToString()?.Replace("_", "")
-            : null;
         ExitFocusedView();
-        WorkbenchMenu.Open(_mainMenuButton, title);
+        WorkbenchMenu.Open(_mainMenuButton, section);
+    }
+
+    private void FocusMainMenu()
+    {
+        ExitFocusedView();
+        _mainMenuButton.Focus(NavigationMethod.Tab);
     }
 
     private Button IconButton(string     name

@@ -53,9 +53,37 @@ public sealed partial class MainWindow
         if (ReferenceEquals(Current, tab)) tab.Editor.TextArea.Focus();
     }
 
+    private void OnMenuKeyUp(object?      sender
+                           , KeyEventArgs eventArgs)
+    {
+        if (_menuKeyboard?.HandleKeyUp(eventArgs) is not { FocusMenu: true })
+        {
+            return;
+        }
+
+        FocusMainMenu();
+        eventArgs.Handled = true;
+    }
+
     private async void OnKeyDown(object?      sender
                                , KeyEventArgs eventArgs)
     {
+        var menuAction = _menuKeyboard?.HandleKeyDown(eventArgs);
+        if (menuAction is not null)
+        {
+            eventArgs.Handled = true;
+            if (menuAction.FocusMenu)
+            {
+                FocusMainMenu();
+            }
+            else
+            {
+                OpenMainMenu(menuAction.Section);
+            }
+
+            return;
+        }
+
         if (HandleFocusedViewKey(eventArgs))
         {
             eventArgs.Handled = true;
@@ -98,27 +126,6 @@ public sealed partial class MainWindow
             {
                 _keyboardContextTarget = editor;
                 eventArgs.Handled      = true;
-                return;
-            }
-        }
-
-        if (eventArgs.KeyModifiers == KeyModifiers.Alt || eventArgs.Key == Key.F10 && eventArgs.KeyModifiers == KeyModifiers.None)
-        {
-            var menuIndex = eventArgs.Key switch
-            {
-                Key.F => 0,
-                Key.E => 1,
-                Key.M => 2,
-                Key.T => 3,
-                Key.V => 4,
-                Key.H => 5,
-                Key.F10 => 6,
-                _ => -1
-            };
-            if (menuIndex >= 0)
-            {
-                eventArgs.Handled = true;
-                OpenMainMenu(menuIndex == 6 ? -1 : menuIndex);
                 return;
             }
         }

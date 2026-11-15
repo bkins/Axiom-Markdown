@@ -64,7 +64,7 @@ Version 0.1.1 reorganizes the maintained source to follow Ben's coding standards
 
 ## Familiar Axiom interface (0.2.0)
 
-The top command bar follows original Axiom: New, Open, Save, Reading mode and Settings icons, with File, Edit, Format, Tools, View and Help grouped in the top-left hamburger. Hover over an icon for its name/shortcut. Alt+F/E/M/T/V/H opens the corresponding menu; F10 opens the main menu. The title region supports ordinary Windows dragging and caption controls.
+The top command bar follows original Axiom: New, Open, Save, Reading mode and Settings icons, with File, Edit, Format, Tools, View and Help grouped in the top-left hamburger. Hover over an icon for its name/shortcut. Release Alt or press F10 to focus the hamburger, then press Enter or Space to open it. Alt+F/E/M/T/V/H opens the matching section when that section is present. The title region supports ordinary Windows dragging and caption controls.
 
 Settings (the sun/gear icon, or View → Editor and appearance settings) saves the theme, quiet/rounded menu buttons, editor font size/wrapping, compact/native title bar and navigator/outline visibility. Cancel leaves preferences unchanged. Light, Dark and System are available.
 
@@ -78,7 +78,7 @@ Tabs retain dirty/conflict indicators and explicit close buttons. The bottom bar
 
 ## Context menus and explorer moves (0.2.1)
 
-The top-left hamburger now contains File, Edit, Format, Tools, View and Help. F10 opens the main menu; Alt+F/E/M/T/V/H opens a section. Right-click in the editor for undo/redo, clipboard actions, find/replace and Markdown formatting. A selection remains selected when you right-click inside it. Shift+F10 or the context-menu key opens the menu for the focused editor or file tree.
+The top-left hamburger now contains File, Edit, Format, Tools, View and Help. Release Alt or press F10 to focus it; press Enter or Space to open the menu. Alt+F/E/M/T/V/H opens a matching section when available. Right-click in the editor for undo/redo, clipboard actions, find/replace and Markdown formatting. A selection remains selected when you right-click inside it. Shift+F10 or the context-menu key opens the menu for the focused editor or file tree.
 
 Right-click a file/folder in Workspace Files for relevant actions: open, new file/folder, rename, move, duplicate a Markdown file, recycle, copy path, reveal in File Explorer and refresh. Empty folders are visible and can receive moves. Duplicate copies saved text as UTF-8 with a new document identity when applicable; save dirty source documents explicitly first.
 

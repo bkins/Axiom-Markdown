@@ -32,6 +32,7 @@ public sealed partial class MainWindow : Window
     private readonly NativeHtmlContent _html;
     private readonly NativeWebView _preview = new();
     private readonly WorkbenchTabStrip _tabs = new();
+    private WorkbenchMenuKeyboard? _menuKeyboard;
     private readonly ObservableCollection<EditorTab> _items = [];
     private readonly ContentControl _editorHost = new();
     private readonly Grid _documentGrid = new() { ColumnDefinitions = new ColumnDefinitions("*,5,*") };

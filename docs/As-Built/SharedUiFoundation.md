@@ -365,3 +365,7 @@ WorkbenchPreviewTaskRequest validates the common task-link scheme, host, token, 
 # Shared HTML and DOCX import presentation (ENH-338 / UI-080)
 
 WorkbenchImportProgressWindow and WorkbenchImportPreviewWindow share progress, cancel, warning review and the bounded read-only preview. Conversion and policy remain host-owned. Both editions preserve source files and create an unsaved result only after review; Markdown protects the draft before adding its tab. The full converted text, including supported image snapshots, remains available beyond the preview limit. PDF and OCR remain deferred.
+
+# Shared menu keyboard access (UI-005)
+
+Axiom.Ui 0.46.0 adds WorkbenchMenuKeyboard, which routes Alt-alone, F10 and section accelerators from the current composed MenuFlyout. It recalculates available groups at each key action, so an absent edition/module section has no accelerator. Markdown and Full use the same router; each host retains its menu focus and mode-exit handling. Shift+F10 remains reserved for contextual menus. Package and consumer evidence is in the shared UI inventory checkpoint; physical Alt input and Escape/focus acceptance remain separate.

@@ -342,3 +342,7 @@ Workspace pin actions share a stable command ID and Pin/Unpin label helper in Ax
 ## Capability-filtered toolbar choices — UI-098
 
 Axiom.Ui 0.45.0 makes toolbar customization consume the same registered command source used for action binding. The dialog offers only commands supplied by the host; policy-disabled commands remain available as choices with their disabled explanation. Previously saved IDs that the current host does not supply are preserved when visible choices are applied, so an edition or module returning later does not erase the preference. Full adapts its domain dispatcher; Markdown supplies its shared registry. Hosts keep persistence and command policy.
+
+## Menu accelerators follow registered UI groups
+
+Shared menu-key logic derives accelerators from the groups composed for the current edition and checks the live menu at each key event. This keeps keyboard access aligned with capability-driven menu visibility while leaving host focus and edition behavior with the host. Alt-alone and F10 focus the menu control; Alt plus an available section key opens that group. Shift+F10 remains owned by context-menu routing.
