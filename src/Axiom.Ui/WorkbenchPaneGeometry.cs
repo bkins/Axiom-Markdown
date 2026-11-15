@@ -57,6 +57,21 @@ public static class WorkbenchPaneGeometry
         grid.ColumnDefinitions[2].Width = showPreview ? new GridLength(showEditor ? 1 - fraction : 1, GridUnitType.Star) : new GridLength(0);
     }
 
+    public static void ApplyDocumentView(Grid                       grid
+                                       , WorkbenchDocumentViewMode mode
+                                       , double                    fraction)
+    {
+        var (showEditor, showPreview) = mode switch
+        {
+            WorkbenchDocumentViewMode.Split       => (true, true)
+          , WorkbenchDocumentViewMode.EditorOnly  => (true, false)
+          , WorkbenchDocumentViewMode.PreviewOnly => (false, true)
+          , _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unknown document view mode.")
+        };
+
+        ApplyEditorSplit(grid, showEditor, showPreview, fraction);
+    }
+
     public static ColumnDefinitions CopyColumns(ColumnDefinitions columns)
     {
         ArgumentNullException.ThrowIfNull(columns);
