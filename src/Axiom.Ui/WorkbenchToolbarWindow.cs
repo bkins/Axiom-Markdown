@@ -12,6 +12,7 @@ namespace Axiom.Ui;
 public class WorkbenchToolbarWindow : Window
 {
     private readonly IReadOnlyList<WorkbenchToolbarCommand> _commands;
+    private readonly List<string>                          _unavailableCommandIds = [];
     private readonly string                                 _defaultCommands;
     private readonly ComboBox                               _location;
 
@@ -22,9 +23,13 @@ public class WorkbenchToolbarWindow : Window
     public WorkbenchToolbarWindow(IReadOnlyList<WorkbenchToolbarCommand> commands
                                 , string                                defaultCommands
                                 , string                                selectedCommands
-                                , WorkbenchToolbarPlacement             placement = WorkbenchToolbarPlacement.Top)
+                                , WorkbenchToolbarPlacement             placement = WorkbenchToolbarPlacement.Top
+                                , IWorkbenchCommandSource?              commandSource = null)
     {
-        _commands        = commands;
+        ArgumentNullException.ThrowIfNull(commands);
+        _commands        = commandSource is null
+                         ? commands
+                         : commands.Where(command => commandSource.Find(command.Id) is not null).ToArray();
         _defaultCommands = defaultCommands;
         Title            = "Customize toolbar";
         Width            = 470;
@@ -58,7 +63,7 @@ public class WorkbenchToolbarWindow : Window
         AddButton(buttons, "Move up", () => Move(-1));
         AddButton(buttons, "Move down", () => Move(1));
         AddButton(buttons, "Reset", Reset);
-        AddButton(buttons, "Apply", () => Close(string.Join(',', Items.Where(item => item.Visible).Select(item => item.Command.Id))));
+        AddButton(buttons, "Apply", () => Close(SelectedCommandIds()));
         AddButton(buttons, "Cancel", Close);
         KeyDown += (_, eventArgs) =>
         {
@@ -91,6 +96,7 @@ public class WorkbenchToolbarWindow : Window
         var selected = selectedCommands.Split(',', StringSplitOptions.RemoveEmptyEntries);
         var orderedIds = selected.Concat(_commands.Select(command => command.Id)).Distinct(StringComparer.Ordinal);
         Items.Clear();
+        _unavailableCommandIds.Clear();
         foreach (var commandId in orderedIds)
         {
             var command = _commands.FirstOrDefault(candidate => candidate.Id == commandId);
@@ -98,7 +104,17 @@ public class WorkbenchToolbarWindow : Window
             {
                 Items.Add(new WorkbenchToolbarChoice(command, selected.Contains(commandId, StringComparer.Ordinal)));
             }
+            else
+            {
+                _unavailableCommandIds.Add(commandId);
+            }
         }
+    }
+
+    private string SelectedCommandIds()
+    {
+        return string.Join(',', _unavailableCommandIds.Concat(Items.Where(item => item.Visible)
+                                                              .Select(item => item.Command.Id)));
     }
 
     private void Move(int direction)

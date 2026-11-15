@@ -62,7 +62,49 @@ public sealed class WorkbenchToolbarTests
             Click(dialog, "Move down");
             dialog.Items.Single(item => item.Command.Id == "new").Visible = false;
             Click(dialog, "Apply");
-            Assert.Equal("save", await result);
+            Assert.Equal("unavailable,save", await result);
+        }
+        finally
+        {
+            owner.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task CustomizationOffersOnlyRegisteredCommandsAndPreservesHiddenSelections()
+    {
+        var source = new WorkbenchCommandRegistry([]);
+        source.Register(new WorkbenchCommand("document.save"
+                                            , "Save"
+                                            , () => Task.CompletedTask
+                                            , () => WorkbenchCommandAvailability.Available));
+        source.Register(new WorkbenchCommand("application.update"
+                                            , "Update"
+                                            , () => Task.CompletedTask
+                                            , () => new(false, "Updates are disabled by policy.")));
+        var owner = new Window();
+        owner.Show();
+        try
+        {
+            var commands = new[]
+                          {
+                              new WorkbenchToolbarCommand("document.save", "Save", "Save document")
+                            , new WorkbenchToolbarCommand("document.import", "Import", "Import document")
+                            , new WorkbenchToolbarCommand("application.update", "Update", "Check for updates")
+                          };
+            var dialog = new WorkbenchToolbarWindow(commands
+                                                  , "document.save,document.import,application.update"
+                                                  , "document.save,document.import,application.update"
+                                                  , WorkbenchToolbarPlacement.Top
+                                                  , source);
+            var result = dialog.ShowDialog<string?>(owner);
+
+            Assert.Equal(new[] { "document.save", "application.update" }, dialog.Items.Select(item => item.Command.Id));
+            Assert.True(dialog.Items.Single(item => item.Command.Id == "application.update").Visible);
+
+            Click(dialog, "Apply");
+
+            Assert.Equal("document.import,document.save,application.update", await result);
         }
         finally
         {

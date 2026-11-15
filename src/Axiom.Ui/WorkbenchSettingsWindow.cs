@@ -119,14 +119,15 @@ public class WorkbenchSettingsWindow : Window
 
     public void ConfigureToolbar(IReadOnlyList<WorkbenchToolbarCommand> commands
                                , string                                defaultCommands
-                               , WorkbenchToolbarSettings              current)
+                               , WorkbenchToolbarSettings              current
+                               , IWorkbenchCommandSource?               commandSource = null)
     {
         ToolbarSettings = current;
         var button = new Button { Content = "Customize toolbar visibility and order…" };
         button.Click += async (_, _) =>
         {
             var selection = ToolbarSettings!;
-            var dialog = new WorkbenchToolbarWindow(commands, defaultCommands, selection.Commands, selection.Placement)
+            var dialog = new WorkbenchToolbarWindow(commands, defaultCommands, selection.Commands, selection.Placement, commandSource)
                          {
                              RequestedThemeVariant = RequestedThemeVariant
                          };
