@@ -2,6 +2,7 @@
 
 `WorkbenchPlainTemplateWindow` provides a shared review surface for creating a protected unsaved buffer from a plain Markdown template. Hosts supply the expander and own source selection, capability checks, identity rules, recovery and tab creation. The component never reads or writes template files.
 
+Version 0.47.0 shares a visible keyboard-focus border for toolbar icons in both themes.
 Version 0.46.0 shares Alt-alone/F10 menu focus and Alt-section routing. The router
 offers accelerators only for menu groups present in the composed edition menu.
 Hosts retain focus policy and menu presentation.

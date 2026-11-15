@@ -8,6 +8,7 @@
     <Style Selector="Button.toolbar-icon:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource SystemControlBackgroundBaseLowBrush}" /></Style>
     <Style Selector="Button.toolbar-icon:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource SystemControlBackgroundBaseMediumLowBrush}" /></Style>
     <Style Selector="Button.toolbar-icon:disabled"><Setter Property="Opacity" Value="0.4" /></Style>
+    <Style Selector="Button.toolbar-icon:focus-visible"><Setter Property="BorderThickness" Value="1" /><Setter Property="BorderBrush" Value="#4F8EDC" /></Style>
 <Style Selector="Button.quiet-menu"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /><Setter Property="CornerRadius" Value="3" /></Style>
 <Style Selector="Button.rounded-menu"><Setter Property="CornerRadius" Value="18" /><Setter Property="BorderThickness" Value="1" /></Style>
 <Style Selector="Button.toolbar-icon.rounded-menu /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="18" /><Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseMediumLowBrush}" /></Style>

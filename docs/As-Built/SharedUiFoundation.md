@@ -369,3 +369,7 @@ WorkbenchImportProgressWindow and WorkbenchImportPreviewWindow share progress, c
 # Shared menu keyboard access (UI-005)
 
 Axiom.Ui 0.46.0 adds WorkbenchMenuKeyboard, which routes Alt-alone, F10 and section accelerators from the current composed MenuFlyout. It recalculates available groups at each key action, so an absent edition/module section has no accelerator. Markdown and Full use the same router; each host retains its menu focus and mode-exit handling. Shift+F10 remains reserved for contextual menus. Package and consumer evidence is in the shared UI inventory checkpoint; physical Alt input and Escape/focus acceptance remain separate.
+
+# Shared toolbar keyboard focus (UI-008)
+
+Axiom.Ui 0.47.0 adds a visible focus border to shared toolbar icon buttons. Both themes and both edition hosts consume the same WorkbenchStyles rule; hosts retain command registration, availability, tooltips and toolbar composition.

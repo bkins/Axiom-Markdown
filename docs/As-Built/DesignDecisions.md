@@ -346,3 +346,7 @@ Axiom.Ui 0.45.0 makes toolbar customization consume the same registered command 
 ## Menu accelerators follow registered UI groups
 
 Shared menu-key logic derives accelerators from the groups composed for the current edition and checks the live menu at each key event. This keeps keyboard access aligned with capability-driven menu visibility while leaving host focus and edition behavior with the host. Alt-alone and F10 focus the menu control; Alt plus an available section key opens that group. Shift+F10 remains owned by context-menu routing.
+
+## Toolbar icons expose keyboard focus in the shared style
+
+Axiom.Ui 0.47.0 gives `Button.toolbar-icon:focus-visible` the same accent border in both editions. Keeping the state in WorkbenchStyles preserves one keyboard-focus treatment across hosts and themes; command availability and tooltip behavior remain host contributions.

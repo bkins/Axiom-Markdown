@@ -64,7 +64,7 @@ Version 0.1.1 reorganizes the maintained source to follow Ben's coding standards
 
 ## Familiar Axiom interface (0.2.0)
 
-The top command bar follows original Axiom: New, Open, Save, Reading mode and Settings icons, with File, Edit, Format, Tools, View and Help grouped in the top-left hamburger. Hover over an icon for its name/shortcut. Release Alt or press F10 to focus the hamburger, then press Enter or Space to open it. Alt+F/E/M/T/V/H opens the matching section when that section is present. The title region supports ordinary Windows dragging and caption controls.
+The top command bar follows original Axiom: New, Open, Save, Reading mode and Settings icons, with File, Edit, Format, Tools, View and Help grouped in the top-left hamburger. Hover over an icon for its name/shortcut; keyboard focus has a visible border. Release Alt or press F10 to focus the hamburger, then press Enter or Space to open it. Alt+F/E/M/T/V/H opens the matching section when that section is present. The title region supports ordinary Windows dragging and caption controls.
 
 Settings (the sun/gear icon, or View → Editor and appearance settings) saves the theme, quiet/rounded menu buttons, editor font size/wrapping, compact/native title bar and navigator/outline visibility. Cancel leaves preferences unchanged. Light, Dark and System are available.
 
