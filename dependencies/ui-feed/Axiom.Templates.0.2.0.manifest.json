@@ -1,0 +1,25 @@
+{
+  "package": "Axiom.Templates.0.2.0.nupkg",
+  "version": "0.2.0",
+  "informationalVersion": "0.2.0+c8e7a7c98cef",
+  "sourceCommit": "c8e7a7c98cef8e41db4a650a96cbedf1ddce752e",
+  "sha256": "33692D43258C235FCEAA3C0B5F4D871591822B0A04A636D077FC607F49FB79C7",
+  "files": [
+    {
+      "path": "src/Axiom.Templates/Axiom.Templates.csproj",
+      "sha256": "C696E1AEC2C6471622A9A49B2DFEF48B5BECB56B690D4415310979CA71E65CC4"
+    },
+    {
+      "path": "src/Axiom.Templates/PlainTemplateExpansion.cs",
+      "sha256": "948479059F143BF6F1741856703B8BE90A1D74871B0777171A0DEB3A0BACE87B"
+    },
+    {
+      "path": "src/Axiom.Templates/PlainTemplateReader.cs",
+      "sha256": "C9A9D7FD74D853A259B3B79B013E8FB77D862610260C4A6EF72245CA1D1721D4"
+    },
+    {
+      "path": "src/Axiom.Templates/README.md",
+      "sha256": "5416574E0ACA7F2345FB8EAEFDDF0A2E42210D7EC037C91D162A56969D95BD74"
+    }
+  ]
+}

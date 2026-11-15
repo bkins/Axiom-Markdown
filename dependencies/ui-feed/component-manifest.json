@@ -1,14 +1,14 @@
 {
-  "package": "Axiom.Ui.0.42.0.nupkg",
-  "version": "0.42.0",
-  "informationalVersion": "0.42.0+e487c3dee7dc",
+  "package": "Axiom.Ui.0.43.0.nupkg",
+  "version": "0.43.0",
+  "informationalVersion": "0.43.0+c8e7a7c98cef",
   "sourceRepository": "https://github.com/bkins/Axiom-Markdown",
-  "sourceCommit": "e487c3dee7dc35074c6333b038b3a820a25f3050",
-  "sha256": "0AEDDDC69401622F12D713629B9685E4C43A6F0A066346A600264243C3C4EDB5",
+  "sourceCommit": "c8e7a7c98cef8e41db4a650a96cbedf1ddce752e",
+  "sha256": "A11FB23E832EBFEC9EF8E452F050F306E22FE582B5F4091BF0553DAAFBF7590F",
   "files": [
     {
       "path": "src/Axiom.Ui/Axiom.Ui.csproj",
-      "sha256": "DFF0D7B1294B20C0BF25D8D1EE4F9127366F109831FD76592DB19F360F653E08"
+      "sha256": "D058A471E18B7DE9D079880BE367DE2E6E9D6FD966893028E1CD6C1E28400A5D"
     },
     {
       "path": "src/Axiom.Ui/IWorkbenchCommandSource.cs",
@@ -16,7 +16,7 @@
     },
     {
       "path": "src/Axiom.Ui/README.md",
-      "sha256": "1A66E263339BE6799DDD23A47B0742087F8CBC042CF4E6B7B0FA635F408BA56A"
+      "sha256": "BEB66C4C65B8C545B762F5FAF15F6232D640CA00B41D34B9F6217C39EE64BDCC"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchActionRow.cs",
@@ -257,6 +257,10 @@
     {
       "path": "src/Axiom.Ui/WorkbenchPaneGeometry.cs",
       "sha256": "0ED5EFB2CE820ADF95F19BA7E802B902F0CA718D27496B4EC3C5801F475A178F"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPlainTemplateWindow.cs",
+      "sha256": "401F593365538613EF69328FD925450C5C33C62429EF87D7349491D753879F98"
     },
     {
       "path": "src/Axiom.Ui/WorkbenchPreviewFields.cs",
