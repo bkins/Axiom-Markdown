@@ -2,6 +2,7 @@
 
 `WorkbenchPlainTemplateWindow` provides a shared review surface for creating a protected unsaved buffer from a plain Markdown template. Hosts supply the expander and own source selection, capability checks, identity rules, recovery and tab creation. The component never reads or writes template files.
 
+Version 0.49.0 shares a side-by-side external-change comparison and typed keep-local/reload/keep-editing choices. Hosts retain conflict detection, persistence, save and buffer policies.
 Version 0.48.0 shares the scrollable, selectable, read-only document-details window; hosts supply document/recovery details and retain all identity and policy decisions.
 Version 0.47.0 shares a visible keyboard-focus border for toolbar icons in both themes.
 Version 0.46.0 shares Alt-alone/F10 menu focus and Alt-section routing. The router
