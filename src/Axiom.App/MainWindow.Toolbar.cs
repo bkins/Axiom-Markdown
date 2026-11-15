@@ -84,7 +84,8 @@ public sealed partial class MainWindow
         var dialog = new WorkbenchToolbarWindow(ToolbarCommands
                                               , Axiom.Infrastructure.MarkdownPreferences.DefaultToolbarCommands
                                               , _preferences.ToolbarCommands
-                                              , _preferences.ToolbarOnSide ? WorkbenchToolbarPlacement.Side : WorkbenchToolbarPlacement.Top)
+                                              , _preferences.ToolbarOnSide ? WorkbenchToolbarPlacement.Side : WorkbenchToolbarPlacement.Top
+                                              , _sharedCommands)
                      {
                          RequestedThemeVariant = RequestedThemeVariant
                      };

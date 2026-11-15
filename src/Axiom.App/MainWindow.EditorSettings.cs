@@ -36,7 +36,8 @@ public sealed partial class MainWindow
         window.Body.Children.Add(outline);
         window.ConfigureToolbar(ToolbarCommands
                                , MarkdownPreferences.DefaultToolbarCommands
-                               , new WorkbenchToolbarSettings(current.ToolbarCommands, current.ToolbarOnSide ? WorkbenchToolbarPlacement.Side : WorkbenchToolbarPlacement.Top));
+                               , new WorkbenchToolbarSettings(current.ToolbarCommands, current.ToolbarOnSide ? WorkbenchToolbarPlacement.Side : WorkbenchToolbarPlacement.Top)
+                               , _sharedCommands);
         window.ApplySelection = values =>
         {
             var editor = window.EditorFields!.Read();

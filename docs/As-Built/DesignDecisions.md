@@ -338,3 +338,7 @@ ENH-338 shares conversion-progress cancellation and bounded read-only Markdown/w
 ## Workspace pins remain per-edition local navigation state
 
 Workspace pin actions share a stable command ID and Pin/Unpin label helper in Axiom.Ui. Each host owns its storage and path policy. Markdown stores workspace-root and relative Markdown paths in its existing app-state database, and the Core service rejects paths outside the selected workspace or non-Markdown targets. The file navigator shows pinned aliases above ordinary tree entries; removing or moving a saved file leaves a stale alias that can still be unpinned. Pins never create document identity, enrollment or workspace catalog records.
+
+## Capability-filtered toolbar choices — UI-098
+
+Axiom.Ui 0.45.0 makes toolbar customization consume the same registered command source used for action binding. The dialog offers only commands supplied by the host; policy-disabled commands remain available as choices with their disabled explanation. Previously saved IDs that the current host does not supply are preserved when visible choices are applied, so an edition or module returning later does not erase the preference. Full adapts its domain dispatcher; Markdown supplies its shared registry. Hosts keep persistence and command policy.

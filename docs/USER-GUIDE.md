@@ -96,7 +96,7 @@ The development branch uses original Axiom's common title bar, caption controls,
 
 In the development build, open the main menu → View → Customize toolbar. Check the commands you want to show, select a row and use Move up/Move down to reorder it, and choose Top commands or Side commands. Apply saves the order, visibility and placement for later launches. Cancel, Escape and closing the dialog discard unapplied choices; Reset prepares the default order and top placement, which is saved only by Apply.
 
-Markdown offers New, Open, Save, Reading mode and Settings. The main menu stays available even when every toolbar command is hidden, so you can reopen customization or use the existing commands/shortcuts. An empty side toolbar collapses completely. Changing the toolbar does not save or discard open documents or change their text, caret or Undo history.
+Markdown offers New, Open, Save, Reading mode and Settings when each action is registered by this edition. Toolbar customization lists only actions with a backing command; organization-disabled actions remain listed but explain why they are unavailable. A saved choice for an action not currently supplied is preserved when you apply the visible choices. The main menu stays available even when every toolbar command is hidden, so you can reopen customization or use the existing commands/shortcuts. An empty side toolbar collapses completely. Changing the toolbar does not save or discard open documents or change their text, caret or Undo history.
 
 ### Appearance and editor settings
 
