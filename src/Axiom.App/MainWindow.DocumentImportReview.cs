@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Axiom.Core;
 using Axiom.Infrastructure;
+using Axiom.Ui;
 
 namespace Axiom.App;
 
@@ -52,6 +53,32 @@ public sealed partial class MainWindow
             await operation;
             checks["CancelWordImportRetainsSourceBytesAndTabs"] = _items.Count == countBeforeWord
                 && (await File.ReadAllBytesAsync(wordPath)).SequenceEqual(wordBytes);
+
+            const string template = "<!-- axiom:documentId=160b6a64-f6a8-40e4-8401-b7e8f69d2369 -->\r\n# {{title}}\r\n{{date}}";
+            var templatePath = Path.Combine(root, "plain-template.markdown");
+            await File.WriteAllTextAsync(templatePath, template);
+            TemplatePathForTesting = _ => Task.FromResult<string?>(templatePath);
+            var countBeforeTemplate = _items.Count;
+            operation = CreateUnsavedFromTemplateAsync();
+            var templateReview = await WaitForLinkDialogForReviewAsync<WorkbenchPlainTemplateWindow>();
+            checks["PlainTemplateReviewExpandsTitleDateAndRemovesIdentity"] = templateReview.Preview.Text!.Contains("# plain-template", StringComparison.Ordinal)
+                && templateReview.Preview.Text.Contains(DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd"), StringComparison.Ordinal)
+                && !templateReview.ExpandedText.Contains("axiom:documentId=", StringComparison.Ordinal);
+            templateReview.CancelButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await operation;
+            checks["CancelPlainTemplatePreservesTabsAndSource"] = _items.Count == countBeforeTemplate
+                && await File.ReadAllTextAsync(templatePath) == template;
+            operation = CreateUnsavedFromTemplateAsync();
+            templateReview = await WaitForLinkDialogForReviewAsync<WorkbenchPlainTemplateWindow>();
+            templateReview.CreateButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await operation;
+            var createdTemplate = Current!;
+            var templateDrafts = await _state.GetRecoverableDraftsAsync();
+            checks["AcceptedPlainTemplateCreatesProtectedOrdinaryUnsavedBuffer"] = _items.Count == countBeforeTemplate + 1
+                && createdTemplate.Session.Path is null && createdTemplate.Session.IsDirty && createdTemplate.Session.DocumentId is null
+                && templateDrafts.Any(draft => draft.DraftKey == createdTemplate.Session.DraftKey && draft.Text == createdTemplate.Session.Text);
+            checks["AcceptedPlainTemplatePreservesSourceAndOtherDirtyBuffer"] = await File.ReadAllTextAsync(templatePath) == template
+                && existing.Session.Text == originalBuffer;
         }
         finally
         {

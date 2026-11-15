@@ -20,4 +20,11 @@ public sealed class PlainTemplateExpansionTests
         Assert.Equal("# Name", PlainTemplateExpansion.Expand("# {{title}}", "Name", new DateOnly(2026, 11, 4), _ => false));
         Assert.Throws<ArgumentException>(() => PlainTemplateExpansion.Expand("text", "bad\ntitle", new DateOnly(2026, 11, 4), _ => false));
     }
+
+    [Fact]
+    public void ExpandedTextIsBounded()
+    {
+        var template = new string('x', PlainTemplateExpansion.MaximumExpandedCharacters + 1);
+        Assert.Throws<ArgumentException>(() => PlainTemplateExpansion.Expand(template, "Title", DateOnly.FromDateTime(DateTime.Today), _ => false));
+    }
 }

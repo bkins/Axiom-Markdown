@@ -1,5 +1,11 @@
 # Shared UI foundation
 
+## ENH-339 / UI-063 plain-template review
+
+Axiom.Ui 0.43.0 shares `WorkbenchPlainTemplateWindow` across both editions. The window owns title editing, validation, expanded read-only preview and Create/Cancel presentation; each host supplies the expansion callback and retains its document, recovery and policy operations. Axiom.Templates 0.2.0 owns bounded local Markdown template reading (4 MiB), BOM-aware decoding and one-pass title/date expansion with host-recognized identity removal. Both hosts protect a new unsaved buffer before publishing its tab and reject inherited document identity. Full's existing workspace creation flow still chooses a destination, enrolls, previews and writes through its existing managed mutation path.
+
+Shared headless tests cover live preview updates, title validation, preview truncation, bounded source reads and source preservation. Host checks separately cover cancellation and recovery; native interaction and human accessibility review remain separate acceptance work.
+
 ENH-331 source complete: shared UI 0.36.0+907fece36ebe maps host-supplied C# fence ranges and tokens to source offsets and renders the common light/dark colors. Markdown maintains a colorizer per tab, clears stale tokens on edit and refreshes on the editor timer even when the preview is unavailable; Full retains its existing live structure and tokenizer. Native probes cover source, tab and Undo behavior; cross-edition regression passed 968 tests; human visual review remains open.
 
 ENH-329/330 in progress: shared UI 0.35.1+56bae7da750b provides clipboard review and capability-filtered context access. Axiom.Clipboard 0.1.2+c9cf32bbff56 shares bounded HTML fragment extraction, conversion orchestration and web-link formatting. Host-owned renderers, policies and image persistence remain independent. Both editions passed 962 aggregate tests; read-only real Windows text/HTML capture passed in each. Owned fixture tests cover choices, cancellation, recovery, Undo and image files. Real bitmap/file transfer and human acceptance remain open.

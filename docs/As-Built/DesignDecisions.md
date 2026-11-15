@@ -1,5 +1,9 @@
 # Design decisions
 
+## ENH-339: shared plain-template presentation with host-owned document policy
+
+Use one Axiom.Ui review window and one Axiom.Templates source/expansion component for both editions. The shared UI receives the host's title expansion callback and never opens files, creates sessions or persists recovery. Each edition selects and reads a bounded local Markdown source, strips a recognized first-line identity during expansion, confirms the preview, verifies ordinary-document identity state and protects its unsaved draft before showing a tab. Full's named workspace creation remains its separate existing operation; its enrollment and write semantics are unchanged.
+
 ## Shared fenced-code coloring
 
 ENH-331 shares fence-offset mapping and light/dark editor coloring while each host retains its structure parser and tokenizer. Markdown owns a colorizer per tab, clears stale tokens on edits and refreshes on its existing editor timer without requiring a ready preview. Coloring is presentation only and never changes document text or Undo history.

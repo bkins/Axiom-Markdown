@@ -1,9 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.1.0</Version>
-    <InformationalVersion>0.1.0+development</InformationalVersion>
+    <Version>0.2.0</Version>
+    <InformationalVersion>0.2.0+development</InformationalVersion>
     <PackageId>Axiom.Templates</PackageId>
     <Description>Shared plain Markdown template expansion for Axiom editions.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/bkins/Axiom-Markdown</RepositoryUrl>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
 </Project>

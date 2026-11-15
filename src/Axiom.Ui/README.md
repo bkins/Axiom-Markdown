@@ -1,5 +1,7 @@
 # Axiom.Ui
 
+`WorkbenchPlainTemplateWindow` provides a shared review surface for creating a protected unsaved buffer from a plain Markdown template. Hosts supply the expander and own source selection, capability checks, identity rules, recovery and tab creation. The component never reads or writes template files.
+
 One maintained Avalonia UI component source for Axiom and Axiom Markdown. Version
 0.10.0 shares scoped tab drag sessions, pointer threshold/close exclusions and
 drop validation/feedback. Hosts own ordering, persistence and file moves. Version

@@ -79,6 +79,9 @@ public sealed partial class MainWindow
         Item(file, "document.import", "Import HTML or Word…"
            , ImportAsync
            , OptionalFeature.Import);
+        Item(file, "document.templateUnsaved", "New unsaved file from template…"
+           , CreateUnsavedFromTemplateAsync
+           , OptionalFeature.Import);
         Item(file, "document.export", "Export…"
            , ExportAsync
            , OptionalFeature.Export);

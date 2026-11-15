@@ -32,6 +32,8 @@ Document scripts, event handlers, stylesheets, embedded frames/objects and unsup
 
 ## Import and export
 
+File → New unsaved file from template selects a local `.md` or `.markdown` file and opens a review with an editable title and expanded preview. `{{title}}` expands to the title, `{{date}}` to the local creation date (`yyyy-MM-dd`), and other tokens stay literal. A first-line canonical Axiom identity is removed. The source template is never changed; accepting creates a protected unsaved ordinary Markdown buffer without enrolling it. Cancel leaves your tabs and files unchanged. Template reading is limited to 4 MiB, the title to 200 characters and expanded content to 4 Mi characters. The action follows the Import feature control.
+
 File → Import converts local HTML/HTM or DOCX into a new unsaved Markdown document after a conversion preview with warnings. Originals remain unchanged. Supported images travel with the draft and become local companion assets on explicit Save. PDF and OCR import are not implemented in this edition.
 
 Cancel the conversion or its review to keep the existing documents unchanged. Opening an approved conversion protects its unsaved draft before adding the tab; review the warnings and save deliberately when ready.
