@@ -50,6 +50,7 @@ public sealed partial class MainWindow
             _folderOutlineGeneration++;
         }
         _folder            = Path.GetFullPath(root);
+        _workspacePins     = await _workspacePinService.GetPinsAsync(_folder, _lifetime.Token);
         _folderDirectories = files.Folders ?? [];
         _folderLabel.Text  = _folder;
         _folderPaths       = files.Files.Select(path => Path.GetRelativePath(_folder, path)).Order(StringComparer.OrdinalIgnoreCase).ToArray();
@@ -74,7 +75,23 @@ public sealed partial class MainWindow
         var directories = _folderDirectories.Where(path => filter.Length == 0
             || Path.GetRelativePath(root, path).Contains(filter, StringComparison.OrdinalIgnoreCase));
         var matches = paths.ToArray();
-        var tree = WorkspaceTreeBuilder.Build(root, matches.Select(path => Path.Combine(root, path)), directories);
+        var tree = WorkspaceTreeBuilder.Build(root, matches.Select(path => Path.Combine(root, path)), directories).ToList();
+        var pinned = _workspacePins.Where(pin => filter.Length == 0 || pin.RelativePath.Contains(filter, StringComparison.OrdinalIgnoreCase))
+                                   .Select(pin => new WorkspaceTreeNode(Path.GetFileName(pin.RelativePath)
+                                                                      , pin.RelativePath
+                                                                      , true
+                                                                      , []
+                                                                      , pinned: true
+                                                                      , pinAlias: true))
+                                   .ToArray();
+        if (pinned.Length > 0)
+        {
+            tree.Insert(0, new WorkspaceTreeNode("Pinned"
+                                               , string.Empty
+                                               , false
+                                               , pinned
+                                               , group: true));
+        }
         InitializeFolderOutlines(tree);
         if (filter.Length > 0)
         {

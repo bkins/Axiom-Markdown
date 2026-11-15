@@ -112,7 +112,7 @@ public sealed partial class MainWindow
 
     private static TextBlock FolderTreeLabel(WorkspaceTreeNode node)
     {
-        var prefix = node.Heading is { } entry ? "H" + entry.Level + "  " : node.IsPlaceholder ? "…  " : node.IsDocument ? "▤  " : "▸  ";
+        var prefix = node.Heading is { } entry ? "H" + entry.Level + "  " : node.IsPlaceholder ? "…  " : node.IsGroup || node.IsPinned ? "★  " : node.IsDocument ? "▤  " : "▸  ";
         var label = new TextBlock
         {
             Text         = prefix + node.Name
@@ -125,7 +125,7 @@ public sealed partial class MainWindow
 
     private async Task OpenSelectedFolderDocumentAsync()
     {
-        if (_folderFiles.SelectedItem is WorkspaceTreeNode node && !node.IsPlaceholder && !node.IsFolder)
+        if (_folderFiles.SelectedItem is WorkspaceTreeNode node && !node.IsPlaceholder && !node.IsGroup && !node.IsFolder)
         {
             await RunAsync(() => OpenFolderTreeNodeAsync(node));
         }

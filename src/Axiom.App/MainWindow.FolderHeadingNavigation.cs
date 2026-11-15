@@ -7,7 +7,7 @@ public sealed partial class MainWindow
 {
     private async Task OpenFolderTreeNodeAsync(WorkspaceTreeNode node)
     {
-        if (_folder is not { } root || node.IsPlaceholder || node.IsFolder) return;
+        if (_folder is not { } root || node.IsPlaceholder || node.IsGroup || node.IsFolder) return;
         var path = _workspaceOperations.Resolve(root, node.RelativePath);
         var verified = await new MarkdownLinkTargetReader(_files).ReadAsync(root, path, _lifetime.Token);
         if (!SamePath(_folder, root) || verified.Status != MarkdownLinkResolutionStatus.Resolved)

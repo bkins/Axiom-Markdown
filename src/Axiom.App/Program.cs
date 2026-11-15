@@ -13,6 +13,7 @@ internal static class Program
     internal static string? TabProbeRoot { get; private set; }
     internal static string? RecentProbeRoot { get; private set; }
     internal static string? NavigationProbeRoot { get; private set; }
+    internal static string? WorkspacePinProbeRoot { get; private set; }
     internal static string? AuthoringProbeRoot { get; private set; }
     internal static string? HelpProbeRoot { get; private set; }
     internal static string? EditorOptionsProbeRoot { get; private set; }
@@ -41,6 +42,12 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--workspace-pin-probe")
+        {
+            WorkspacePinProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(WorkspacePinProbeRoot)) throw new IOException("Choose a fresh workspace-pin evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(WorkspacePinProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--preview-task-probe")
         {
             PreviewTaskProbeRoot = Path.GetFullPath(args[1]);

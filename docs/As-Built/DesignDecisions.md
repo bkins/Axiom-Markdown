@@ -335,3 +335,6 @@ ENH-336 centralizes task-link parsing in WorkbenchPreviewTaskRequest. Both hosts
 # Shared document import presentation
 
 ENH-338 shares conversion-progress cancellation and bounded read-only Markdown/warning review in Axiom.Ui. Hosts supply their own HTML/DOCX converter, feature policy and document state. Markdown protects an accepted converted draft before adding its tab and rechecks import policy before publishing it; Full retains its existing protection and session safeguards. The shared preview truncates display only and opening uses the complete converted text. PDF/OCR remains deferred.
+## Workspace pins remain per-edition local navigation state
+
+Workspace pin actions share a stable command ID and Pin/Unpin label helper in Axiom.Ui. Each host owns its storage and path policy. Markdown stores workspace-root and relative Markdown paths in its existing app-state database, and the Core service rejects paths outside the selected workspace or non-Markdown targets. The file navigator shows pinned aliases above ordinary tree entries; removing or moving a saved file leaves a stale alias that can still be unpinned. Pins never create document identity, enrollment or workspace catalog records.

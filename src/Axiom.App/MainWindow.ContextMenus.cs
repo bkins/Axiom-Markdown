@@ -94,7 +94,7 @@ public sealed partial class MainWindow
     {
         var item = ExplorerItem(eventArgs.Source);
         var node = item?.DataContext as WorkspaceTreeNode;
-        if (node?.IsPlaceholder == true) return;
+        if (node?.IsPlaceholder == true || node?.IsGroup == true) return;
         node = FolderFileActionTarget(node);
         SelectFolderContextTarget(node);
 
@@ -105,7 +105,7 @@ public sealed partial class MainWindow
     private ContextMenu BuildExplorerContextMenu(WorkspaceTreeNode? node)
     {
         var menu = new ContextMenu();
-        if (node?.IsPlaceholder == true) return menu;
+        if (node?.IsPlaceholder == true || node?.IsGroup == true) return menu;
         node = FolderFileActionTarget(node);
         var selected = SelectedFolderItems();
         var useSelection = node is not null && _folderFiles.SelectedItems.Contains(node);

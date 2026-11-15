@@ -21,6 +21,9 @@ public sealed partial class MainWindow : Window
 {
     private readonly AppDataPaths _paths = new();
     private readonly EditorStateStore _state;
+    private readonly WorkspacePinStore _workspacePinStore;
+    private readonly WorkspacePinService _workspacePinService;
+    private IReadOnlyList<WorkspacePin> _workspacePins = [];
     private readonly FeaturePolicyStore _policy;
     private readonly FileDocumentStore _files = new(extractImportImages: true);
     private readonly DocumentService _documents;
@@ -100,6 +103,8 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         _state  = new(_paths);
+        _workspacePinStore = new(_paths);
+        _workspacePinService = new(_workspacePinStore);
         _policy = new(_paths.Root);
         FeatureAccess.Initialize(_policy.Evaluate);
         _documents = new(_files, _state, _state);

@@ -1,5 +1,6 @@
 using Avalonia.Input.Platform;
 using Axiom.Core;
+using Axiom.Ui;
 
 namespace Axiom.App;
 
@@ -18,7 +19,7 @@ public sealed partial class MainWindow
             {
                 var available = capturedFolder is not null && string.Equals(capturedFolder, _folder, StringComparison.OrdinalIgnoreCase)
                                 && Directory.Exists(capturedFolder) && !_busy && !_closing && (additionalAvailability?.Invoke() ?? true);
-                if (available && node is not null)
+                if (available && node is not null && commandId != WorkbenchWorkspacePinActions.ToggleCommandId)
                 {
                     var path = Path.Combine(capturedFolder!, node.RelativePath);
                     available = node.IsDocument ? File.Exists(path) : Directory.Exists(path);
@@ -30,9 +31,18 @@ public sealed partial class MainWindow
             }));
         }
 
+        if (node?.IsGroup == true)
+        {
+            return commands;
+        }
+
         if (node is { IsDocument: true })
         {
             Add("workspace.openItem", "Open", () => OpenExplorerNodeAsync(node));
+            Add(WorkbenchWorkspacePinActions.ToggleCommandId
+              , WorkbenchWorkspacePinActions.GetToggleTitle(IsWorkspacePathPinned(node.RelativePath))
+              , () => ToggleWorkspacePinAsync(node)
+              , () => IsWorkspacePathPinned(node.RelativePath) || File.Exists(Path.Combine(capturedFolder!, node.RelativePath)));
         }
 
         Add("workspace.createDocument", "New file…", () => CreateExplorerItemAsync(node, false));

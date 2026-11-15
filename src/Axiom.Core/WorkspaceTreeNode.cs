@@ -8,7 +8,10 @@ public sealed class WorkspaceTreeNode(string                           name
                                     , bool                             isDocument
                                     , IReadOnlyList<WorkspaceTreeNode> children
                                     , DocumentHeading?                 heading = null
-                                    , bool                             placeholder = false) : INotifyPropertyChanged
+                                    , bool                             placeholder = false
+                                    , bool                             group = false
+                                    , bool                             pinned = false
+                                    , bool                             pinAlias = false) : INotifyPropertyChanged
 {
     public string Name { get; } = name;
     public string RelativePath { get; } = relativePath;
@@ -16,15 +19,19 @@ public sealed class WorkspaceTreeNode(string                           name
     public ObservableCollection<WorkspaceTreeNode> Children { get; } = new(children);
     public DocumentHeading? Heading { get; } = heading;
     public bool IsPlaceholder { get; } = placeholder;
+    public bool IsGroup { get; } = group;
+    public bool IsPinned { get; } = pinned;
+    public bool IsPinAlias { get; } = pinAlias;
     public string? SourceFingerprint { get; set; }
     public Action<WorkspaceTreeNode>? ExpansionChanged { get; set; }
-    public bool IsFileSystemItem => Heading is null && !IsPlaceholder;
+    public bool IsFileSystemItem => Heading is null && !IsPlaceholder && !IsGroup;
     public bool IsFolder => !IsDocument && IsFileSystemItem;
     public string Description
     {
         get
         {
             if (Heading is { } entry) return $"Heading {entry.Level}, line {entry.Source.LineNumber}: {Name}";
+            if (IsGroup) return Name + " workspace documents";
             return IsPlaceholder ? Name : (IsDocument ? "Markdown document: " : "Folder: ") + RelativePath;
         }
     }

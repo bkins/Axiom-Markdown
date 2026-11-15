@@ -70,6 +70,8 @@ Settings (the sun/gear icon, or View → Editor and appearance settings) saves t
 
 Workspace Files uses a folder tree. Open a folder, expand its branches and double-click a Markdown file or press Enter on it. The filter icon shows/hides the filename filter; filtering matches relative filenames and shows their containing branches. Folder actions (the ellipsis) opens or refreshes the folder. View can hide the navigator.
 
+Right-click a saved Markdown file and choose **Pin** to keep a shortcut at the top of that workspace's file tree. Choose **Unpin** from either copy of the file to remove it. Pins are stored locally per workspace and do not change the saved document, add identity markers or enroll it in a management system. A pin whose file was moved or removed stays visible until you unpin it.
+
 The right rail toggles Outline. Select a heading to move the editor caret to its source. Ctrl+Shift+R toggles reading mode and split editing without changing text. View also offers editor-only and split modes. Resize visible pane dividers as needed.
 
 Tabs retain dirty/conflict indicators and explicit close buttons. The bottom bar shows operation/recovery status, source word count/caret position and the exact version. Sanitization and blocked remote images appear in a separate warning bar with Details and the existing trust choices. These notices do not rewrite your document.

@@ -22,6 +22,7 @@ public sealed partial class MainWindow
     private async Task InitializeAsync()
     {
         await _state.InitializeAsync();
+        await _workspacePinStore.InitializeAsync();
         _sessionId = await _state.BeginSessionAsync();
         try
         {
@@ -74,6 +75,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (Program.WorkspacePinProbeRoot is { } workspacePinProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await WorkspacePinReviewProbe.RunAsync(this, workspacePinProbe));
+            return;
+        }
         if (Program.ClipboardReadProbeRoot is { } clipboardReadProbe)
         {
             Dispatcher.UIThread.Post(async () => await ClipboardReadProbe.RunAsync(this, clipboardReadProbe));

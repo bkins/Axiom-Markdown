@@ -7,6 +7,7 @@ ENH-273 follows Ben's clarification that full Axiom is the look-and-feel referen
 | Compact title/command row | Vector New/Open/Save/Reading/Settings controls, File/Edit/Format/Tools/View/Help flyouts, draggable title and native caption roles |
 | Quiet and rounded menu treatments | Both persist under Settings; the quiet treatment is the default |
 | Workspace sidebar | 280-unit resizable navigator, folder hierarchy, optional filename filter, refresh/open actions and keyboard opening |
+| Pinned workspace documents | Shared Pin/Unpin command identity and label with Full; Markdown stores saved relative paths per workspace in its existing local SQLite state and presents aliases at the top of the shared tree model |
 | Document tabs | Rounded top corners, active accent, explicit close action, dirty/conflict labels and path tooltip |
 | Editor and preview | Same Cascadia Mono/Consolas family and palette, current-line treatment, adjustable split, reading mode and editor-only mode |
 | Discovery/tool rail | Markdown outline with heading selection and source navigation; persisted visibility |
