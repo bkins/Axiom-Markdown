@@ -33,5 +33,5 @@ internal sealed class EditorTab(DocumentSession session
     internal SanitizedPreview? Report { get; set; }
     internal DocumentStructure? Structure { get; set; }
     internal DocumentStructure? LiveStructure { get; set; }
-    internal int ViewMode { get; set; }
+    internal WorkbenchDocumentViewMode ViewMode { get; set; } = WorkbenchDocumentViewMode.Split;
 }

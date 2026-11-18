@@ -76,6 +76,7 @@ public sealed partial class MainWindow
         Item(file, "document.save", "Save     Ctrl+S", () => SaveAsync(Current, false));
         Item(file, "document.saveAs", "Save As…", () => SaveAsync(Current, true));
         Item(file, "document.saveAll", "Save all     Ctrl+Shift+S", SaveAllAsync);
+        Item(file, "document.details", "Document details…", ShowDocumentDetailsAsync);
         Item(file, "document.import", "Import HTML or Word…"
            , ImportAsync
            , OptionalFeature.Import);
@@ -262,6 +263,7 @@ public sealed partial class MainWindow
                                                     , "Axiom Markdown"
                                                     , $"Axiom Markdown {ApplicationBuildIdentity.FromAssembly(typeof(MainWindow).Assembly).InformationalVersion}\nMarkdown editing with optional organization-controlled tools.\nLocal drafts, preferences and webview cache: {_paths.Root}\nThis edition has its own state and update feed.\nSee the repository User Guide and security review packet for policy and limitations."
                                                     , "OK"));
+        Item(help, "help.diagnostics", "Diagnostics and local data…", ShowDiagnosticsAsync);
         return menu;
     }
 
@@ -368,6 +370,7 @@ public sealed partial class MainWindow
           , "workspace.search" => new(_folder is not null, _folder is not null ? null : "Open a folder first.")
           , "navigation.searchResult" => new(_contentSearch.Results.SelectedItem is WorkspaceSearchResult, "Select a saved-text match first.")
           , "document.structure" => new(Current is not null, Current is not null ? null : "Open a document first.")
+          , "document.details" => new(Current is not null, Current is not null ? null : "Open a document first.")
           , "navigation.back" => new(_locationHistory.CanNavigate(false), _locationHistory.CanNavigate(false) ? null : "No previous document location.")
           , "navigation.forward" => new(_locationHistory.CanNavigate(true), _locationHistory.CanNavigate(true) ? null : "No forward document location.")
           , "navigation.nextTab" or "navigation.previousTab" => new(_items.Count > 1, _items.Count > 1 ? null : "Open another document tab first.")

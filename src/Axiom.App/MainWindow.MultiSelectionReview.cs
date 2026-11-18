@@ -135,7 +135,8 @@ public sealed partial class MainWindow
             && await File.ReadAllTextAsync(movedB) == saved["B.md"] && await File.ReadAllTextAsync(movedChild) == saved["Folder/Child.md"];
         checks["MovedBuffersRetainCaretSelectionRedoReadingModeAndDocumentIdentity"] = ReferenceEquals(bDocument, b.Editor.Document)
             && ReferenceEquals(childDocument, child.Editor.Document) && b.Editor.CanRedo && child.Editor.CanRedo && b.Editor.CaretOffset == bCaret
-            && child.Editor.CaretOffset == childCaret && b.Editor.SelectionLength == 2 && child.Editor.SelectionLength == 4 && b.ViewMode == 2;
+            && child.Editor.CaretOffset == childCaret && b.Editor.SelectionLength == 2 && child.Editor.SelectionLength == 4
+            && b.ViewMode == WorkbenchDocumentViewMode.PreviewOnly;
         checks["UnrelatedActiveDirtyBufferIsNeitherSavedNorRetargeted"] = ReferenceEquals(Current, a) && ReferenceEquals(aDocument, a.Editor.Document)
             && a.Session.Text == aText && a.Session.IsDirty && a.Editor.CaretOffset == aCaret && a.Editor.SelectionLength == 3 && await File.ReadAllTextAsync(aPath) == saved["A.md"];
         var recent = RecentDocuments.Load();

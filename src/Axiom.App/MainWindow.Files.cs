@@ -95,7 +95,7 @@ public sealed partial class MainWindow
             await SaveToAsync(tab, path);
         }
 
-        tab.Editor.Text = tab.Session.Text;
+        SynchronizeEditorWithSavedText(tab);
         RefreshHeader(tab);
         WatchDocuments();
         RenderPreview();
@@ -127,9 +127,19 @@ public sealed partial class MainWindow
             await _documents.SaveAsAsync(tab.Session, path);
         }
 
-        tab.Editor.Text = tab.Session.Text;
+        SynchronizeEditorWithSavedText(tab);
         RefreshHeader(tab);
         WatchDocuments();
+    }
+
+    private static void SynchronizeEditorWithSavedText(EditorTab tab)
+    {
+        if (string.Equals(tab.Editor.Text, tab.Session.Text, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        tab.Editor.Text = tab.Session.Text;
     }
 
     private async Task SaveAllAsync()

@@ -96,7 +96,7 @@ public sealed partial class MainWindow
         checks["MovedTabRetainsItsEditorDocumentCaretSelectionRedoAndEncoding"] = ReferenceEquals(document, tab.Editor.Document) && tab.Session.Text == saved
             && !tab.Session.IsDirty && tab.Editor.CanRedo && tab.Editor.CaretOffset == caret && tab.Editor.SelectionStart == selection && tab.Editor.SelectionLength == 4
             && tab.Session.ObservedEncoding == encoding && tab.Session.DraftKey == draftKey && tab.Editor.IsEnabled;
-        checks["MoveRetainsPerTabReadingModeAndDoesNotReorderTabs"] = tab.ViewMode == 2 && _items.SequenceEqual(order);
+        checks["MoveRetainsPerTabReadingModeAndDoesNotReorderTabs"] = tab.ViewMode == WorkbenchDocumentViewMode.PreviewOnly && _items.SequenceEqual(order);
         checks["UnrelatedActiveDirtyDocumentIsNotSavedOrRetargeted"] = ReferenceEquals(Current, other) && ReferenceEquals(otherDocument, other.Editor.Document)
             && other.Session.IsDirty && other.Session.Text == otherText && other.Editor.CanUndo && other.Editor.CaretOffset == otherCaret
             && other.Editor.SelectionLength == 3 && await File.ReadAllTextAsync(otherPath) == "# Other saved\n";

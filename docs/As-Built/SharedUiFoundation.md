@@ -373,3 +373,27 @@ Axiom.Ui 0.46.0 adds WorkbenchMenuKeyboard, which routes Alt-alone, F10 and sect
 # Shared toolbar keyboard focus (UI-008)
 
 Axiom.Ui 0.47.0 adds a visible focus border to shared toolbar icon buttons. Both themes and both edition hosts consume the same WorkbenchStyles rule; hosts retain command registration, availability, tooltips and toolbar composition.
+
+# Shared document details surface (UI-032)
+
+Axiom.Ui 0.48.0 provides the scrollable, selectable, read-only `WorkbenchDocumentDetailsWindow`. Both hosts supply their own details and active-document availability; the shared component owns only presentation and accessible control names. It does not save or mutate documents.
+
+# Shared external-change comparison (UI-030)
+
+Axiom.Ui 0.49.0 provides `WorkbenchExternalChangeWindow` and the typed `WorkbenchExternalChangeChoice`. Both hosts supply the local and disk snapshots and map the selected choice to their existing document/recovery services. Clean external updates still reload automatically. Dirty conflicts preserve both snapshots; Use my edits updates the known disk baseline before a deliberate Save, Reload disk version adopts disk content, and Keep editing leaves Save blocked. The shared window owns comparison presentation and choice labels; file watching, conflict detection, saving, draft cleanup and host policies remain in each edition.
+
+# Per-document view modes share semantics and pane geometry — UI-031
+
+Axiom.Ui 0.50.0 defines `WorkbenchDocumentViewMode` (`Split`, `EditorOnly`, `PreviewOnly`) and applies shared pane geometry through `WorkbenchPaneGeometry.ApplyDocumentView`. Full Axiom uses its backed per-tab Split/PreviewOnly Read/Edit button; Markdown uses its backed per-tab three-mode selector. Host tab state, focus, selection, scroll and policy stay host-owned. Consumer suites pass in both hosts; the isolated Markdown pane-layout probe verifies mode changes, retained scroll/selection and the split ratio across tab changes and process restart. Physical interaction and human visual/accessibility review remain separate.
+
+## UI-093 Markdown offline walkthrough
+
+The shared Help browser adds Guided walkthrough only when the host supplies it. Markdown packages its own captioned `Walkthrough/index.html` and opens it in the default browser, keeping edition-specific steps out of Axiom.Ui. The walkthrough uses local HTML, CSS and JavaScript only, has no automatic playback, and leaves every step readable when scripting is unavailable.
+
+## UI-094 Markdown diagnostics and local data
+
+Markdown registers Diagnostics and local data through its Help command source and presents the report in Axiom.Ui 0.52.0's shared read-only details window. The host provider reports build/runtime/architecture and local path/file metadata. It does not inspect document content, log contents, credentials or database contents; collecting the report does not modify local state.
+
+## Recycled outline rows and Markdown Save retention
+
+The shared outline template renders a recycled null item as an empty row before reading its label. Markdown's Save and Save As paths keep the existing editor document when its text already matches the saved session, preserving caret, selection and Undo; the native review probe covers explicit Save followed by Undo. Candidate 0.2.1 predates the null guard and remains retained with its reported crash.

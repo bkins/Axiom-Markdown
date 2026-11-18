@@ -85,6 +85,31 @@ public sealed partial class MainWindow
             && tab.Session.Text == source && tab.Session.IsDirty && tab.Editor.CanUndo && tab.Editor.CaretOffset == caret
             && tab.Editor.SelectionStart == selection && tab.Editor.SelectionLength == 4 && await File.ReadAllTextAsync(firstPath) == saved
             && Directory.GetFiles(workspace, "*.md", SearchOption.AllDirectories).Length == 2;
+
+        var savePath = Path.Combine(workspace, "Save caret and undo.md");
+        var savedText = string.Join('\n', Enumerable.Range(1, 80).Select(line => $"Saved line {line}"));
+        await File.WriteAllTextAsync(savePath, savedText);
+        await OpenAsync(savePath);
+        var saveTab = Current!;
+        saveTab.Editor.AppendText("\nWorking edit");
+        var editedText = saveTab.Session.Text;
+        var targetOffset = editedText.IndexOf("Saved line 60", StringComparison.Ordinal) + 5;
+        saveTab.Editor.Select(targetOffset, 4);
+        var saveDocument = saveTab.Editor.Document;
+        var saveCaret = saveTab.Editor.CaretOffset;
+        var saveSelectionStart = saveTab.Editor.SelectionStart;
+        var saveSelectionLength = saveTab.Editor.SelectionLength;
+
+        await SaveAsync(saveTab, false);
+
+        checks["ExplicitSaveRetainsDocumentCaretSelectionAndUndo"] = ReferenceEquals(saveDocument, saveTab.Editor.Document)
+            && saveTab.Editor.CaretOffset == saveCaret && saveTab.Editor.SelectionStart == saveSelectionStart
+            && saveTab.Editor.SelectionLength == saveSelectionLength && saveTab.Editor.CanUndo
+            && !saveTab.Session.IsDirty && await File.ReadAllTextAsync(savePath) == editedText;
+        saveTab.Editor.Undo();
+        checks["UndoAfterSaveRevertsOnlyTheWorkingBuffer"] = saveTab.Session.Text == savedText && saveTab.Session.IsDirty
+            && await File.ReadAllTextAsync(savePath) == editedText;
+
         return checks;
     }
 

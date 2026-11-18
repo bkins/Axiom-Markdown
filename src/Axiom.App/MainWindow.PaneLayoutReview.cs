@@ -15,16 +15,19 @@ public sealed partial class MainWindow
     {
         var checks = new Dictionary<string, bool>();
         var path = Path.Combine(root, "Pane layout.md");
-        const string saved = "# Pane layout\n\nRetained Markdown\n";
+        var saved = "# Pane layout\n\n" + string.Join('\n', Enumerable.Range(0, 80).Select(line => $"Retained Markdown line {line}"));
         await File.WriteAllTextAsync(path, saved);
         await OpenAsync(path);
         var first = Current!;
         first.Editor.AppendText("\nretained unsaved source");
         first.Editor.Select(3, 4);
+        first.Editor.ScrollToVerticalOffset(400);
+        UpdateLayout();
         var source = first.Session.Text;
         var document = first.Editor.Document;
         var caret = first.Editor.CaretOffset;
         var selection = first.Editor.SelectionStart;
+        var verticalOffset = first.Editor.TextArea.TextView.VerticalOffset;
         var presentation = _preferences;
         await _sharedCommands.ExecuteAsync("view.outline");
         _workbench.ColumnDefinitions[0].Width = new GridLength(315);
@@ -99,7 +102,9 @@ public sealed partial class MainWindow
             && _viewMode.SelectedIndex == 1 && _preferences.ShowFileNavigator && !_preferences.ShowOutline && !_contentSearchShown && !_helpHost.IsVisible;
         checks["PaneActionsPreserveCaretSelectionDirtySourceUndoAndSavedBytes"] = ReferenceEquals(Current, first) && ReferenceEquals(document, first.Editor.Document)
             && first.Session.Text == source && first.Session.IsDirty && first.Editor.CanUndo && first.Editor.CaretOffset == caret
-            && first.Editor.SelectionStart == selection && first.Editor.SelectionLength == 4 && await File.ReadAllTextAsync(path) == saved
+            && first.Editor.SelectionStart == selection && first.Editor.SelectionLength == 4
+            && Math.Abs(first.Editor.TextArea.TextView.VerticalOffset - verticalOffset) < 1
+            && await File.ReadAllTextAsync(path) == saved
             && _preferences.CompactWorkbench == presentation.CompactWorkbench && _preferences.ToolbarCommands == presentation.ToolbarCommands;
         _paneLayout = new MarkdownWorkbenchLayout(300, 280, 330, 380, 0.62, true);
         _helpWidth = 380;

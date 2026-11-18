@@ -1,5 +1,13 @@
 # Design decisions
 
+## UI-093/UI-094: keep walkthrough content and diagnostic facts with the host
+
+The shared Help browser renders its walkthrough action only when a host supplies one. Markdown owns a static offline walkthrough asset and launches it through the operating system's default browser. Markdown also owns the read-only diagnostics data provider, while Axiom.Ui supplies the titled details window. The provider reports only build/runtime and local file metadata; it does not read document, log or database contents.
+
+## Exact outline recovery follows the current shared package
+
+The Markdown 0.2.1 candidate is retained with its observed outline template failure. Current builds use the shared `WorkbenchOutlinePresentation`, whose item template checks for a null recycled heading before reading its label. A new candidate must be built and reviewed under a distinct identity; the retained package and its evidence are not rewritten.
+
 ## ENH-339: shared plain-template presentation with host-owned document policy
 
 Use one Axiom.Ui review window and one Axiom.Templates source/expansion component for both editions. The shared UI receives the host's title expansion callback and never opens files, creates sessions or persists recovery. Each edition selects and reads a bounded local Markdown source, strips a recognized first-line identity during expansion, confirms the preview, verifies ordinary-document identity state and protects its unsaved draft before showing a tab. Full's named workspace creation remains its separate existing operation; its enrollment and write semantics are unchanged.
@@ -136,7 +144,7 @@ The isolated native Markdown probe exercises LF/CRLF unordered/ordered/task cont
 
 Axiom.Ui 0.14.1+52ae7258eead provides contributed topic/search/result controls, close and optional resize/walkthrough actions, and passage navigation/highlighting. Hosts supply only their own guide, search adapter, reader control and browser policy. The component contains no guide, native webview dependency or optional domain module. Full HelpPanel is now an adapter retaining its guide/command appendix, search service, renderer, theme and navigation boundaries.
 
-Markdown embeds docs/USER-GUIDE.md directly as its own assembly resource. Its retained export/parser backend supplies offline body search; the small HelpSearchService follows the original Full implementation without bringing Full-only services into the edition. Help > Offline User Guide and F1 open a nonmodal embedded right pane; navigator focus selects filename-filter guidance, editor focus selects Documents. Close restores the prior outline layout and editor focus. Resize is session-only and bounded to leave editor space. Settings and Recent documents expose applicable Help in windows owned by their modal dialog; Markdown omits the unbacked walkthrough action.
+Markdown embeds docs/USER-GUIDE.md directly as its own assembly resource. Its retained export/parser backend supplies offline body search; the small HelpSearchService follows the original Full implementation without bringing Full-only services into the edition. Help > Offline User Guide and F1 open a nonmodal embedded right pane; navigator focus selects filename-filter guidance, editor focus selects Documents. Close restores the prior outline layout and editor focus. Resize is session-only and bounded to leave editor space. Settings and Recent documents expose applicable Help in windows owned by their modal dialog. Markdown supplies its own packaged walkthrough to the shared optional Help action and registers host-owned diagnostics through the shared read-only details window.
 
 The Markdown Help renderer uses the existing sanitizer, a separate native cache and PreviewBrowserPolicy. External resources/navigation and new windows remain blocked; any sanitation or blocked-image notice stays separate from search status. Help never invokes document, network or process commands. Source, selection/caret, Undo, dirty state and saved bytes remain independent of Help input.
 
@@ -350,3 +358,15 @@ Shared menu-key logic derives accelerators from the groups composed for the curr
 ## Toolbar icons expose keyboard focus in the shared style
 
 Axiom.Ui 0.47.0 gives `Button.toolbar-icon:focus-visible` the same accent border in both editions. Keeping the state in WorkbenchStyles preserves one keyboard-focus treatment across hosts and themes; command availability and tooltip behavior remain host contributions.
+
+## Document details share presentation and keep policy in the host
+
+Axiom.Ui 0.48.0 provides one scrollable, selectable, read-only document-details window. Each edition supplies its own metadata and recovery text and registers the command only through its existing host command path. The shared window does not read or mutate document state.
+
+## External-change comparison shares presentation and choice vocabulary
+
+Axiom.Ui 0.49.0 presents the local and disk snapshots in one side-by-side comparison and returns a typed choice. Hosts retain conflict detection, file monitoring, reload/save behavior, recovery cleanup and all mutation policy. A missing/closed choice defaults to Keep editing so the unresolved conflict remains protected.
+
+## Per-document view modes share semantics and pane geometry
+
+The shared `WorkbenchDocumentViewMode` defines Split, EditorOnly and PreviewOnly, and `WorkbenchPaneGeometry.ApplyDocumentView` maps those values to pane visibility and split geometry. Host controls remain capability-specific: Full has Split/PreviewOnly, and Markdown has all three. Hosts own tab state and document policy. Full skips document-state capture during destination-tab mode activation so the old editor viewport cannot replace the destination's saved scroll position.

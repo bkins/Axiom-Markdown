@@ -55,4 +55,15 @@ public sealed class WorkbenchStructureTests
         Assert.Equal("H3", visual.GetLogicalDescendants().OfType<TextBlock>().First().Text);
         Assert.Equal("Nested heading", visual.GetLogicalDescendants().OfType<TextBlock>().Last().Text);
     }
+
+    [AvaloniaFact]
+    public void OutlineTemplateRendersRecycledNullItemWithoutThrowing()
+    {
+        var list = new ListBox();
+        WorkbenchOutlinePresentation.Apply<WorkbenchStructureRow>(list, row => row.Text, row => row.LineNumber);
+
+        var visual = Assert.IsType<TextBlock>(list.ItemTemplate!.Build(null!));
+
+        Assert.Null(visual.Text);
+    }
 }

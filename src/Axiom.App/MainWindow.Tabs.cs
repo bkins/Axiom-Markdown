@@ -94,7 +94,7 @@ public sealed partial class MainWindow
         _previewScrollSynchronization?.Reset();
         if (!_cyclingTabSelection) _tabHistory.Cancel();
         _editorHost.Content     = Current?.Editor;
-        _viewMode.SelectedIndex = Current?.ViewMode ?? 0;
+        _viewMode.SelectedIndex = (int)(Current?.ViewMode ?? WorkbenchDocumentViewMode.Split);
         ApplyView();
         RefreshOutline();
         RenderPreview();

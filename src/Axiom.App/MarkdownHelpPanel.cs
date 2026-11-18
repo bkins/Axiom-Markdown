@@ -18,7 +18,11 @@ internal sealed class MarkdownHelpPanel : UserControl
     internal WorkbenchHelpBrowser Browser { get; }
     internal NativeWebView PreviewForReview => _view;
 
-    internal MarkdownHelpPanel(string cacheRoot, AppearancePreference appearance, Action close, Action<double>? resize = null)
+    internal MarkdownHelpPanel(string                 cacheRoot
+                             , AppearancePreference appearance
+                             , Action               close
+                             , Action<double>?      resize = null
+                             , Action?              walkthrough = null)
     {
         _appearance = appearance;
         var markdown = _markdown = MarkdownOfflineHelp.Read();
@@ -31,7 +35,7 @@ internal sealed class MarkdownHelpPanel : UserControl
                                             .Select(match => new WorkbenchHelpMatch(match.Fragment, match.Label, match.Excerpt)).ToArray()
                                         , NavigateAsync
                                         , reader
-                                        , new WorkbenchHelpActions(close, resize));
+                                        , new WorkbenchHelpActions(close, resize, walkthrough));
         AutomationProperties.SetName(_view, "Offline Markdown Help content");
         Content = Browser;
         _view.EnvironmentRequested += (_, args) =>

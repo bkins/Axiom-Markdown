@@ -23,7 +23,10 @@ public sealed partial class MainWindow
                            , MinHeight             = 350
                            , WindowStartupLocation = WindowStartupLocation.CenterOwner
                          };
-            var content = new MarkdownHelpPanel(_paths.Root, _appearance, dialog.Close);
+            var content = new MarkdownHelpPanel(_paths.Root
+                                             , _appearance
+                                             , dialog.Close
+                                             , walkthrough: OpenWalkthroughFromHelp);
             content.SelectContext(context);
             dialog.Content = content;
             dialog.Show(owner);
@@ -40,7 +43,7 @@ public sealed partial class MainWindow
             _helpWidth = WorkbenchPaneGeometry.HelpWidth(_helpWidth + delta, Bounds.Width);
             ApplyShellLayout();
             PersistPaneLayout();
-        });
+        }, OpenWalkthroughFromHelp);
         _helpHost.Child = _helpPanel;
         _helpHost.IsVisible = true;
         _helpPanel.SetAppearance(_appearance);

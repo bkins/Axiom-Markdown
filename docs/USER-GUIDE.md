@@ -16,7 +16,7 @@ Use Format for headings, bold, italic, lists, links, tables, code and hard break
 
 Draft recovery protects unsaved buffers in local SQLite without saving document files. On the next launch, choose Recover, Discard draft or Keep for later. Closing the recovery prompt keeps the draft. Recovery is not an independent backup of saved files.
 
-External changes reload a clean buffer. If your buffer is dirty, choose Reload saved file, Keep local version or Keep editing. Keep local version authorizes a subsequent explicit Save; Keep editing preserves the conflict and blocks saving over it. External deletion keeps the buffer and directs Save to a new path.
+External changes reload a clean buffer. If your buffer is dirty, a shared side-by-side comparison shows your edits and the saved version. Choose Reload disk version, Use my edits or Keep editing. Use my edits preserves your buffer and authorizes a subsequent explicit Save; Keep editing leaves the conflict unresolved and blocks saving over it. External deletion keeps the buffer and directs Save to a new path.
 
 ## Preview and trust
 
@@ -90,7 +90,11 @@ Recycle requires explicit confirmation and sends items to the Windows Recycle Bi
 
 ## Shared UI development
 
-The development branch uses original Axiom's common title bar, caption controls, vector icons, menu-opening controls and toolbar customization. Organization-disabled features stay visible with an explanation; functionality absent from an edition contributes no control. Existing editing, Save shortcuts and safety prompts keep their current behavior. Remaining tab, authoring and Help conveniences are still pending; retained review builds are unchanged.
+The development branch uses original Axiom's common title bar, caption controls, vector icons, menu-opening controls and toolbar customization. Shared controls appear when the host supplies their backing capability; unavailable edition features do not create dead controls. Organization-disabled features stay visible with an explanation. Existing editing, Save shortcuts and safety prompts keep their current behavior. Retained review builds are unchanged.
+
+### Document details
+
+File → **Document details** opens a read-only, scrollable view for the active document. It reports the path or unsaved-draft state, saved/dirty/external-conflict state, observed encoding, document identity when present, recovery state, application version and local data path. It is disabled when no document is open and does not save or modify the buffer.
 
 ### Customize the toolbar
 
@@ -153,7 +157,9 @@ In a Markdown list, **Enter** continues its bullet or number; task-list continua
 
 Choose **Help > Offline User Guide** or press **F1**. Help stays beside your document so you can keep editing. Browse topics or type in **Search Help text** to search headings and guidance without an internet connection. Select a matching passage to bring it into view and highlight the search text. F1 in the file navigator selects filename-filter guidance; in the editor it selects Documents.
 
-Use **−** and **+** to adjust the pane width for this session. **Close Help** restores the prior outline view and returns to the editor. Help in Settings or Recent documents opens the applicable topic in a separate window owned by that dialog. Reading or searching Help does not save your document or replace its selection, Undo or unsaved changes. External destinations and images remain blocked inside Help.
+Use **−** and **+** to adjust the pane width for this session. **Guided walkthrough** opens the bundled, captioned steps in your default browser; it works offline. **Close Help** restores the prior outline view and returns to the editor. Help in Settings or Recent documents opens the applicable topic in a separate window owned by that dialog. Reading or searching Help does not save your document or replace its selection, Undo or unsaved changes. External destinations and images remain blocked inside Help.
+
+Choose **Help > Diagnostics and local data…** to review the app version, operating system, .NET runtime, process architecture, application folder, local state folder, database presence/size, and log-file count/latest modification time. The report does not read or show document text, log contents, credentials, or database contents.
 
 
 ### Editor options and reset (development source)

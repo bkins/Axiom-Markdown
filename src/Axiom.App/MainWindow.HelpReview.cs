@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -42,6 +43,20 @@ public sealed partial class MainWindow
             if (!ready) await Task.Delay(100);
         }
         checks["BundledGuideRendersOffline"] = ready;
+        string? launchedWalkthroughPath = null;
+        WalkthroughLaunchForTesting = path =>
+        {
+            launchedWalkthroughPath = path;
+            return Task.CompletedTask;
+        };
+        var walkthroughButton = help.Browser.GetLogicalDescendants().OfType<Button>()
+                                    .Single(button => AutomationProperties.GetName(button) == "Open captioned app walkthrough");
+        walkthroughButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await WaitForCurrentOperationAsync();
+        checks["HelpShowsAndOpensItsPackagedEditionWalkthrough"] = launchedWalkthroughPath is { } walkthroughPath
+            && File.Exists(walkthroughPath)
+            && Path.GetRelativePath(AppContext.BaseDirectory, walkthroughPath)
+                .Equals(Path.Combine("Walkthrough", "index.html"), StringComparison.OrdinalIgnoreCase);
         help.Browser.Search.Focus();
         help.Browser.Search.RaiseEvent(new TextInputEventArgs { RoutedEvent = TextInputEvent, Text = "unsaved" });
         await Task.Delay(150);
@@ -90,12 +105,40 @@ public sealed partial class MainWindow
         var contextualPanel = (MarkdownHelpPanel)contextHelp.Content!;
         checks["ModalContextHelpIsOwnedByTheDialogAndSelectsItsTopic"] = contextHelp.IsEnabled
             && contextualPanel.Browser.SelectedTopic?.Label.Contains("Recent documents", StringComparison.Ordinal) == true;
+        checks["ModalHelpAlsoOffersTheHostWalkthrough"] = contextualPanel.Browser.GetLogicalDescendants().OfType<Button>()
+            .Any(button => AutomationProperties.GetName(button) == "Open captioned app walkthrough");
         contextHelp.Close();
         recent.GetLogicalDescendants().OfType<Button>().Single(button => Equals(button.Content, "Cancel"))
               .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await recentOperation;
         checks["ContextHelpCancelRetainsDirtySourceAndHistory"] = tab.Session.Text == source && tab.Session.IsDirty
             && RecentDocuments.Load().Any(entry => entry.Path == path) && await File.ReadAllTextAsync(path) == saved;
+
+        const string logContentSentinel = "DIAGNOSTICS-MUST-NOT-READ-LOG-CONTENT";
+        await File.WriteAllTextAsync(Path.Combine(_paths.LogDirectory, "axiom-diagnostics-probe.log"), logContentSentinel);
+        var diagnosticsOperation = _sharedCommands.ExecuteAsync("help.diagnostics");
+        await Task.Delay(100);
+        var diagnosticsWindow = OwnedWindows.Single(window => window.Title == "Axiom Markdown diagnostics");
+        var diagnosticsText = diagnosticsWindow.GetLogicalDescendants().OfType<TextBox>().Single();
+        var diagnosticsReport = diagnosticsText.Text ?? string.Empty;
+        checks["DiagnosticsShowBuildRuntimeAndLocalStateMetadata"] = diagnosticsReport.Contains("Application: Axiom Markdown", StringComparison.Ordinal)
+            && diagnosticsReport.Contains("Version: ", StringComparison.Ordinal)
+            && diagnosticsReport.Contains("Operating system: ", StringComparison.Ordinal)
+            && diagnosticsReport.Contains(".NET runtime: ", StringComparison.Ordinal)
+            && diagnosticsReport.Contains("Process architecture: ", StringComparison.Ordinal)
+            && diagnosticsReport.Contains("Application directory: ", StringComparison.Ordinal)
+            && diagnosticsReport.Contains("Local state root: " + _paths.Root, StringComparison.Ordinal)
+            && diagnosticsReport.Contains("Database: ", StringComparison.Ordinal)
+            && diagnosticsReport.Contains("log files; newest modified", StringComparison.Ordinal);
+        checks["DiagnosticsWindowUsesAccessibleSharedLabels"] = AutomationProperties.GetName(diagnosticsText) == "Axiom Markdown diagnostics"
+            && diagnosticsWindow.GetLogicalDescendants().OfType<Button>()
+                .Any(button => AutomationProperties.GetName(button) == "Close Axiom Markdown diagnostics");
+        checks["DiagnosticsDoNotIncludeLogOrDocumentContents"] = !diagnosticsReport.Contains(logContentSentinel, StringComparison.Ordinal)
+            && !diagnosticsReport.Contains(source, StringComparison.Ordinal);
+        diagnosticsWindow.GetLogicalDescendants().OfType<Button>()
+                         .Single(button => AutomationProperties.GetName(button) == "Close Axiom Markdown diagnostics")
+                         .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await diagnosticsOperation;
         return checks;
     }
 }

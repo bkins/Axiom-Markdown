@@ -27,7 +27,7 @@ public sealed partial class MainWindow
         var preferenceBytes = await File.ReadAllBytesAsync(Path.Combine(_paths.Root, "editor.json"));
         var layoutBytes = await File.ReadAllBytesAsync(Path.Combine(_paths.Root, "layout.json"));
         var previousWindow = WindowState;
-        var previousView = tab.ViewMode;
+        var previousView = (int)tab.ViewMode;
         checks["AllFocusedViewCommandsAreBacked"] = new[] { "fullscreen", "zen", "presentation", "standard" }
             .All(mode => _sharedCommands.Commands.Any(command => command.Id == "view.mode." + mode));
         tab.Editor.TextArea.RaiseEvent(new KeyEventArgs { RoutedEvent = KeyDownEvent, Key = Key.F11 });

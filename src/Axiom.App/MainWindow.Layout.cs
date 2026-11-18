@@ -10,9 +10,10 @@ public sealed partial class MainWindow
 {
     private void ApplyView()
     {
-        _editorHost.IsVisible                    = _viewMode.SelectedIndex != 2;
-        _preview.IsVisible                       = _viewMode.SelectedIndex != 1;
-        WorkbenchPaneGeometry.ApplyEditorSplit(_documentGrid, _editorHost.IsVisible, _preview.IsVisible, _paneLayout.EditorFraction);
+        var mode = Current?.ViewMode ?? WorkbenchDocumentViewMode.Split;
+        _editorHost.IsVisible                    = mode != WorkbenchDocumentViewMode.PreviewOnly;
+        _preview.IsVisible                       = mode != WorkbenchDocumentViewMode.EditorOnly;
+        WorkbenchPaneGeometry.ApplyDocumentView(_documentGrid, mode, _paneLayout.EditorFraction);
         if (_splitters.Count > 2) _splitters[2].IsVisible = _editorHost.IsVisible && _preview.IsVisible;
         ApplyFocusedViewLayout();
         RefreshDocumentChrome();
@@ -35,9 +36,9 @@ public sealed partial class MainWindow
         };
         _viewMode.SelectionChanged += (_, _) =>
         {
-            if (Current is { } tab)
+            if (Current is { } tab && _viewMode.SelectedIndex >= 0)
             {
-                tab.ViewMode = _viewMode.SelectedIndex;
+                tab.ViewMode = (WorkbenchDocumentViewMode)_viewMode.SelectedIndex;
             }
 
             ApplyView();

@@ -69,7 +69,7 @@ public sealed partial class MainWindow
         _toolRail.Buttons.Last().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await WaitForCurrentOperationAsync();
         checks["RegisteredResetRestoresDefaultPanesWithoutChangingEditorMode"] = !_helpHost.IsVisible && !_contentSearchShown && _paneLayout.EditorFraction == 0.5
-            && _viewMode.SelectedIndex == tab.ViewMode;
+            && _viewMode.SelectedIndex == (int)tab.ViewMode;
         await _sharedCommands.ExecuteAsync("view.mode.zen");
         checks["FocusedViewTemporarilySuppressesRegisteredTools"] = !_toolRail.IsVisible;
         await _sharedCommands.ExecuteAsync("view.mode.standard");

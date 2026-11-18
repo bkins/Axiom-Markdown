@@ -10,7 +10,7 @@ public sealed partial class MainWindow
     {
         var checks = new Dictionary<string, bool>();
         var path = Path.Combine(root, "Structure.md");
-        const string saved = "# Start\n\n### Nested\n\n[Local](Other.md)\n\n- [ ] Inspect this task\n\n```csharp\nvar retained = 1;\n```\n\n| One | Two |\n|---|---|\n| A | B |\n";
+        const string saved = "# Start\n\n### Nested\n\n## Other item\n\n[Local](Other.md)\n\n- [ ] Inspect this task\n\n```csharp\nvar retained = 1;\n```\n\n| One | Two |\n|---|---|\n| A | B |\n";
         await File.WriteAllTextAsync(path, saved);
         await OpenAsync(path);
         var tab = Current!;
@@ -33,6 +33,10 @@ public sealed partial class MainWindow
         var nested = _outline.Items.OfType<DocumentHeading>().Single(heading => heading.Text == "Nested");
         _outline.SelectedItem = nested;
         checks["CurrentNestedHeadingNavigatesItsExactOffsetAndEditorFocus"] = tab.Editor.CaretOffset == nested.Source.Offset && tab.Editor.TextArea.IsKeyboardFocusWithin;
+        var otherHeading = _outline.Items.OfType<DocumentHeading>().Single(heading => heading.Text == "Other item");
+        _outline.SelectedItem = otherHeading;
+        checks["SelectingOtherOutlineItemNavigatesItsExactOffsetAndEditorFocus"] = tab.Editor.CaretOffset == otherHeading.Source.Offset
+            && tab.Editor.TextArea.IsKeyboardFocusWithin;
         var operation = ShowDocumentStructureAsync();
         var browser = await WaitForLinkDialogForReviewAsync<WorkbenchStructureBrowserWindow<DocumentStructureNode>>();
         var kinds = browser.Nodes.Items.OfType<DocumentStructureNode>().Select(node => node.Kind).Distinct().ToArray();
