@@ -7,9 +7,9 @@ Status: local unsigned review candidate for the approved capability-driven share
 - [x] The 98-row edition inventory is implemented for its reviewed Full/Markdown assignments; the Markdown-only walkthrough and diagnostics implementations are documented in the linked shared UI checkpoint.
 - [x] Full consumer suite: 590/590 passed. Markdown consumer suite: 440/440 passed. Both load Axiom.Ui 0.52.0+0241f662b8b5 with matching SHA-256 `C87B06C0AC16F7DE196DEF7F1342ED9A161D6876479394BDAACEBD40E9589C6C`.
 - [x] Focused shared outline tests: 4/4 passed, including a recycled null outline item.
-- [x] Isolated native Help/diagnostics probe: 16/16 passed. Source outline interaction probe: 11/11 passed, including selecting “Other item” and verifying its exact caret offset and editor focus.
+- [x] Exact packaged native probes: Help/diagnostics 16/16, outline 11/11 (including selecting “Other item” with exact caret offset and editor focus), and file actions 16/16 (including Save caret/selection/Undo retention).
 - [x] Coding standards audit: 571 maintained files checked, no findings.
-- [ ] Run the packaged candidate and confirm its payload manifest and hashes after startup; exact-package results are in [the delivery record](DELIVERY-0.3.0.md).
+- [x] The exact package manifest covers 275 payload files; all 275 SHA-256 values still match after the native probes. Exact-package results are in [the delivery record](DELIVERY-0.3.0.md).
 
 Automated checks do not replace the human review below. The 0.2.1 crash occurred in the old item-template lambda while Avalonia recycled a virtualized row; “Other item” was the selected heading, not evidence that the document text was malformed.
 
