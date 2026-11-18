@@ -39,6 +39,10 @@ public sealed partial class MainWindow
             && document.Children[0].Children[0].Children[0].Children[0].Children[0].Children[0].Name == "Sixth";
         checks["LoadingAnOutlineDoesNotOpenOrDirtyItsSavedDocument"] = Documents.All(tab => tab.Session.Path != path)
             && await File.ReadAllTextAsync(path) == saved;
+        _folderFiles.SelectedItem = document;
+        await OpenSelectedFolderDocumentAsync();
+        checks["OpeningAWorkspaceFileFromItsSelectedRowOpensTheDocument"] = Current is { } selectedTab
+            && SamePath(selectedTab.Session.Path, path) && selectedTab.Session.Text == saved;
         await OpenAsync(path);
         var tab = Current!;
         tab.Editor.AppendText("\nworking source edit\n");

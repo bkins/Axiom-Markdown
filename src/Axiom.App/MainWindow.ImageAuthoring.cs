@@ -11,9 +11,18 @@ public sealed partial class MainWindow
 {
     internal Func<Task<string?>>? ImagePathForReview { get; set; }
     internal Func<Task<Bitmap?>>? ClipboardImageForReview { get; set; }
+    private Bitmap? _shortcutClipboardBitmap;
 
     private Task InsertImageAsync() => RunImageInsertionAsync(AcquireSelectedImageAsync);
-    private Task PasteImageAsync() => RunImageInsertionAsync(AcquireClipboardImageAsync);
+    private Task PasteImageAsync()
+    {
+        if (_shortcutClipboardBitmap is { } bitmap)
+        {
+            return RunImageInsertionAsync(() => Task.FromResult<ImageAssetSnapshot?>(SnapshotBitmap(bitmap)));
+        }
+
+        return RunImageInsertionAsync(AcquireClipboardImageAsync);
+    }
 
     private WorkbenchCommandAvailability ImageInsertionAvailability()
     {
@@ -61,14 +70,23 @@ public sealed partial class MainWindow
 
     private async Task<ImageAssetSnapshot?> AcquireClipboardImageAsync()
     {
-        using var bitmap = Program.EditorContextProbeRoot is not null && ClipboardImageForReview is { } fixture
-            ? await fixture() : Clipboard is { } clipboard ? await clipboard.TryGetBitmapAsync() : null;
+        using var bitmap = await ReadClipboardBitmapAsync();
         if (bitmap is null)
         {
             _status.Text = "No supported bitmap image is available. Use Insert image for a local image file.";
             return null;
         }
         return SnapshotBitmap(bitmap);
+    }
+
+    private Task<Bitmap?> ReadClipboardBitmapAsync()
+    {
+        if (Program.EditorContextProbeRoot is not null && ClipboardImageForReview is { } fixture)
+        {
+            return fixture();
+        }
+
+        return Clipboard is { } clipboard ? clipboard.TryGetBitmapAsync() : Task.FromResult<Bitmap?>(null);
     }
 
     private static ImageAssetSnapshot SnapshotBitmap(Bitmap bitmap)

@@ -106,6 +106,19 @@ public sealed partial class MainWindow
             && saveTab.Editor.CaretOffset == saveCaret && saveTab.Editor.SelectionStart == saveSelectionStart
             && saveTab.Editor.SelectionLength == saveSelectionLength && saveTab.Editor.CanUndo
             && !saveTab.Session.IsDirty && await File.ReadAllTextAsync(savePath) == editedText;
+        await Task.Delay(400);
+        await WaitForCurrentOperationAsync();
+        var atomicSaveRetainedPath = SamePath(saveTab.Session.Path, savePath);
+        checks["AtomicSaveDoesNotRetargetTheOpenTabToItsTemporaryBackup"] = atomicSaveRetainedPath;
+        if (atomicSaveRetainedPath)
+        {
+            await SaveAsync(saveTab, false);
+            await Task.Delay(400);
+            await WaitForCurrentOperationAsync();
+        }
+        checks["ASecondSaveUsesTheOriginalDocumentWithoutSaveAs"] = atomicSaveRetainedPath
+            && SamePath(saveTab.Session.Path, savePath) && !saveTab.Session.IsDirty
+            && await File.ReadAllTextAsync(savePath) == editedText;
         saveTab.Editor.Undo();
         checks["UndoAfterSaveRevertsOnlyTheWorkingBuffer"] = saveTab.Session.Text == savedText && saveTab.Session.IsDirty
             && await File.ReadAllTextAsync(savePath) == editedText;

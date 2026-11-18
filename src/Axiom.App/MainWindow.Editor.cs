@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
@@ -136,6 +137,39 @@ public sealed partial class MainWindow
             await _sharedCommands.ExecuteAsync("editor.find");
             return;
         }
+        if (eventArgs.Key == Key.V && eventArgs.KeyModifiers == KeyModifiers.Control && Current?.Editor.IsKeyboardFocusWithin == true
+            && _sharedCommands.Find("editor.pasteImage") is { } imagePaste && imagePaste.Availability().Enabled)
+        {
+            Bitmap? bitmap = null;
+            try
+            {
+                bitmap = await ReadClipboardBitmapAsync();
+            }
+            catch (Exception error) when (error is IOException or InvalidOperationException or NotSupportedException or System.Runtime.InteropServices.ExternalException)
+            {
+                // Leave Ctrl+V to the editor's regular text paste when the clipboard cannot supply an image.
+            }
+
+            if (bitmap is not null)
+            {
+                using (bitmap)
+                {
+                    _shortcutClipboardBitmap = bitmap;
+                    try
+                    {
+                        eventArgs.Handled = true;
+                        await _sharedCommands.ExecuteAsync("editor.pasteImage");
+                    }
+                    finally
+                    {
+                        _shortcutClipboardBitmap = null;
+                    }
+                }
+
+                return;
+            }
+        }
+
         var commandId = WorkbenchShortcutRouter.Find(_shortcutBindings, eventArgs);
         if (commandId is null || NativeShortcutIds.Contains(commandId) || commandId.StartsWith("editor.format.", StringComparison.Ordinal) && Current?.Editor.IsKeyboardFocusWithin != true)
         {

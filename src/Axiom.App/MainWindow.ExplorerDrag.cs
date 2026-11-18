@@ -23,6 +23,7 @@ public sealed partial class MainWindow
     private readonly DispatcherTimer _explorerScrollTimer = new() { Interval = TimeSpan.FromMilliseconds(50) };
     private ScrollViewer? _explorerScrollViewer;
     private int _explorerScrollDirection;
+    private bool? _explorerDocumentExpandedBeforePress;
     private void InitializeExplorerDrag()
     {
         _folderFiles.AddHandler(PointerPressedEvent
@@ -34,7 +35,11 @@ public sealed partial class MainWindow
                               , RoutingStrategies.Tunnel
                               , handledEventsToo: true);
         _folderFiles.AddHandler(PointerReleasedEvent
-                              , (_, _) => _explorerDragPress = null
+                              , ExplorerPointerReleased
+                              , RoutingStrategies.Tunnel
+                              , handledEventsToo: true);
+        _folderFiles.AddHandler(InputElement.DoubleTappedEvent
+                              , ExplorerDocumentDoubleTapped
                               , RoutingStrategies.Tunnel
                               , handledEventsToo: true);
         DragDrop.SetAllowDrop(_folderFiles, true);
@@ -65,6 +70,8 @@ public sealed partial class MainWindow
     {
         _explorerDragPress    = null;
         _suppressExplorerOpen = false;
+        var pressedNode = ExplorerItem(eventArgs.Source)?.DataContext as WorkspaceTreeNode;
+        _explorerDocumentExpandedBeforePress = pressedNode is { IsDocument: true } ? pressedNode.IsExpanded : null;
         if (_busy || _closing || _folder is null || _folderFiles.SelectedItems.Count > 1 || eventArgs.KeyModifiers != KeyModifiers.None || !eventArgs.GetCurrentPoint(_folderFiles).Properties.IsLeftButtonPressed)
         {
             return;
@@ -75,7 +82,7 @@ public sealed partial class MainWindow
             return;
         }
 
-        if (ExplorerItem(eventArgs.Source)?.DataContext is not WorkspaceTreeNode { IsFileSystemItem: true } node)
+        if (pressedNode is not { IsFileSystemItem: true } node)
         {
             return;
         }
@@ -84,6 +91,43 @@ public sealed partial class MainWindow
         _explorerDragRoot   = _folder;
         _explorerDragOrigin = eventArgs.GetPosition(_folderFiles);
         _explorerDragPress  = eventArgs;
+    }
+
+    private void ExplorerDocumentDoubleTapped(object?         sender
+                                            , TappedEventArgs eventArgs)
+    {
+        if (ExplorerItem(eventArgs.Source)?.DataContext is not WorkspaceTreeNode { IsDocument: true } document)
+        {
+            return;
+        }
+
+        var expanded = _explorerDocumentExpandedBeforePress ?? document.IsExpanded;
+        document.IsExpanded = expanded;
+        eventArgs.Handled = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (_folderOutlineDocuments.TryGetValue(document.RelativePath, out var current) && ReferenceEquals(current, document))
+            {
+                document.IsExpanded = expanded;
+            }
+        });
+    }
+
+    private async void ExplorerPointerReleased(object?                  sender
+                                             , PointerReleasedEventArgs eventArgs)
+    {
+        var node = _explorerDragNode;
+        var root = _explorerDragRoot;
+        var releasedNode = ExplorerItem(eventArgs.Source)?.DataContext as WorkspaceTreeNode;
+        _explorerDragPress = null;
+        _explorerDragNode  = null;
+        if (_explorerDragging || _suppressExplorerOpen || _busy || _closing || node is not { IsDocument: true }
+            || !ReferenceEquals(node, releasedNode) || root is null || !SamePath(_folder, root))
+        {
+            return;
+        }
+
+        await OpenSelectedFolderDocumentAsync();
     }
 
     private async void ExplorerPointerMoved(object?          sender

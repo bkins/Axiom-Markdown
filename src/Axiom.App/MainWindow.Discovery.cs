@@ -74,7 +74,10 @@ public sealed partial class MainWindow
         InitializeFolderSelection();
         _folderFiles.DoubleTapped += async (_, _) =>
         {
-            if (!_suppressExplorerOpen && SelectedFolderItems().Length <= 1) await OpenSelectedFolderDocumentAsync();
+            if (_suppressExplorerOpen || SelectedFolderItems().Length > 1) return;
+            if (_folderFiles.SelectedItem is WorkspaceTreeNode { IsDocument: true }) return;
+
+            await OpenSelectedFolderDocumentAsync();
         };
         _folderFiles.ContextRequested += ShowExplorerContextMenu;
         InitializeExplorerDrag();

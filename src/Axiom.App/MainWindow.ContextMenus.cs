@@ -1,3 +1,4 @@
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -80,8 +81,23 @@ public sealed partial class MainWindow
         var session = new WorkbenchEditorContextSession(editor, () => tab is not null && ReferenceEquals(Current, tab)
             && _items.Contains(tab) && !_closing, () => !_busy);
         var menu = WorkbenchEditorContextMenu.Create(_sharedCommands, session);
+        ApplyImmediateMarkdownContextLabels(menu);
         if (tab is not null) AddSpellingMenu(menu, tab);
         return menu;
+    }
+
+    private static void ApplyImmediateMarkdownContextLabels(ContextMenu menu)
+    {
+        var insertGroup = menu.Items.OfType<MenuItem>().FirstOrDefault(group => Equals(group.Header, "Insert"));
+        var pasteImage = insertGroup?.Items.OfType<MenuItem>()
+            .FirstOrDefault(item => WorkbenchCommandPresenter.GetCommandId(item) == "editor.pasteImage");
+        if (pasteImage is null)
+        {
+            return;
+        }
+
+        pasteImage.Header = "Paste image";
+        AutomationProperties.SetName(pasteImage, "Paste image");
     }
 
     private static TreeViewItem? ExplorerItem(object? source)

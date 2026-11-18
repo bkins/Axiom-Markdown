@@ -29,10 +29,12 @@ public sealed partial class MainWindow
         var menu = new Menu();
         _sharedMenuBuilder = new WorkbenchMenuBuilder(_sharedCommands);
         _sharedPresenter = new WorkbenchCommandPresenter(_sharedCommands);
-        MenuItem Group(string label)
+        MenuItem Group(string label
+                     , MenuItem? parent = null)
         {
             var group = new MenuItem { Header = label };
-            menu.Items.Add(group);
+            if (parent is null) menu.Items.Add(group);
+            else parent.Items.Add(group);
             return group;
         }
 
@@ -115,7 +117,7 @@ public sealed partial class MainWindow
         var format = Group("F_ormat");
         Item(format, "editor.insertSymbol", "Insert symbol or emoji…", InsertSymbolAsync);
         Item(format, "editor.insertImage", "Insert image…", InsertImageAsync, OptionalFeature.Import);
-        Item(format, "editor.pasteImage", "Paste clipboard image…", PasteImageAsync, OptionalFeature.Import);
+        Item(format, "editor.pasteImage", "Paste clipboard image", PasteImageAsync, OptionalFeature.Import);
         foreach (var contribution in WorkbenchMarkdownActions.All)
         {
             var kind = Enum.Parse<MarkdownEditKind>(contribution.Kind);
@@ -152,105 +154,80 @@ public sealed partial class MainWindow
            , ApplyUpdateAsync
            , OptionalFeature.Updates);
         var view = Group("_View");
+        var layout = Group("Layout and focus", view);
         foreach (var mode in Enum.GetValues<FocusedViewMode>())
         {
             var title = mode == FocusedViewMode.Standard ? "Exit focused/full-screen view" : "Enter " + mode + " view";
-            Item(view, "view.mode." + mode.ToString().ToLowerInvariant(), title, () => SetFocusedViewAsync(mode));
+            Item(layout, "view.mode." + mode.ToString().ToLowerInvariant(), title, () => SetFocusedViewAsync(mode));
         }
-        Item(view, "view.fileActions", "Show or hide file actions", ToggleFileActionRowAsync);
-        Item(view, "view.resetLayout", "Reset pane layout", ResetPaneLayoutAsync);
-        Item(view, "view.mode.compact", "Toggle compact workbench spacing", () =>
+        Item(layout, "view.resetLayout", "Reset pane layout", ResetPaneLayoutAsync);
+        Item(layout, "view.mode.compact", "Toggle compact workbench spacing", () =>
         {
             _preferences = _preferences with { CompactWorkbench = !_preferences.CompactWorkbench };
             ApplyPreferences();
             return Task.CompletedTask;
         });
-        Item(view, "view.contentSearch", "Search folder contents…", ShowContentSearchAsync, ownsBusy: false);
-        Item(view, "document.structure", "Document structure…", ShowDocumentStructureAsync);
-        Item(view, "navigation.back", "Navigate back", () => NavigateLocationHistoryAsync(false));
-        Item(view, "navigation.forward", "Navigate forward", () => NavigateLocationHistoryAsync(true));
-        Item(view, "view.scrollSync", "Toggle synchronized scrolling", TogglePreviewScrollAsync);
-        Item(view, "view.previewAtCaret", "Show preview at editor caret", PreviewAtCaretAsync);
-        Item(view, "navigation.nextTab", "Next document tab", () => CycleDocumentTabAsync(1));
-        Item(view, "navigation.previousTab", "Previous document tab", () => CycleDocumentTabAsync(-1));
-        Item(view, "document.tabLeft", "Move current tab left", () => MoveCurrentTabAsync(-1));
-        Item(view, "document.tabRight", "Move current tab right", () => MoveCurrentTabAsync(1));
-        Item(view, "application.settings", "Editor and appearance settings…", ShowEditorSettingsAsync);
-        Item(view, "application.shortcuts", "Keyboard shortcuts…", ShowShortcutSettingsAsync);
-        Item(view, "application.toolbar", "Customize toolbar…", CustomizeToolbarAsync);
-        Item(view, "view.reading", "Reading mode     Ctrl+Shift+R", ToggleReadingModeAsync);
-        Item(view, "view.outline", "Document outline", ToggleOutlineAsync);
-        Item(view, "view.navigator", "Show or hide file navigator"
-           , () =>
-        {
-            _preferences = _preferences with
-
-            {
-                ShowFileNavigator = !_preferences.ShowFileNavigator
-            };
-            ApplyPreferences();
-            PersistPaneLayout();
-            return Task.CompletedTask;
-        });
-        Item(view, "view.split", "Split editor and preview"
-           , () =>
+        Item(layout, "view.split", "Split editor and preview", () =>
         {
             _viewMode.SelectedIndex = 0;
             return Task.CompletedTask;
         });
-        Item(view, "view.editor", "Editor only"
-           , () =>
+        Item(layout, "view.editor", "Editor only", () =>
         {
             _viewMode.SelectedIndex = 1;
             return Task.CompletedTask;
         });
-        Item(view, "view.wordWrap", "Toggle word wrap"
-           , () =>
+        var navigation = Group("Navigation", view);
+        Item(navigation, "view.contentSearch", "Search folder contents", ShowContentSearchAsync, ownsBusy: false);
+        Item(navigation, "document.structure", "Document structure…", ShowDocumentStructureAsync);
+        Item(navigation, "navigation.back", "Navigate back", () => NavigateLocationHistoryAsync(false));
+        Item(navigation, "navigation.forward", "Navigate forward", () => NavigateLocationHistoryAsync(true));
+        Item(navigation, "navigation.nextTab", "Next document tab", () => CycleDocumentTabAsync(1));
+        Item(navigation, "navigation.previousTab", "Previous document tab", () => CycleDocumentTabAsync(-1));
+        Item(navigation, "document.tabLeft", "Move current tab left", () => MoveCurrentTabAsync(-1));
+        Item(navigation, "document.tabRight", "Move current tab right", () => MoveCurrentTabAsync(1));
+        var panels = Group("Panels", view);
+        Item(panels, "view.fileActions", "Show or hide file actions", ToggleFileActionRowAsync);
+        Item(panels, "view.outline", "Document outline", ToggleOutlineAsync);
+        Item(panels, "view.navigator", "Show or hide file navigator", () =>
         {
-            _preferences = _preferences with
-
-            {
-                WordWrap = !_preferences.WordWrap
-            };
+            _preferences = _preferences with { ShowFileNavigator = !_preferences.ShowFileNavigator };
+            ApplyPreferences();
+            PersistPaneLayout();
+            return Task.CompletedTask;
+        });
+        var reading = Group("Reading and preview", view);
+        Item(reading, "view.reading", "Reading mode     Ctrl+Shift+R", ToggleReadingModeAsync);
+        Item(reading, "view.scrollSync", "Toggle synchronized scrolling", TogglePreviewScrollAsync);
+        Item(reading, "view.previewAtCaret", "Show preview at editor caret", PreviewAtCaretAsync);
+        var editor = Group("Editor", view);
+        Item(editor, "view.wordWrap", "Toggle word wrap", () =>
+        {
+            _preferences = _preferences with { WordWrap = !_preferences.WordWrap };
             ApplyPreferences();
             return Task.CompletedTask;
         });
-        Item(view, "view.fontLarger", "Larger editor font"
-           , () =>
+        Item(editor, "view.fontLarger", "Larger editor font", () =>
         {
-            _preferences = _preferences with
-
-            {
-                FontSize = Math.Min(40
-                                  , _preferences.FontSize + 1)
-            };
+            _preferences = _preferences with { FontSize = Math.Min(40, _preferences.FontSize + 1) };
             ApplyPreferences();
             return Task.CompletedTask;
         });
-        Item(view, "view.fontSmaller", "Smaller editor font"
-           , () =>
+        Item(editor, "view.fontSmaller", "Smaller editor font", () =>
         {
-            _preferences = _preferences with
-
-            {
-                FontSize = Math.Max(8
-                                  , _preferences.FontSize - 1)
-            };
+            _preferences = _preferences with { FontSize = Math.Max(8, _preferences.FontSize - 1) };
             ApplyPreferences();
             return Task.CompletedTask;
         });
+        var appearanceGroup = Group("Appearance and controls", view);
+        Item(appearanceGroup, "application.settings", "Editor and appearance settings…", ShowEditorSettingsAsync);
+        Item(appearanceGroup, "application.shortcuts", "Keyboard shortcuts…", ShowShortcutSettingsAsync);
+        Item(appearanceGroup, "application.toolbar", "Customize toolbar…", CustomizeToolbarAsync);
         foreach (var appearance in Enum.GetValues<AppearancePreference>())
         {
-            Item(view
-               , "view.appearance." + appearance.ToString().ToLowerInvariant()
-               , appearance + " theme"
-               , () =>
+            Item(appearanceGroup, "view.appearance." + appearance.ToString().ToLowerInvariant(), appearance + " theme", () =>
             {
-                _preferences = _preferences with
-
-                {
-                    Appearance = appearance
-                };
+                _preferences = _preferences with { Appearance = appearance };
                 ApplyPreferences();
                 return Task.CompletedTask;
             });

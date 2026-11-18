@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -50,6 +51,9 @@ public sealed partial class MainWindow
         var menu = _keyboardContextMenu ?? throw new IOException("The owned keyboard context menu did not open.");
         checks["ActualKeyboardMenuUsesTheSevenApplicableGroups"] = menu.IsOpen && menu.Items.OfType<MenuItem>().Select(group => group.Header?.ToString())
             .SequenceEqual(new[] { "History", "Clipboard", "Format", "Paragraph", "Lists", "Insert", "Search" });
+        checks["ImmediateClipboardImageActionHasNoDialogEllipsis"] = ContextActionForReview(menu, "editor.pasteImage").Header?.ToString() == "Paste image";
+        checks["ClipboardImageAccessibilityNameMatchesItsAction"] = AutomationProperties.GetName(ContextActionForReview(menu, "editor.pasteImage")) == "Paste image";
+        checks["ImageFilePickerRetainsItsDialogEllipsis"] = ContextActionForReview(menu, "editor.insertImage").Header?.ToString() == "Image…";
         checks["ImageContextActionsMatchTheActualHostRegistrations"] = new[] { "editor.insertImage", "editor.pasteImage" }.All(id =>
             ContextActionsForReview(menu).Any(item => WorkbenchCommandPresenter.GetCommandId(item) == id) == (_sharedCommands.Find(id) is not null));
         ContextActionForReview(menu, "editor.format.bold").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
@@ -172,6 +176,17 @@ public sealed partial class MainWindow
         await WaitForCurrentOperationAsync();
         checks["ClipboardBitmapInsertsIntoUntitledBuffer"] = other.Session.Text.Contains("data:image/png;base64,", StringComparison.Ordinal)
             && other.Session.Path is null;
+        other.Editor.Undo();
+        other.Editor.TextArea.Focus();
+        OnKeyDown(other.Editor, new KeyEventArgs
+        {
+            RoutedEvent = KeyDownEvent
+          , Key = Key.V
+          , KeyModifiers = KeyModifiers.Control
+        });
+        await WaitForCurrentOperationAsync();
+        checks["CtrlVPastesClipboardBitmapAsARecoverableImage"] = other.Session.Text.Contains("data:image/png;base64,", StringComparison.Ordinal)
+            && other.Session.Path is null && await File.ReadAllTextAsync(Path.Combine(workspace, "Context.md")) == saved;
         var firstFolder = Path.Combine(workspace, "first");
         var secondFolder = Path.Combine(workspace, "second");
         Directory.CreateDirectory(firstFolder);
