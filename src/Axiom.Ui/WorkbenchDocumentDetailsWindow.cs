@@ -26,7 +26,7 @@ public sealed class WorkbenchDocumentDetailsWindow : Window
                           };
         ScrollViewer.SetVerticalScrollBarVisibility(detailsText, Avalonia.Controls.Primitives.ScrollBarVisibility.Auto);
         ScrollViewer.SetHorizontalScrollBarVisibility(detailsText, Avalonia.Controls.Primitives.ScrollBarVisibility.Auto);
-        AutomationProperties.SetName(detailsText, "Document details");
+        AutomationProperties.SetName(detailsText, title);
 
         var closeButton = new Button
                           {
@@ -36,7 +36,7 @@ public sealed class WorkbenchDocumentDetailsWindow : Window
                             , IsDefault            = true
                             , IsCancel             = true
                           };
-        AutomationProperties.SetName(closeButton, "Close document details");
+        AutomationProperties.SetName(closeButton, "Close " + title);
         closeButton.Click += (_, _) => Close();
 
         var content = new Grid

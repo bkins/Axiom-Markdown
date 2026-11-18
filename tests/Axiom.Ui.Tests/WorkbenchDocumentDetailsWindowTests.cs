@@ -9,7 +9,7 @@ namespace Axiom.Ui.Tests;
 public sealed class WorkbenchDocumentDetailsWindowTests
 {
     [AvaloniaFact]
-    public async Task DetailsAreReadableAndCloseWithoutChangingHostState()
+    public async Task ReadOnlyDetailsUseTheHostSuppliedAccessibleTitle()
     {
         var owner = new Window();
         owner.Show();
@@ -24,17 +24,25 @@ public sealed class WorkbenchDocumentDetailsWindowTests
             Assert.Equal("Path: note.md\nState: Unsaved changes", text.Text);
             Assert.True(text.IsReadOnly);
             Assert.True(text.AcceptsReturn);
-            Assert.Equal("Document details", AutomationProperties.GetName(text));
-            Assert.Equal("Close document details", AutomationProperties.GetName(close));
+            Assert.Equal(details.Title, AutomationProperties.GetName(text));
+            Assert.Equal("Close " + details.Title, AutomationProperties.GetName(close));
 
             var result = details.ShowDialog(owner);
             close.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await result;
             Assert.False(details.IsVisible);
         }
+
         finally
         {
             owner.Close();
         }
+
+        var diagnostics = new WorkbenchDocumentDetailsWindow("Axiom Markdown diagnostics", "Build: 0.2.2");
+        var diagnosticsContent = Assert.IsType<Grid>(diagnostics.Content);
+        var diagnosticsText = Assert.Single(diagnosticsContent.Children.OfType<TextBox>());
+        var diagnosticsClose = Assert.Single(diagnosticsContent.Children.OfType<Button>());
+        Assert.Equal("Axiom Markdown diagnostics", AutomationProperties.GetName(diagnosticsText));
+        Assert.Equal("Close Axiom Markdown diagnostics", AutomationProperties.GetName(diagnosticsClose));
     }
 }
