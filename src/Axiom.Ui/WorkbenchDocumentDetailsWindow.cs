@@ -8,7 +8,7 @@ namespace Axiom.Ui;
 public sealed class WorkbenchDocumentDetailsWindow : Window
 {
     public WorkbenchDocumentDetailsWindow(string title
-                                         , string details)
+                                        , string details)
     {
         Title                  = title;
         Width                  = 680;
