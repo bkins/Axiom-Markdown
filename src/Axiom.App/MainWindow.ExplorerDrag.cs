@@ -40,7 +40,8 @@ public sealed partial class MainWindow
                               , handledEventsToo: true);
         _folderFiles.AddHandler(InputElement.DoubleTappedEvent
                               , ExplorerDocumentDoubleTapped
-                              , RoutingStrategies.Tunnel
+                              // DoubleTapped bubbles after TreeViewItem class handling; restore its prior expansion state.
+                              , RoutingStrategies.Bubble
                               , handledEventsToo: true);
         DragDrop.SetAllowDrop(_folderFiles, true);
         _folderFiles.AddHandler(DragDrop.DragOverEvent, ExplorerDragOver);
