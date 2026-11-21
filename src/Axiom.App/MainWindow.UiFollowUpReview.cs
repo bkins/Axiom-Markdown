@@ -13,12 +13,14 @@ public sealed partial class MainWindow
         var checks = new Dictionary<string, bool>();
         checks["OpenWorkspaceButtonAppearsWithoutWorkspace"] = _openWorkspaceButton.IsVisible
             && Equals(_openWorkspaceButton.Content, "Open Workspace…");
+        checks["FileActionToggleIsAbsentWithoutWorkspace"] = !_fileActionToggle.IsVisible && !_fileActionRow.IsVisible;
 
         var workspace = Path.Combine(root, "workspace");
         Directory.CreateDirectory(workspace);
         var path = Path.Combine(workspace, "Review.md");
         await File.WriteAllTextAsync(path, "# Review\n\nSaved content.\n");
         await SetFolderAsync(workspace);
+        checks["FileActionToggleAppearsWithWorkspace"] = _fileActionToggle.IsVisible;
         await OpenAsync(path);
         var tab = Current!;
         await PreviewConditionForReviewAsync(tab, "document.body.textContent.includes('Saved content.')");

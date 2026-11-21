@@ -29,18 +29,20 @@ public sealed partial class MainWindow
 
     private void RefreshFileActionRow()
     {
-        var suppressed = _focusedView is FocusedViewMode.Zen or FocusedViewMode.Presentation;
-        _fileActionRow.ApplyVisibility(_preferences.ShowWorkspaceActions, suppressed);
-        WorkbenchActionRow.ConfigureToggle(_fileActionToggle, _preferences.ShowWorkspaceActions);
-        _fileActionRow.Actions.Children.Clear();
         var selected = SelectedFolderItems();
         var node = selected.Length == 1 ? selected[0] : null;
         var commands = selected.Length > 1 ? BuildBatchExplorerCommands(selected) : BuildExplorerCommands(node);
+        var hasFileMenu = _folder is not null && commands.Count > 0;
+        var suppressed = _focusedView is FocusedViewMode.Zen or FocusedViewMode.Presentation;
+        _fileActionToggle.IsVisible = hasFileMenu;
+        _fileActionRow.ApplyVisibility(_preferences.ShowWorkspaceActions && hasFileMenu, suppressed);
+        WorkbenchActionRow.ConfigureToggle(_fileActionToggle, _preferences.ShowWorkspaceActions);
+        _fileActionRow.Actions.Children.Clear();
         _fileActionSource = new WorkbenchCommandSource(id => commands.FirstOrDefault(command => command.Id == id));
         if (!_preferences.ShowWorkspaceActions) return;
         var target = selected.Length > 1 ? selected.Length + " selected items" : node?.RelativePath ?? (_folder is null ? "Open a workspace to use file actions" : Path.GetFileName(_folder));
         AutomationProperties.SetName(_fileActionRow, "File actions for " + target);
-        if (_folder is null) return;
+        if (!hasFileMenu) return;
         var presenter = new WorkbenchCommandPresenter(_fileActionSource);
         foreach (var command in commands)
         {

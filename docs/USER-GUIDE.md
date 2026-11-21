@@ -235,7 +235,7 @@ These modes are temporary. Exit restores the preceding window/layout and editor/
 
 ### Contextual file-action row
 
-The down arrow beside the main toolbar shows file actions; the up arrow hides the entire row, including its separator. View > Show or hide file actions and the command palette offer the same toggle. The row starts collapsed and remembers your choice. Its toggle stays on the top toolbar when other commands move to the side.
+When a workspace is open, the down arrow beside the main toolbar shows file actions; the up arrow hides the entire row, including its separator. The arrow is absent when no workspace file menu is available. View > Show or hide file actions and the command palette offer the same choice. The row starts collapsed and remembers your choice. Its toggle stays on the top toolbar when other commands move to the side.
 
 The row names its target. Select a file or folder in Workspace Files for its available actions; without a selection, the actions create a new file/folder in the workspace or refresh it. Files additionally offer Open and Duplicate. The row and right-click menu use the same actions and confirmations. A button keeps its captured target, and a changed workspace or missing target prevents execution. Save affected documents and resolve conflicts before moving, duplicating or recycling. Copy path copies text; a file clipboard workflow remains separate.
 

@@ -12,8 +12,8 @@ public sealed partial class MainWindow
     {
         var checks = new Dictionary<string, bool>();
         UpdateLayout();
-        checks["DefaultRowCompletelyCollapsesWhileItsToggleRemainsAvailable"] = !_fileActionRow.IsVisible && _fileActionRow.DesiredSize.Height == 0
-            && _fileActionToggle.IsVisible && !_preferences.ShowWorkspaceActions;
+        checks["NoWorkspaceHidesFileActionRowAndToggle"] = !_fileActionRow.IsVisible && _fileActionRow.DesiredSize.Height == 0
+            && !_fileActionToggle.IsVisible && !_preferences.ShowWorkspaceActions;
         var workspace = Path.Combine(root, "workspace");
         var nested = Path.Combine(workspace, "Nested");
         Directory.CreateDirectory(nested);
@@ -23,6 +23,7 @@ public sealed partial class MainWindow
         await File.WriteAllTextAsync(firstPath, saved);
         await File.WriteAllTextAsync(secondPath, "# Second\n");
         await SetFolderAsync(workspace);
+        checks["WorkspaceRestoresFileActionToggle"] = _fileActionToggle.IsVisible && !_fileActionRow.IsVisible;
         await OpenAsync(firstPath);
         var tab = Current!;
         tab.Editor.AppendText("\nretained dirty source");

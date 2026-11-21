@@ -1,3 +1,7 @@
+# 0.3.3
+
+Hide the Show/Hide file actions arrow when no workspace file menu exists. Opening a workspace restores it without changing the saved row choice. This is a distinct local unsigned review candidate; prior candidates remain retained and unaccepted.
+
 # 0.3.2
 
 Clarifies Workspace and Folder, keeps app/workspace controls in the top chrome, and shows contextual file actions as icons with target-aware tooltips. Workspace Files, rendered Preview and document tabs share the same guarded file menu; tab controls remain separate. Scroll Synchronization is a visibly checked view toggle. This is a local unsigned review candidate; 0.3.1 remains retained and no release or update feed is published.
@@ -13,3 +17,6 @@ Continue the capability-driven shared UI across Axiom editions, adding Markdown'
 # 0.2.1
 
 Group commands under the original-style hamburger. Restore editor and file/folder context actions, guarded file/folder drag moves, empty destination folders and centered vector caption buttons. Moves require clean affected documents and confirmation, reject overwrites/linked paths, and retain relative references. Duplicate uses a separate identity while preserving source/body spacing. Prior review candidates remain retained; human/security approval remains pending.
+# 0.3.3
+
+Hide the Show/Hide file actions arrow when no workspace file menu exists. Opening a workspace restores it without changing the saved row choice. This is a distinct local unsigned review candidate; prior candidates remain retained and unaccepted.
