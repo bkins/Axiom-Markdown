@@ -5,6 +5,7 @@
 - Version line: `0.3.2`; the exact informational version, source commit, state name, payload hashes and candidate folder are recorded in the generated package manifest and root review packet.
 - Package: unsigned portable Windows x64 review candidate. No installer, association registration, publication, update feed or organizational distribution is implied.
 - Retained candidates: 0.3.1+ab752a8caedc, 0.3.0+967dc97ebae3 and 0.2.1+9432d162414b remain unchanged and separately unaccepted.
+- The first local 0.3.2+4838d03c98ff package remains retained as a failed verification attempt: its exact scroll probe ran before the current Preview was ready and reported five failed checks. The source probe was corrected to wait for the actual scroll context; a new commit and distinct package suffix are required before handoff. No product fault was established by that probe result.
 
 ## Source changes
 

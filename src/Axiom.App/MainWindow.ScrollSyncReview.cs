@@ -21,6 +21,11 @@ public sealed partial class MainWindow
         var selection = tab.Editor.SelectionStart;
         var undo = tab.Editor.CanUndo;
         await PreviewConditionForReviewAsync(tab, "document.querySelectorAll('.source-block').length > 200");
+        for (var attempt = 0; attempt < 40 && CreatePreviewScrollContext() is null; attempt++)
+        {
+            await Task.Delay(50);
+        }
+        RefreshFeatureMenus();
         var toggle = (Button)_toolbarControls["view.scrollSync"];
         checks["SynchronizationStartsOffWithBackedToolbarToggle"] = !_previewScrollSynchronization.Enabled && toggle.IsVisible
             && toggle.Parent is not null && toggle.Opacity == 0.7 && toggle is Avalonia.Controls.Primitives.ToggleButton { IsChecked: false };
