@@ -65,13 +65,13 @@ public sealed partial class MainWindow
         await WaitForCurrentOperationAsync();
         checks["InactiveDirtyTabClosePromptsAndCancelRetainsTarget"] = _items.Contains(first) && ReferenceEquals(Current, active)
                                                                        && first.Session.Text == text && first.Session.IsDirty;
-        var files = BuildTabContextMenu(first).Items.OfType<MenuItem>().Single(item => Equals(item.Header, "File actions"));
+        var files = BuildTabContextMenu(first);
         checks["DirtyTabMutationDisabledWithReason"] = files.Items.OfType<MenuItem>()
             .Where(item => item.Tag is string id && id.StartsWith("workspace.manage.", StringComparison.Ordinal))
             .All(item => !item.IsEnabled && ToolTip.GetTip(item)?.ToString()?.Contains("Save", StringComparison.Ordinal) == true);
         var clean = Documents.First(tab => !ReferenceEquals(tab, active) && !ReferenceEquals(tab, first) && tab.Session.Path is not null);
         var cleanPath = clean.Session.Path!;
-        var cleanFiles = BuildTabContextMenu(clean).Items.OfType<MenuItem>().Single(item => Equals(item.Header, "File actions"));
+        var cleanFiles = BuildTabContextMenu(clean);
         var rename = cleanFiles.Items.OfType<MenuItem>().Single(item => Equals(item.Tag, "workspace.manage.rename"));
         rename.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         await Task.Delay(100);

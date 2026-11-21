@@ -35,7 +35,7 @@ public sealed partial class MainWindow
             .Single(item => WorkbenchCommandPresenter.GetCommandId(item) == "view.contentSearch");
         var imagePickerAction = topLevelActions.Single(item => WorkbenchCommandPresenter.GetCommandId(item) == "editor.insertImage");
         checks["ImmediateMenuActionsDoNotUseDialogEllipses"] = clipboardImageAction.Header?.ToString() == "Paste clipboard image"
-            && contentSearchAction.Header?.ToString() == "Search folder contents";
+            && contentSearchAction.Header?.ToString() == "Search workspace contents";
         checks["ImagePickerRetainsItsDialogEllipsis"] = imagePickerAction.Header?.ToString() == "Insert image…";
         var viewActions = viewMenu.Items.OfType<MenuItem>()
             .SelectMany(group => group.Items.OfType<MenuItem>())

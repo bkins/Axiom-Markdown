@@ -71,7 +71,7 @@ public sealed partial class MainWindow
         InvalidateContentSearch();
         if (root is null || string.IsNullOrWhiteSpace(query))
         {
-            _contentSearch.Status.Text = root is null ? "Open a folder before searching saved Markdown." : "Enter text to search saved Markdown.";
+            _contentSearch.Status.Text = root is null ? "Open a workspace before searching saved Markdown." : "Enter text to search saved Markdown.";
             return;
         }
         _contentSearchCancellation = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);

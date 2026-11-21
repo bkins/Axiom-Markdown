@@ -19,6 +19,9 @@ namespace Axiom.App;
 
 public sealed partial class MainWindow
 {
+    private Microsoft.Web.WebView2.Core.CoreWebView2? _previewBrowser;
+    private ContextMenu? _previewContextMenu;
+
     private void RenderPreview()
     {
         if (!_ready || Current is not { } tab)
@@ -66,7 +69,34 @@ public sealed partial class MainWindow
 
     private void HardenPreview()
     {
-        PreviewBrowserPolicy.Attach(_preview, _html);
+        PreviewBrowserPolicy.Attach(_preview, _html, hostContextMenu: true);
+        if (OperatingSystem.IsWindows() && _preview.TryGetPlatformHandle() is IWindowsWebView2PlatformHandle handle)
+        {
+            _previewBrowser = Microsoft.Web.WebView2.Core.CoreWebView2.CreateFromComICoreWebView2(handle.CoreWebView2);
+            _previewBrowser.ContextMenuRequested += OnPreviewContextMenuRequested;
+        }
+    }
+
+    private void OnPreviewContextMenuRequested(object? sender
+                                             , Microsoft.Web.WebView2.Core.CoreWebView2ContextMenuRequestedEventArgs eventArgs)
+    {
+        eventArgs.Handled = true;
+        var tab = Current;
+        if (tab is null) return;
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (_closing || !ReferenceEquals(Current, tab) || !_items.Contains(tab)) return;
+            var menu = BuildDocumentFileContextMenu(tab);
+            if (menu.Items.Count == 0) return;
+            _previewContextMenu?.Close();
+            _previewContextMenu = menu;
+            menu.Closed += (_, _) =>
+            {
+                if (ReferenceEquals(_previewContextMenu, menu)) _previewContextMenu = null;
+            };
+            menu.Open(_preview);
+        });
     }
 
     private async Task ObserveDiagramChangesAsync(EditorTab tab

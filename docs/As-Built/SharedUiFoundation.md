@@ -394,6 +394,10 @@ The shared Help browser adds Guided walkthrough only when the host supplies it. 
 
 Markdown registers Diagnostics and local data through its Help command source and presents the report in Axiom.Ui 0.52.0's shared read-only details window. The host provider reports build/runtime/architecture and local path/file metadata. It does not inspect document content, log contents, credentials or database contents; collecting the report does not modify local state.
 
+## Markdown 0.3.1 View composition and direct-action labels
+
+The Markdown host organizes its backed View commands into six nested groups and overrides the shared editor context menu's immediate Paste image label with a matching visible/accessibility name. No shared component package or Full Axiom source changes in this host-specific follow-up. Command IDs and capability/policy behavior remain unchanged. See [the UAT follow-up record](MarkdownUatFollowUp.md) for the full menu map and remaining human checks.
+
 ## Recycled outline rows and Markdown Save retention
 
 The shared outline template renders a recycled null item as an empty row before reading its label. Markdown's Save and Save As paths keep the existing editor document when its text already matches the saved session, preserving caret, selection and Undo; the native review probe covers explicit Save followed by Undo. Candidate 0.2.1 predates the null guard and remains retained with its reported crash.

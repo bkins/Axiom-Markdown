@@ -23,7 +23,7 @@ public sealed partial class MainWindow
     {
         var choices = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
                                                                   {
-                                                                      Title         = "Open Markdown folder"
+                                                                      Title         = "Open Markdown workspace"
                                                                     , AllowMultiple = false
                                                                   });
         if (choices.FirstOrDefault()?.TryGetLocalPath() is not { } root)
@@ -37,7 +37,7 @@ public sealed partial class MainWindow
     internal async Task SetFolderAsync(string root)
     {
         InvalidateContentSearch();
-        _contentSearch.Status.Text = "Folder refreshed; run search for current saved Markdown.";
+        _contentSearch.Status.Text = "Workspace refreshed; run search for current saved Markdown.";
         var files = await _files.ListMarkdownFilesAsync(root);
         if (_folder is null || !SamePath(_folder, root))
         {
@@ -50,6 +50,7 @@ public sealed partial class MainWindow
             _folderOutlineGeneration++;
         }
         _folder            = Path.GetFullPath(root);
+        _openWorkspaceButton.IsVisible = false;
         _workspacePins     = await _workspacePinService.GetPinsAsync(_folder, _lifetime.Token);
         _folderDirectories = files.Folders ?? [];
         _folderLabel.Text  = _folder;

@@ -19,7 +19,7 @@ public sealed partial class MainWindow
         if (originalPath is not null && (root is null || !WorkspacePathBoundary.Contains(root, originalPath))) root = Path.GetDirectoryName(originalPath);
         if (root is null)
         {
-            _status.Text = "Save the document or open a folder before following local links.";
+            _status.Text = "Save the document or open a workspace before following local links.";
             return;
         }
         var sourcePath = originalPath ?? Path.Combine(root, "__unsaved_document__.md");

@@ -23,10 +23,11 @@ public sealed partial class MainWindow
         await PreviewConditionForReviewAsync(tab, "document.querySelectorAll('.source-block').length > 200");
         var toggle = (Button)_toolbarControls["view.scrollSync"];
         checks["SynchronizationStartsOffWithBackedToolbarToggle"] = !_previewScrollSynchronization.Enabled && toggle.IsVisible
-            && toggle.Parent is not null && toggle.Opacity == 0.7;
+            && toggle.Parent is not null && toggle.Opacity == 0.7 && toggle is Avalonia.Controls.Primitives.ToggleButton { IsChecked: false };
         toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await WaitForCurrentOperationAsync();
-        checks["ToolbarToggleEnablesSessionSynchronization"] = _previewScrollSynchronization.Enabled && toggle.Opacity == 1;
+        checks["ToolbarToggleEnablesSessionSynchronization"] = _previewScrollSynchronization.Enabled && toggle.Opacity == 1
+            && toggle is Avalonia.Controls.Primitives.ToggleButton { IsChecked: true };
         await Task.Delay(650);
         tab.Editor.ScrollToLine(180);
         tab.Editor.UpdateLayout();
@@ -50,6 +51,7 @@ public sealed partial class MainWindow
         await _preview.InvokeScript("window.dispatchEvent(new WheelEvent('wheel')); window.scrollTo(0,0); true");
         await Task.Delay(500);
         checks["DisabledSynchronizationLeavesPreviewIndependent"] = !_previewScrollSynchronization.Enabled && toggle.Opacity == 0.7
+            && toggle is Avalonia.Controls.Primitives.ToggleButton { IsChecked: false }
             && ReviewProbe.DecodeScriptResult(await _preview.InvokeScript("window.scrollY < 1")) == "true";
         await _sharedCommands.ExecuteAsync("view.scrollSync");
         await Task.Delay(500);

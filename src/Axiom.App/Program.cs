@@ -37,11 +37,18 @@ internal static class Program
     internal static string? ToolRailProbeRoot { get; private set; }
     internal static string? FileActionsProbeRoot { get; private set; }
     internal static string? FocusedViewsProbeRoot { get; private set; }
+    internal static string? UiFollowUpProbeRoot { get; private set; }
     internal static bool PaneLayoutProbeRestart { get; private set; }
 
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--ui-follow-up-probe")
+        {
+            UiFollowUpProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(UiFollowUpProbeRoot)) throw new IOException("Choose a fresh UI follow-up evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(UiFollowUpProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--workspace-pin-probe")
         {
             WorkspacePinProbeRoot = Path.GetFullPath(args[1]);

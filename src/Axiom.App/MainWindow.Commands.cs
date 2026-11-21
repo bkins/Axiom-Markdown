@@ -60,13 +60,13 @@ public sealed partial class MainWindow
         Item(file, "document.new", "New     Ctrl+N", () => NewAsync());
         Item(file, "document.open", "Open…     Ctrl+O", OpenPickerAsync);
         Item(file, "document.recent", "Recent documents…", ShowRecentDocumentsAsync);
-        Item(file, "folder.open", "Open folder…", OpenFolderAsync);
+        Item(file, "folder.open", "Open Workspace…", OpenFolderAsync);
         Item(file, "folder.filter", "Show filename filter     Ctrl+Shift+L", () =>
         {
             FileFilter.Show();
             return Task.CompletedTask;
         });
-        Item(file, "folder.refresh", "Refresh folder", async () =>
+        Item(file, "folder.refresh", "Refresh Workspace", async () =>
         {
             if (_folder is { } root) await SetFolderAsync(root);
         });
@@ -178,7 +178,7 @@ public sealed partial class MainWindow
             return Task.CompletedTask;
         });
         var navigation = Group("Navigation", view);
-        Item(navigation, "view.contentSearch", "Search folder contents", ShowContentSearchAsync, ownsBusy: false);
+        Item(navigation, "view.contentSearch", "Search workspace contents", ShowContentSearchAsync, ownsBusy: false);
         Item(navigation, "document.structure", "Document structure…", ShowDocumentStructureAsync);
         Item(navigation, "navigation.back", "Navigate back", () => NavigateLocationHistoryAsync(false));
         Item(navigation, "navigation.forward", "Navigate forward", () => NavigateLocationHistoryAsync(true));
@@ -313,6 +313,17 @@ public sealed partial class MainWindow
         if (_previewScrollSynchronization is { } synchronization && _toolbarControls.TryGetValue("view.scrollSync", out var toggle))
         {
             WorkbenchPreviewScrollPresentation.Apply(toggle, synchronization.Enabled);
+            if (toggle is Avalonia.Controls.Primitives.ToggleButton checkedToggle)
+            {
+                checkedToggle.IsChecked = synchronization.Enabled;
+                if (CreatePreviewScrollContext() is null)
+                {
+                    toggle.Opacity = 0.5;
+                    ToolTip.SetTip(toggle, synchronization.Enabled
+                        ? "Scroll synchronization is on; available in split editor and preview view"
+                        : "Scroll synchronization is off; available in split editor and preview view");
+                }
+            }
         }
     }
 
@@ -344,7 +355,10 @@ public sealed partial class MainWindow
         return commandId switch
         {
             "view.previewAtCaret" => PreviewAtCaretAvailability()
-          , "workspace.search" => new(_folder is not null, _folder is not null ? null : "Open a folder first.")
+          , "view.scrollSync" => CreatePreviewScrollContext() is not null
+              ? WorkbenchCommandAvailability.Available
+              : new(false, "Use split editor and preview view to synchronize scrolling.")
+          , "workspace.search" => new(_folder is not null, _folder is not null ? null : "Open a workspace first.")
           , "navigation.searchResult" => new(_contentSearch.Results.SelectedItem is WorkspaceSearchResult, "Select a saved-text match first.")
           , "document.structure" => new(Current is not null, Current is not null ? null : "Open a document first.")
           , "document.details" => new(Current is not null, Current is not null ? null : "Open a document first.")
@@ -353,7 +367,7 @@ public sealed partial class MainWindow
           , "navigation.nextTab" or "navigation.previousTab" => new(_items.Count > 1, _items.Count > 1 ? null : "Open another document tab first.")
           , "document.tabLeft" => TabMovementAvailability(-1)
           , "document.tabRight" => TabMovementAvailability(1)
-          , "folder.refresh" => new(_folder is not null, _folder is not null ? null : "Open a folder first.")
+          , "folder.refresh" => new(_folder is not null, _folder is not null ? null : "Open a workspace first.")
           , "editor.cut"  => new(Current?.Editor.CanCut == true, Current?.Editor.CanCut == true ? null : "Select editable source text first.")
           , "editor.copy" => new(Current?.Editor.CanCopy == true, Current?.Editor.CanCopy == true ? null : "Select source text first.")
           , "editor.paste" => new(Current?.Editor.CanPaste == true, Current?.Editor.CanPaste == true ? null : "Clipboard text is unavailable.")

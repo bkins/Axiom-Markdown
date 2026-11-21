@@ -1,5 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <StyleInclude Source="avares://Axiom.Ui/WorkbenchStyles.axaml" />
+  <Style Selector="ToggleButton.toolbar-icon:checked"><Setter Property="BorderThickness" Value="2" /><Setter Property="BorderBrush" Value="#4F8EDC" /></Style>
+  <Style Selector="ToggleButton.toolbar-icon:checked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#334F8EDC" /><Setter Property="BorderBrush" Value="#4F8EDC" /></Style>
   <Style Selector="TreeViewItem"><Setter Property="MinHeight" Value="30" /></Style>
   <Style Selector="TreeViewItem.move-target"><Setter Property="BorderBrush" Value="#4F8EDC" /><Setter Property="BorderThickness" Value="2" /></Style>
 </Styles>

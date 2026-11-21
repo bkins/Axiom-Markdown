@@ -1,3 +1,11 @@
+# 0.3.2
+
+Clarifies Workspace and Folder, keeps app/workspace controls in the top chrome, and shows contextual file actions as icons with target-aware tooltips. Workspace Files, rendered Preview and document tabs share the same guarded file menu; tab controls remain separate. Scroll Synchronization is a visibly checked view toggle. This is a local unsigned review candidate; 0.3.1 remains retained and no release or update feed is published.
+
+# 0.3.1
+
+Fixes atomic-save notifications so a document stays on its original path, opens a Markdown file from Workspace Files with one click, and supports Ctrl+V for clipboard bitmaps with ordinary text paste fallback. File-row double-click now opens the document without changing outline expansion. Groups View commands into six task-based submenus and clarifies immediate paste/search labels. Saving a pasted image creates an owned companion asset and replaces its draft data URI with a relative Markdown reference. This is a separate local unsigned review candidate; the 0.3.0 candidate remains unchanged, and no release or update feed is published.
+
 # 0.3.0
 
 Continue the capability-driven shared UI across Axiom editions, adding Markdown's offline guided walkthrough and read-only diagnostics. Share outline rendering, document-details presentation, editor commands, navigation and module layouts while keeping Markdown's file, policy, persistence and update behavior host-owned. Repair outline recycling so selecting a heading after virtualization does not dereference a missing item. Preserve caret, selection and Undo across explicit Save. This is a local unsigned review candidate; no release or update feed is published.

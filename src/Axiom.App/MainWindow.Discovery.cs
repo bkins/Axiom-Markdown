@@ -13,10 +13,11 @@ namespace Axiom.App;
 
 public sealed partial class MainWindow
 {
+    private Button _openWorkspaceButton = null!;
+
     private Control BuildFileNavigator()
     {
         var actions = new MenuFlyout();
-        actions.Items.Add(_sharedPresenter.CreateMenuItem("folder.open")!);
         actions.Items.Add(_sharedPresenter.CreateMenuItem("folder.refresh")!);
         actions.Opening += (_, _) => RefreshFeatureMenus();
         var more = new Button
@@ -25,7 +26,7 @@ public sealed partial class MainWindow
                      , Flyout  = actions
                    };
         more.Classes.Add("toolbar-icon");
-        AutomationProperties.SetName(more, "Folder actions");
+        AutomationProperties.SetName(more, "Workspace actions");
         var filter = IconButton("Show or hide file filter"
                               , "Filter Markdown filenames — Ctrl+Shift+L"
                               , "M3 4H21L14 12V20L10 18V12Z"
@@ -47,7 +48,7 @@ public sealed partial class MainWindow
         heading.Children.Add(more);
         Grid.SetColumn(filter, 2);
         Grid.SetColumn(more, 3);
-        _folderLabel.Text             = "Open a folder to browse Markdown documents.";
+        _folderLabel.Text             = "Open a workspace to browse Markdown documents.";
         _folderLabel.FontSize         = 12;
         _folderLabel.Opacity          = 0.7;
         _folderFilterPanel.IsVisible  = false;
@@ -92,6 +93,8 @@ public sealed partial class MainWindow
             if (SelectedFolderItems().Length > 1) await RunAsync(() => RunSelectedFolderItemsAsync(MarkdownBatchOperation.Open));
             else await OpenSelectedFolderDocumentAsync();
         };
+        _openWorkspaceButton           = ActionButton("Open Workspace…", OpenFolderAsync);
+        _openWorkspaceButton.IsVisible = _folder is null;
         var header = new StackPanel
                      {
                          Spacing  = 6
@@ -102,8 +105,7 @@ public sealed partial class MainWindow
                            , _folderFilterStatus
                            , _folderLabel
                            , new Separator()
-                           , ActionButton("Open folder…"
-                                        , OpenFolderAsync)
+                           , _openWorkspaceButton
                          }
                      };
         var navigator = new DockPanel();

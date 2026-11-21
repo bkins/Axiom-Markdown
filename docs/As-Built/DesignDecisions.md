@@ -20,6 +20,14 @@ ENH-331 shares fence-offset mapping and light/dark editor coloring while each ho
 
 ENH-329/330 uses the common review window and Axiom.Clipboard conversion assembly in both editions. Host backends supply the existing Markdown renderer; Markdown checks import policy before and after conversion. The review captures available formats, defaults to Cancel, rejects a changed document or selection and uses its captured data after confirmation. HTML conversion does not read image sources, and unsafe or relative links are omitted with warnings. Image storage remains edition-owned. Real bitmap/file clipboard formats and human acceptance remain open.
 
+## Markdown 0.3.1 UAT follow-up
+
+See [MarkdownUatFollowUp.md](MarkdownUatFollowUp.md) for the exact behavior and review boundary. Atomic file replacement is distinguished from a user rename after a short watcher settle interval. Workspace file activation occurs on a same-row click release; a filename double-tap preserves the outline's expansion state, while its disclosure toggle remains separate. Ctrl+V uses the existing guarded bitmap insertion when supported and otherwise falls through to text paste; unsaved image data remains in the recoverable draft until Save extracts it to an owned asset. The host groups its existing View commands without changing registrations or capability policy, and removes dialog ellipses from immediate image-paste/search actions. The shared Axiom.Ui package and Full Axiom source are unchanged in this host-specific follow-up.
+
+## Markdown workspace and file-action presentation
+
+See [MarkdownUiFollowUp.md](MarkdownUiFollowUp.md) for AXIOM-IN-064 / ENH-341–344. Existing command IDs and saved toolbar selections remain authoritative, while presentation places only app/workspace actions in top chrome. File-menu contributions are composed once for Workspace Files, saved tabs and native Preview; the latter uses WebView2's host context-menu event with the browser default handled. Tab-only controls follow in a separate section. The host retains path, workspace, dirty-source and policy guards, while the shared Axiom.Ui package and Full Axiom remain unchanged.
+
 ## Shared image picker and edition-owned image handling
 
 ENH-326 shares picker presentation while each edition retains its own image policy and storage semantics. Markdown validates bounded raster snapshots with the graphics decoder, keeps them in the recoverable draft and creates owned companion files on Save. A changed owned reference requires confirmation before all its uses are refreshed; cross-folder Save As retains original assets. Physical picker and clipboard acceptance remain human review items.

@@ -55,7 +55,7 @@ public sealed partial class MainWindow
 
     private Task RunSelectedFolderItemsAsync(MarkdownBatchOperation operation)
     {
-        var root = _folder ?? throw new IOException("Open a workspace folder first.");
+        var root = _folder ?? throw new IOException("Open a workspace first.");
         var targets = SelectedFolderItems().Select(node => new MarkdownBatchTarget(node.RelativePath, node.IsDocument)).ToArray();
         return RunCapturedBatchAsync(operation, root, targets);
     }

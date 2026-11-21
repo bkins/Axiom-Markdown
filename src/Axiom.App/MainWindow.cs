@@ -40,7 +40,7 @@ public sealed partial class MainWindow : Window
     private readonly TextBox _folderFilter = new() { PlaceholderText = "Filter Markdown files…" };
     private readonly TextBlock _folderLabel = new()
                                               {
-                                                  Text         = "Open a folder"
+                                                  Text         = "Open a workspace"
                                                 , TextWrapping = TextWrapping.Wrap
                                               };
     private readonly TextBlock _notice = new() { TextWrapping = TextWrapping.Wrap };

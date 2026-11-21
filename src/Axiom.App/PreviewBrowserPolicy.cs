@@ -6,7 +6,8 @@ namespace Axiom.App;
 internal static class PreviewBrowserPolicy
 {
     internal static void Attach(NativeWebView     preview
-                              , NativeHtmlContent html)
+                              , NativeHtmlContent html
+                              , bool              hostContextMenu = false)
     {
         if (!OperatingSystem.IsWindows() || preview.TryGetPlatformHandle() is not IWindowsWebView2PlatformHandle handle)
         {
@@ -16,7 +17,7 @@ internal static class PreviewBrowserPolicy
         var browser = Microsoft.Web.WebView2.Core.CoreWebView2.CreateFromComICoreWebView2(handle.CoreWebView2);
         browser.Settings.AreHostObjectsAllowed         = false;
         browser.Settings.IsWebMessageEnabled           = false;
-        browser.Settings.AreDefaultContextMenusEnabled = false;
+        browser.Settings.AreDefaultContextMenusEnabled = hostContextMenu;
         browser.AddWebResourceRequestedFilter("*", Microsoft.Web.WebView2.Core.CoreWebView2WebResourceContext.All);
         browser.WebResourceRequested += (_, request) =>
         {

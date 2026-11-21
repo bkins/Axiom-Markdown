@@ -22,7 +22,7 @@ public sealed partial class MainWindow
     private async Task OpenGitAsync()
     {
         FeatureAccess.Require(OptionalFeature.Git);
-        var folder = _folder ?? (Current?.Session.Path is { } path ? Path.GetDirectoryName(path) : null) ?? throw new IOException("Open a folder or saved document first.");
+        var folder = _folder ?? (Current?.Session.Path is { } path ? Path.GetDirectoryName(path) : null) ?? throw new IOException("Open a workspace or saved document first.");
         var service = new GitWorkspaceService();
         var snapshot = await service.InspectAsync(folder) ?? throw new IOException("This folder is not in a Git repository.");
         var window = new Window
@@ -109,7 +109,7 @@ public sealed partial class MainWindow
     private async Task InitializeGitAsync()
     {
         FeatureAccess.Require(OptionalFeature.Git);
-        var root = _folder ?? throw new IOException("Open a folder first.");
+        var root = _folder ?? throw new IOException("Open a workspace first.");
         if (await ChoiceDialog.ShowAsync(this
                                        , "Set up local Git history?"
                                        , "Create .git in " + root + "? No remote or automatic commits will be created."
@@ -160,7 +160,7 @@ public sealed partial class MainWindow
             throw new IOException("Embedded terminal currently requires Windows.");
         }
 
-        var folder = _folder ?? (Current?.Session.Path is { } path ? Path.GetDirectoryName(path) : null) ?? throw new IOException("Open a folder first.");
+        var folder = _folder ?? (Current?.Session.Path is { } path ? Path.GetDirectoryName(path) : null) ?? throw new IOException("Open a workspace or saved document first.");
         if (await ChoiceDialog.ShowAsync(this
                                        , "Open embedded terminal?"
                                        , "The terminal can execute commands with your Windows account's permissions, including Git commands. Only run commands you understand and trust.\n\nFolder: " + folder

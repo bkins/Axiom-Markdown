@@ -26,7 +26,7 @@ public sealed partial class MainWindow
                 }
                 var reason = additionalAvailability?.Invoke() == false
                     ? "Copy a saved file or folder in Axiom first."
-                    : "Open the same folder, confirm the target still exists and finish the current operation first.";
+                    : "Open the same workspace, confirm the target still exists and finish the current operation first.";
                 return new WorkbenchCommandAvailability(available, available ? null : reason);
             }));
         }

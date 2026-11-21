@@ -9,7 +9,7 @@ public sealed partial class MainWindow
 
     private async Task CopySavedWorkspaceItemAsync(WorkspaceTreeNode node)
     {
-        var root = _folder ?? throw new IOException("Open a workspace folder first.");
+        var root = _folder ?? throw new IOException("Open a workspace first.");
         var captured = await new MarkdownSavedClipboard(_paths.Root).CaptureAsync(root, node.RelativePath);
         _copiedWorkspaceItem = captured;
         _status.Text = "Copied saved content: " + captured.Name + ". Unsaved edits are not included; Copy path is separate.";
@@ -18,7 +18,7 @@ public sealed partial class MainWindow
 
     private async Task PasteSavedWorkspaceItemAsync(WorkspaceTreeNode? node)
     {
-        var root = _folder ?? throw new IOException("Open a workspace folder first.");
+        var root = _folder ?? throw new IOException("Open a workspace first.");
         var snapshot = _copiedWorkspaceItem ?? throw new IOException("Copy a saved file or folder in Axiom first.");
         var folder = node is null ? "" : node.IsDocument ? Path.GetDirectoryName(node.RelativePath) ?? "" : node.RelativePath;
         var relative = await TextEntryDialog.ShowAsync(this

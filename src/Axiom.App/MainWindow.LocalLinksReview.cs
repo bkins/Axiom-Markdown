@@ -13,7 +13,7 @@ public sealed partial class MainWindow
         var unsaved = Current!;
         await FollowLocalDocumentLinkAsync("Target.md", unsaved, false);
         checks["UnsavedDocumentWithoutFolderExplainsRequiredLocation"] = ReferenceEquals(Current, unsaved) && unsaved.Session.Path is null
-            && _status.Text!.StartsWith("Save the document or open a folder", StringComparison.Ordinal);
+            && _status.Text!.StartsWith("Save the document or open a workspace", StringComparison.Ordinal);
         var workspace = Path.Combine(root, "workspace");
         var nested = Path.Combine(workspace, "Nested");
         var other = Path.Combine(workspace, "Other");
