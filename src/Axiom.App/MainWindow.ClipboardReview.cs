@@ -12,6 +12,7 @@ public sealed partial class MainWindow
 {
     private static readonly DataFormat<byte[]> WindowsHtmlFormat = DataFormat.CreateBytesPlatformFormat("HTML Format");
     internal Func<Task<(string? Text, byte[]? Html, ImageAssetSnapshot? Image, ImageAssetSnapshot? FileImage, IReadOnlyList<string> Warnings)>>? ClipboardReviewForReview { get; set; }
+    internal Func<Task<string?>>? ClipboardImageFileForReview { get; set; }
 
     internal async Task<IReadOnlyDictionary<string, bool>> VerifyClipboardReadForReviewAsync()
     {
@@ -121,14 +122,8 @@ public sealed partial class MainWindow
         var fileImage = FeatureAccess.Evaluate(OptionalFeature.Import).Allowed ? await TryCaptureAsync(async () =>
         {
             var files = await transfer.TryGetFilesAsync();
-            if (files is { Length: 1 } && files[0].TryGetLocalPath() is { } path
-                && ImageAssetSnapshotService.FilePickerPatterns.Any(pattern => Path.GetExtension(path).Equals(pattern[1..], StringComparison.OrdinalIgnoreCase)))
-            {
-                var snapshot = await new ImageAssetSnapshotService(_paths.Root).ReadAsync(path, _lifetime.Token);
-                ValidateImageCanBeDecoded(snapshot);
-                return snapshot;
-            }
-            return null;
+            return files is { Length: 1 } && files[0].TryGetLocalPath() is { } path
+                ? await SnapshotClipboardImageFileAsync(path) : null;
         }, "Image file") : null;
         return (text, html, image, fileImage, warnings);
 
@@ -144,5 +139,33 @@ public sealed partial class MainWindow
                 return null;
             }
         }
+    }
+
+    private async Task<ImageAssetSnapshot?> ReadClipboardImageFileAsync()
+    {
+        string? path;
+        if (Program.EditorContextProbeRoot is not null && ClipboardImageFileForReview is { } fixture)
+        {
+            path = await fixture();
+        }
+        else
+        {
+            using var transfer = Clipboard is null ? null : await Clipboard.TryGetDataAsync();
+            if (transfer is null) return null;
+            var files = await transfer.TryGetFilesAsync();
+            path = files is { Length: 1 } ? files[0].TryGetLocalPath() : null;
+        }
+        return path is null ? null : await SnapshotClipboardImageFileAsync(path);
+    }
+
+    private async Task<ImageAssetSnapshot?> SnapshotClipboardImageFileAsync(string path)
+    {
+        if (!ImageAssetSnapshotService.FilePickerPatterns.Any(pattern => Path.GetExtension(path).Equals(pattern[1..], StringComparison.OrdinalIgnoreCase)))
+        {
+            return null;
+        }
+        var snapshot = await new ImageAssetSnapshotService(_paths.Root).ReadAsync(path, _lifetime.Token);
+        ValidateImageCanBeDecoded(snapshot);
+        return snapshot;
     }
 }

@@ -1,3 +1,7 @@
+# 0.3.4
+
+Handle a single local image file copied in Windows File Explorer when Ctrl+V is pressed in the Markdown editor. The file is validated and snapshotted into the recoverable draft; Save deliberately creates an owned companion asset and relative reference. Bitmap and ordinary text paste continue to work. This is a distinct unsigned local review candidate after Ben's 0.3.3 UAT signoff; physical Explorer-file retest, Security and organizational distribution remain open.
+
 # 0.3.3
 
 Hide the Show/Hide file actions arrow when no workspace file menu exists. Opening a workspace restores it without changing the saved row choice. This is a distinct local unsigned review candidate; prior candidates remain retained and unaccepted.

@@ -104,7 +104,10 @@ public sealed partial class MainWindow
         checks["RectangleMenuStaysOpenUntilItsExplicitDismissal"] = menu.IsOpen;
         tab.Editor.Select(0, 0);
         menu.Close();
-        await Task.Delay(50);
+        for (var attempt = 0; attempt < 40 && !ReferenceEquals(tab.Editor.TextArea.Selection, rectangle); attempt++)
+        {
+            await Task.Delay(25);
+        }
         await File.WriteAllTextAsync(Path.Combine(root, "rectangle-context.json"), JsonSerializer.Serialize(new
         {
             ClosedEvent = closedEvent
@@ -170,6 +173,7 @@ public sealed partial class MainWindow
         pendingImage.SetResult(imagePath);
         await WaitForCurrentOperationAsync();
         checks["PendingImageCannotRetargetAnotherTab"] = ReferenceEquals(Current, other) && tab.Session.Text == source && other.Session.Text.Length == 0;
+        ClipboardImageFileForReview = () => Task.FromResult<string?>(null);
         ClipboardImageForReview = () => Task.FromResult<Bitmap?>(new Bitmap(imagePath));
         menu = BuildEditorContextMenu(other.Editor);
         ContextActionForReview(menu, "editor.pasteImage").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
@@ -187,6 +191,25 @@ public sealed partial class MainWindow
         await WaitForCurrentOperationAsync();
         checks["CtrlVPastesClipboardBitmapAsARecoverableImage"] = other.Session.Text.Contains("data:image/png;base64,", StringComparison.Ordinal)
             && other.Session.Path is null && await File.ReadAllTextAsync(Path.Combine(workspace, "Context.md")) == saved;
+        other.Editor.Undo();
+        ClipboardImageForReview = null;
+        ClipboardImageFileForReview = () => Task.FromResult<string?>(imagePath);
+        var originalImageHash = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(imagePath)));
+        OnKeyDown(other.Editor, new KeyEventArgs
+        {
+            RoutedEvent = KeyDownEvent
+          , Key = Key.V
+          , KeyModifiers = KeyModifiers.Control
+        });
+        for (var attempt = 0; attempt < 40 && !other.Session.Text.Contains("data:image/png;base64,", StringComparison.Ordinal); attempt++)
+        {
+            await Task.Delay(25);
+        }
+        await WaitForCurrentOperationAsync();
+        checks["CtrlVPastesExplorerImageFileAsARecoverableSnapshot"] = other.Session.Text.Contains("data:image/png;base64,", StringComparison.Ordinal)
+            && other.Session.Path is null && Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(imagePath))) == originalImageHash
+            && !Directory.EnumerateDirectories(workspace, "imported-assets-*", SearchOption.AllDirectories).Any();
+        ClipboardImageFileForReview = null;
         var firstFolder = Path.Combine(workspace, "first");
         var secondFolder = Path.Combine(workspace, "second");
         Directory.CreateDirectory(firstFolder);

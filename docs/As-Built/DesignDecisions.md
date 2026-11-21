@@ -18,7 +18,7 @@ ENH-331 shares fence-offset mapping and light/dark editor coloring while each ho
 
 ## Reviewed clipboard conversion
 
-ENH-329/330 uses the common review window and Axiom.Clipboard conversion assembly in both editions. Host backends supply the existing Markdown renderer; Markdown checks import policy before and after conversion. The review captures available formats, defaults to Cancel, rejects a changed document or selection and uses its captured data after confirmation. HTML conversion does not read image sources, and unsafe or relative links are omitted with warnings. Image storage remains edition-owned. Real bitmap/file clipboard formats and human acceptance remain open.
+ENH-329/330 uses the common review window and Axiom.Clipboard conversion assembly in both editions. Host backends supply the existing Markdown renderer; Markdown checks import policy before and after conversion. The review captures available formats, defaults to Cancel, rejects a changed document or selection and uses its captured data after confirmation. HTML conversion does not read image sources, and unsafe or relative links are omitted with warnings. Image storage remains edition-owned. Ben's physical 0.3.3 check found screenshot/bitmap and ordinary text paste worked; Explorer-copied image files silently did nothing. The 0.3.4 Markdown shortcut now checks one local image file before bitmap and falls back to ordinary text when neither exists. It snapshots and validates the file before the guarded draft insertion; physical Explorer-file retest remains open.
 
 ## Markdown 0.3.1 UAT follow-up
 

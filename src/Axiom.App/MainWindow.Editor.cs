@@ -140,34 +140,51 @@ public sealed partial class MainWindow
         if (eventArgs.Key == Key.V && eventArgs.KeyModifiers == KeyModifiers.Control && Current?.Editor.IsKeyboardFocusWithin == true
             && _sharedCommands.Find("editor.pasteImage") is { } imagePaste && imagePaste.Availability().Enabled)
         {
-            Bitmap? bitmap = null;
+            var pasteEditor = Current.Editor;
+            eventArgs.Handled = true;
+            ImageAssetSnapshot? clipboardImage = null;
             try
             {
-                bitmap = await ReadClipboardBitmapAsync();
+                clipboardImage = await ReadClipboardImageFileAsync();
             }
-            catch (Exception error) when (error is IOException or InvalidOperationException or NotSupportedException or System.Runtime.InteropServices.ExternalException)
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
             {
-                // Leave Ctrl+V to the editor's regular text paste when the clipboard cannot supply an image.
-            }
-
-            if (bitmap is not null)
-            {
-                using (bitmap)
-                {
-                    _shortcutClipboardBitmap = bitmap;
-                    try
-                    {
-                        eventArgs.Handled = true;
-                        await _sharedCommands.ExecuteAsync("editor.pasteImage");
-                    }
-                    finally
-                    {
-                        _shortcutClipboardBitmap = null;
-                    }
-                }
-
+                _status.Text = "Clipboard image file could not be pasted: " + error.Message;
                 return;
             }
+            catch (Exception error) when (error is InvalidOperationException or NotSupportedException or System.Runtime.InteropServices.ExternalException)
+            {
+                // Continue with bitmap or ordinary text paste when the clipboard has no usable file list.
+            }
+            if (clipboardImage is null)
+            {
+                try
+                {
+                    using var bitmap = await ReadClipboardBitmapAsync();
+                    if (bitmap is not null) clipboardImage = SnapshotBitmap(bitmap);
+                }
+                catch (Exception error) when (error is IOException or ArgumentException or InvalidOperationException or NotSupportedException or System.Runtime.InteropServices.ExternalException)
+                {
+                    // Continue with the editor's regular text paste when no supported image is available.
+                }
+            }
+
+            if (_closing || !ReferenceEquals(Current?.Editor, pasteEditor) || !pasteEditor.IsKeyboardFocusWithin) return;
+            if (clipboardImage is not null)
+            {
+                _shortcutClipboardImage = clipboardImage;
+                try
+                {
+                    await _sharedCommands.ExecuteAsync("editor.pasteImage");
+                }
+                finally
+                {
+                    _shortcutClipboardImage = null;
+                }
+                return;
+            }
+            pasteEditor.Paste();
+            return;
         }
 
         var commandId = WorkbenchShortcutRouter.Find(_shortcutBindings, eventArgs);

@@ -11,14 +11,14 @@ public sealed partial class MainWindow
 {
     internal Func<Task<string?>>? ImagePathForReview { get; set; }
     internal Func<Task<Bitmap?>>? ClipboardImageForReview { get; set; }
-    private Bitmap? _shortcutClipboardBitmap;
+    private ImageAssetSnapshot? _shortcutClipboardImage;
 
     private Task InsertImageAsync() => RunImageInsertionAsync(AcquireSelectedImageAsync);
     private Task PasteImageAsync()
     {
-        if (_shortcutClipboardBitmap is { } bitmap)
+        if (_shortcutClipboardImage is { } image)
         {
-            return RunImageInsertionAsync(() => Task.FromResult<ImageAssetSnapshot?>(SnapshotBitmap(bitmap)));
+            return RunImageInsertionAsync(() => Task.FromResult<ImageAssetSnapshot?>(image));
         }
 
         return RunImageInsertionAsync(AcquireClipboardImageAsync);
@@ -71,12 +71,11 @@ public sealed partial class MainWindow
     private async Task<ImageAssetSnapshot?> AcquireClipboardImageAsync()
     {
         using var bitmap = await ReadClipboardBitmapAsync();
-        if (bitmap is null)
-        {
-            _status.Text = "No supported bitmap image is available. Use Insert image for a local image file.";
-            return null;
-        }
-        return SnapshotBitmap(bitmap);
+        if (bitmap is not null) return SnapshotBitmap(bitmap);
+        var fileImage = await ReadClipboardImageFileAsync();
+        if (fileImage is not null) return fileImage;
+        _status.Text = "No supported bitmap or image file is available on the clipboard. Use Insert image to choose a local file.";
+        return null;
     }
 
     private Task<Bitmap?> ReadClipboardBitmapAsync()

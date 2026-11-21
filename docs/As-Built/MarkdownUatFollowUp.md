@@ -22,6 +22,12 @@ Before explicit Save, the image remains encoded in the recoverable draft. During
 
 The native editor-context probe drives Ctrl+V through a fixture bitmap and verifies a recoverable data URI, unchanged saved source, explicit asset creation and Save As asset retention. Actual Windows bitmap and image-file clipboard transfer remains a human review item.
 
+### November 21 Explorer image-file follow-up
+
+Ben's physical check of accepted candidate `0.3.3+86a5fd7a1186` confirmed screenshot bitmap and ordinary text Ctrl+V, but copying an image file in Windows File Explorer and pressing Ctrl+V did nothing. The shortcut inspected bitmap data only; the native editor has no image-file paste fallback. In 0.3.4, the Markdown host checks for exactly one supported local image file first, reads it through the existing bounded and policy-checked `ImageAssetSnapshotService`, and routes its snapshot through the same guarded draft insertion as bitmap paste. It handles the key before asynchronous clipboard reads and calls the editor's ordinary Paste when neither supported image representation is present. A recognized but invalid image file reports a status error. The review command and Paste clipboard image menu action can use the same file snapshot path; no shared Axiom.Ui or Full Axiom code changes.
+
+The added native fixture check drives Ctrl+V with a file-path clipboard fixture and verifies the recoverable draft, original image hash, no asset before Save, and saved companion-asset behavior. It does not establish that Avalonia reads File Explorer's real file-list clipboard format on Ben's setup; exact 0.3.4 physical retest remains ENH-329. Ben's 0.3.3 signoff remains tied to that unchanged package.
+
 ## View menu grouping and labels
 
 The Markdown host composes its existing View commands into six submenus: Layout and focus, Navigation, Panels, Reading and preview, Editor, and Appearance and controls. This is presentation-only: command IDs, availability checks, feature-policy gates, shortcuts and host actions are unchanged. Optional items still appear only when their command is registered.
