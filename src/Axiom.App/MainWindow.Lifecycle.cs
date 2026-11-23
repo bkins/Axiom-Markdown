@@ -75,6 +75,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (WorkspaceActivationProbe.Root is not null)
+        {
+            Dispatcher.UIThread.Post(async () => await VerifyWorkspaceActivationAsync());
+            return;
+        }
         if (Program.WorkspacePinProbeRoot is { } workspacePinProbe)
         {
             Dispatcher.UIThread.Post(async () => await WorkspacePinReviewProbe.RunAsync(this, workspacePinProbe));

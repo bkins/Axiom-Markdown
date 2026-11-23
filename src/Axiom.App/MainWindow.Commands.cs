@@ -221,6 +221,7 @@ public sealed partial class MainWindow
         });
         var appearanceGroup = Group("Appearance and controls", view);
         Item(appearanceGroup, "application.settings", "Editor and appearance settings…", ShowEditorSettingsAsync);
+        if (OperatingSystem.IsWindows()) Item(appearanceGroup, "application.explorerWorkspaceMenu", "Explorer workspace menu…", ConfigureExplorerWorkspaceMenuAsync);
         Item(appearanceGroup, "application.shortcuts", "Keyboard shortcuts…", ShowShortcutSettingsAsync);
         Item(appearanceGroup, "application.toolbar", "Customize toolbar…", CustomizeToolbarAsync);
         foreach (var appearance in Enum.GetValues<AppearancePreference>())

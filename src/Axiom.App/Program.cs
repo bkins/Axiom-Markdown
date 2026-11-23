@@ -241,6 +241,11 @@ internal static class Program
             Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(ProbeRoot, "state"));
         }
 
+        if (args is ["--workspace-activation-probe", var probeRoot, _])
+        {
+            WorkspaceActivationProbe.Configure(probeRoot, "AXIOM_MARKDOWN_STATE_ROOT");
+        }
+
         var paths = new AppDataPaths();
         AppDomain.CurrentDomain.UnhandledException += (_, failure) =>
         {
@@ -255,13 +260,35 @@ internal static class Program
             StartupDocument = Path.GetFullPath(args[0]);
         }
 
+        string? workspaceRequest = null;
+        if (args is ["--workspace-activation-probe", var evidenceRoot, var initialWorkspace])
+        {
+            if (!WorkspaceActivation.TryGetFolder(WorkspaceActivation.Encode(initialWorkspace), out var probeFolder))
+            {
+                return 2;
+            }
+
+            workspaceRequest = WorkspaceActivation.Encode(probeFolder);
+        }
+        if (args.FirstOrDefault() == WorkspaceActivation.Option)
+        {
+            if (args.Length != 2 ||
+                !WorkspaceActivation.TryGetFolder(WorkspaceActivation.Encode(args[1]), out var folder))
+            {
+                return 2;
+            }
+
+            workspaceRequest = WorkspaceActivation.Encode(folder);
+        }
+
         using var instance = new SingleInstanceCoordinator(paths.Root
                                                          , ApplicationBuildIdentity.FromAssembly(typeof(Program).Assembly).InformationalVersion);
         if (!instance.IsPrimary)
         {
-            return instance.ForwardAsync(StartupDocument).GetAwaiter().GetResult() ? 0 : 2;
+            return instance.ForwardAsync(workspaceRequest ?? StartupDocument).GetAwaiter().GetResult() ? 0 : 2;
         }
 
+        if (workspaceRequest is not null) App.RequestActivation(workspaceRequest);
         instance.Listen(App.RequestActivation);
         return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }

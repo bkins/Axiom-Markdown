@@ -100,7 +100,7 @@ public sealed partial class SingleInstanceCoordinator : IDisposable
                     path = request.Document;
                 }
 
-                if (path is not null && (!Path.IsPathFullyQualified(path) || Path.GetExtension(path).ToLowerInvariant() is not (".md" or ".markdown")))
+                if (path is not null && (WorkspaceActivation.IsWorkspace(path) ? !WorkspaceActivation.TryGetFolder(path, out _) : !Path.IsPathFullyQualified(path) || Path.GetExtension(path).ToLowerInvariant() is not (".md" or ".markdown")))
                 {
                     continue;
                 }

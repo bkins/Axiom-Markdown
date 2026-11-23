@@ -290,3 +290,10 @@ Formatting uses the captured selection and remains undoable through History. Dis
 Saving a document with Axiom's imported image references into a different folder now creates its owned image assets beside the new Markdown file. The original Markdown and images stay in place. Save As within the same folder reuses its existing owned images.
 
 If a managed image is missing, changed or redirected outside its generated asset folder, Save As stops and retains the current draft/path and existing destination. Reimport the image before trying again. Axiom validates image integrity and size; managed images are limited to2MiB each and4MiB total. Handwritten image links and ordinary relative links remain as written and may need your adjustment after Save As.
+
+### Open a workspace from Windows File Explorer
+
+Open **Explorer workspace menu…** in the edition you want to use. Choose **Use Axiom Full** or **Use Axiom Markdown**, as shown in that edition. In File Explorer, right-click an existing local folder and choose **Open As Axiom Workspace**. Depending on Windows, check **Show more options** if needed.
+
+To switch editions, open the other edition and choose its **Use Axiom** button. To remove the command, choose **Remove Explorer command**. Axiom uses the usual workspace switch behavior and keeps the existing Markdown file association.
+In Axiom Markdown, find this setting under **View → Appearance and controls**.

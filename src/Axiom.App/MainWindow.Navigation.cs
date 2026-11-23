@@ -34,7 +34,18 @@ public sealed partial class MainWindow
             {
                 await RunAsync(async () =>
                 {
-                    if (path is not null)
+                    if (WorkspaceActivation.IsWorkspace(path))
+                    {
+                        if (WorkspaceActivation.TryGetFolder(path, out var folder))
+                        {
+                            await SetFolderAsync(folder);
+                        }
+                        else
+                        {
+                            _status.Text = "The requested local workspace is unavailable.";
+                        }
+                    }
+                    else if (path is not null)
                     {
                         await OpenAsync(path);
                     }
