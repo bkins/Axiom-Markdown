@@ -12,6 +12,7 @@ internal sealed class ExplorerWorkspaceMenuWindow : Window
         Title = "Explorer workspace menu";
         Width = 460;
         SizeToContent = SizeToContent.Height;
+        ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
         var status = new TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap };

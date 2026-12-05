@@ -293,7 +293,7 @@ If a managed image is missing, changed or redirected outside its generated asset
 
 ### Open a workspace from Windows File Explorer
 
-Open **Explorer workspace menu…** in the edition you want to use. Choose **Use Axiom Full** or **Use Axiom Markdown**, as shown in that edition. In File Explorer, right-click an existing local folder and choose **Open As Axiom Workspace**. Depending on Windows, check **Show more options** if needed.
+Open **Explorer workspace menu…** in the edition you want to use. When you switch back to Axiom with Alt+Tab, the open dialog remains part of the Axiom window. Choose **Use Axiom Full** or **Use Axiom Markdown**, as shown in that edition. In File Explorer, right-click an existing local folder and choose **Open As Axiom Workspace**. Depending on Windows, check **Show more options** if needed.
 
 To switch editions, open the other edition and choose its **Use Axiom** button. To remove the command, choose **Remove Explorer command**. Axiom uses the usual workspace switch behavior and keeps the existing Markdown file association.
 In Axiom Markdown, find this setting under **View → Appearance and controls**.
