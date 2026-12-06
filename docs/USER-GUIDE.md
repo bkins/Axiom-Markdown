@@ -20,7 +20,7 @@ External changes reload a clean buffer. If your buffer is dirty, a shared side-b
 
 ## Preview and trust
 
-Markdown, tables, task lists, fenced code, basic raw HTML and local raster images are supported. Mermaid uses a bundled local runtime with strict settings. Local images must be inside the document folder or selected containing folder and cannot traverse linked filesystem ancestors. SVG image embedding and active HTML elements are blocked.
+Markdown, tables, task lists, fenced code, basic raw HTML and local raster images are supported. Mermaid uses a bundled local runtime with strict settings and follows the active light or dark appearance, including when Appearance is set to System. Local images must be inside the document folder or selected containing folder and cannot traverse linked filesystem ancestors. SVG image embedding and active HTML elements are blocked.
 
 C# fenced blocks labelled `csharp`, `c#` or `cs` receive offline lexical coloring in the editor and preview. Colors follow the selected appearance; other code languages keep their existing presentation. This does not compile or execute code. Very large blocks or blocks exceeding the token limit may remain uncolored without changing their content.
 

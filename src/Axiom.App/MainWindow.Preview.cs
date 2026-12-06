@@ -238,7 +238,7 @@ public sealed partial class MainWindow
                 await ConfirmPreviewLocationAsync(tab, token);
                 await _preview.InvokeScript(WorkbenchPreviewViewKeys.Install);
                 await _preview.InvokeScript(MermaidPreviewRenderer.BuildScript(token
-                                                                             , _appearance == AppearancePreference.Dark));
+                                                                             , ActualThemeVariant == ThemeVariant.Dark));
                 await ObserveDiagramChangesAsync(tab, token);
             }
             catch (Exception error)

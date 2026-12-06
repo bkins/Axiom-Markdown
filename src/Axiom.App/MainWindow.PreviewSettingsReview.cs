@@ -65,6 +65,28 @@ public sealed partial class MainWindow
             checks[key] = currentThemeRendered && noError;
         }
 
+        var app = Avalonia.Application.Current!;
+        var originalTheme = app.RequestedThemeVariant;
+        try
+        {
+            app.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
+            _preferences = _preferences with { Appearance = AppearancePreference.Dark };
+            ApplyPreferences(save: false);
+            const string diagramPalette = "getComputedStyle(document.querySelector('.mermaid-diagram svg .node rect')).fill";
+            var explicitDarkRendered = await PreviewConditionForReviewAsync(tab, "!!document.querySelector('.mermaid-diagram svg .node rect')");
+            var darkFill = explicitDarkRendered ? ReviewProbe.DecodeScriptResult(await _preview.InvokeScript(diagramPalette)) : null;
+
+            _preferences = _preferences with { Appearance = AppearancePreference.System };
+            ApplyPreferences(save: false);
+            var systemDarkRendered = await PreviewConditionForReviewAsync(tab, "!!document.querySelector('.mermaid-diagram svg .node rect')");
+            var systemFill = systemDarkRendered ? ReviewProbe.DecodeScriptResult(await _preview.InvokeScript(diagramPalette)) : null;
+            checks["SystemDarkMermaidUsesExplicitDarkPalette"] = !string.IsNullOrEmpty(darkFill) && systemFill == darkFill;
+        }
+        finally
+        {
+            app.RequestedThemeVariant = originalTheme;
+        }
+
         return checks;
     }
 
