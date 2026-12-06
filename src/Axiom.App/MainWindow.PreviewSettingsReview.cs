@@ -2,6 +2,7 @@ using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Axiom.Core;
 using Axiom.Infrastructure;
 
 namespace Axiom.App;
@@ -51,6 +52,19 @@ public sealed partial class MainWindow
             && tab.Session.Text == source && tab.Session.IsDirty && tab.Editor.CaretOffset == caret
             && tab.Editor.SelectionLength == 3 && tab.Editor.CanUndo == undo && await File.ReadAllTextAsync(path) == saved;
         checks["SuccessfulCurrentPreviewHasNoFailureNotice"] = _notice.Text?.StartsWith("Preview could not be rendered", StringComparison.Ordinal) != true;
+        tab.Editor.AppendText("\n\n```mermaid\ngraph LR\n  Draft --> Preview\n```\n");
+        foreach (var appearance in new[] { AppearancePreference.Dark, AppearancePreference.Light, AppearancePreference.Dark })
+        {
+            _preferences = _preferences with { Appearance = appearance };
+            ApplyPreferences(save: false);
+            var theme = JsonSerializer.Serialize(appearance.ToString().ToLowerInvariant());
+            var currentThemeRendered = await PreviewConditionForReviewAsync(tab,
+                $"document.documentElement.dataset.theme === {theme} && document.querySelector('h1')?.textContent === 'Heading' && !!document.querySelector('.mermaid-diagram svg')");
+            var noError = _notice.Text?.StartsWith("Preview could not be rendered", StringComparison.Ordinal) != true;
+            var key = $"ThemeTransition{checks.Count}{appearance}RendersCurrentPreviewWithoutFailure";
+            checks[key] = currentThemeRendered && noError;
+        }
+
         return checks;
     }
 
