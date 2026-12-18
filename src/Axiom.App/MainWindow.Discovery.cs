@@ -104,6 +104,7 @@ public sealed partial class MainWindow
                            , _folderFilterPanel
                            , _folderFilterStatus
                            , _folderLabel
+                           , BuildWorkStreamControls()
                            , new Separator()
                            , _openWorkspaceButton
                          }

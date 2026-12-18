@@ -378,3 +378,10 @@ Axiom.Ui 0.49.0 presents the local and disk snapshots in one side-by-side compar
 ## Per-document view modes share semantics and pane geometry
 
 The shared `WorkbenchDocumentViewMode` defines Split, EditorOnly and PreviewOnly, and `WorkbenchPaneGeometry.ApplyDocumentView` maps those values to pane visibility and split geometry. Host controls remain capability-specific: Full has Split/PreviewOnly, and Markdown has all three. Hosts own tab state and document policy. Full skips document-state capture during destination-tab mode activation so the old editor viewport cannot replace the destination's saved scroll position.
+
+
+## ENH-357 work-streams in Axiom Markdown
+
+The window owns live documents separately from the visible tab collection. A workspace arrangement projects ordered references over those documents. Named references are relative to the normalized workspace root, and untitled references use the existing recovery key. The versioned arrangement lives in an additive table in the existing editor-state database. Markdown sources do not carry arrangement metadata.
+
+A stream switch prepares its destination, protects dirty live documents, saves the arrangement in a SQLite statement, and then changes the visible tabs. Draft protection is committed before the arrangement, so a failed arrangement save can leave a valid recovery draft and the previous view. Existing protection, external-change checks and explicit shutdown choices apply to hidden drafts. General holds drafts that would otherwise lose their final reference. External tabs follow window scope. The selector derives its unsaved marker from live draft state. Full adoption is tracked by ENH-358.

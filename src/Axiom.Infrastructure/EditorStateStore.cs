@@ -8,7 +8,7 @@ namespace Axiom.Infrastructure;
 
 
 /// <summary>Only editor recovery/session and existing document identity bookkeeping. No classification or semantic tables.</summary>
-public sealed class EditorStateStore(AppDataPaths paths) : IRecoveryStore, IDocumentMetadataStore
+public sealed partial class EditorStateStore(AppDataPaths paths) : IRecoveryStore, IDocumentMetadataStore
 {
     private string ConnectionString
     {
@@ -27,6 +27,7 @@ public sealed class EditorStateStore(AppDataPaths paths) : IRecoveryStore, IDocu
     {
         paths.EnsureCreated();
         await ExecuteAsync("""
+            CREATE TABLE IF NOT EXISTS WorkStreams (WorkspaceRoot TEXT PRIMARY KEY, Arrangement TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS Sessions (Id TEXT PRIMARY KEY, Started TEXT, Clean INTEGER DEFAULT 0);
             CREATE TABLE IF NOT EXISTS Drafts (DraftKey TEXT PRIMARY KEY, FilePath TEXT, TextContent TEXT NOT NULL, Updated TEXT, SavedWrite TEXT, IsNew INTEGER);
             CREATE TABLE IF NOT EXISTS Identities (DocumentId TEXT, FilePath TEXT, PRIMARY KEY(DocumentId, FilePath));

@@ -57,6 +57,7 @@ public sealed partial class MainWindow
         {
             var destination = await service.ApplyAsync(plan);
             moved = true;
+            RemapWorkspacePaths(source, destination);
             tab.Session.UpdatePath(destination);
             tab.RemoteImages.Clear();
             RefreshHeader(tab);

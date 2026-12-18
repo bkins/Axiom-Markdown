@@ -55,6 +55,8 @@ public sealed partial class MainWindow
 
             if (answer != "Recover")
             {
+                _deferredDrafts.Add(draft.DraftKey);
+                if (draft.FilePath is { } deferredPath) _deferredDrafts.Add(DocumentSession.FileDraftKey(deferredPath));
                 continue;
             }
 
@@ -75,6 +77,11 @@ public sealed partial class MainWindow
         _protectTimer.Start();
         RefreshFeatureMenus();
         _startupReady = true;
+        if (Program.WorkStreamProbeRoot is { } workStreamProbe)
+        {
+            Dispatcher.UIThread.Post(async () => await VerifyWorkStreamsAsync(workStreamProbe));
+            return;
+        }
         if (WorkspaceActivationProbe.Root is not null)
         {
             Dispatcher.UIThread.Post(async () => await VerifyWorkspaceActivationAsync());
@@ -263,12 +270,13 @@ public sealed partial class MainWindow
         {
             foreach (var tab in Documents.ToArray())
             {
-                if (!await ResolveDirtyAsync(tab))
+                if (!await ResolveDirtyAsync(tab, stageDiscard: true))
                 {
                     return;
                 }
             }
 
+            await SaveWorkStreamEditsAsync();
             _protectTimer.Stop();
             while (_protecting)
             {
@@ -304,7 +312,7 @@ public sealed partial class MainWindow
 
     private async Task ProtectAndCheckPolicyAsync()
     {
-        if (_protecting || _closing)
+        if (_protecting || _closing || _busy)
         {
             return;
         }
@@ -315,9 +323,10 @@ public sealed partial class MainWindow
             RefreshFeatureMenus();
             foreach (var tab in Documents.ToArray())
             {
-                await _documents.ProtectAsync(tab.Session);
+                if (!_deferredDrafts.Contains(tab.Session.DraftKey)) await _documents.ProtectAsync(tab.Session);
             }
 
+            if (!_busy) await SaveWorkStreamEditsAsync();
             _recoveryStatus.Text = "Recovery active";
             if (!FeatureAccess.Evaluate(OptionalFeature.Updates).Allowed)
             {

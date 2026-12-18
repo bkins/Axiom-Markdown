@@ -37,11 +37,13 @@ public sealed class DocumentSession
 
     public static DocumentSession Open(DocumentFile file)
     {
-        return new($"file:{System.IO.Path.GetFullPath(file.Path).ToUpperInvariant()}"
+        return new(FileDraftKey(file.Path)
                  , file.Path
                  , file.Text
                  , file.LastWriteUtc) { ObservedEncoding = file.ObservedEncoding };
     }
+
+    public static string FileDraftKey(string path) => $"file:{System.IO.Path.GetFullPath(path).ToUpperInvariant()}";
 
     public static DocumentSession Recover(RecoveryDraft draft
                                         , string        savedText = "")

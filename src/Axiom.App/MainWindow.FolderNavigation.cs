@@ -39,6 +39,7 @@ public sealed partial class MainWindow
         InvalidateContentSearch();
         _contentSearch.Status.Text = "Workspace refreshed; run search for current saved Markdown.";
         var files = await _files.ListMarkdownFilesAsync(root);
+        await LoadWorkStreamsAsync(root);
         if (_folder is null || !SamePath(_folder, root))
         {
             _folderFiles.SelectedItems.Clear();

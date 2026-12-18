@@ -45,7 +45,7 @@ public sealed partial class MainWindow
                 }
 
                 tab.RemoteImages.Clear();
-                if (tab.Session.Conflict is not null)
+                if (tab.Session.Conflict is not null && _items.Contains(tab))
                 {
                     var conflict = tab.Session.Conflict;
                     var dialog = new WorkbenchExternalChangeWindow("Resolve external change — Axiom Markdown"
@@ -76,6 +76,7 @@ public sealed partial class MainWindow
     private Task HandleRenameAsync(string oldPath
                                  , string newPath)
     {
+        RemapWorkspacePaths(oldPath, newPath);
         foreach (var tab in Documents.Where(tab => SamePath(tab.Session.Path, oldPath)))
         {
             tab.Session.UpdatePath(newPath);

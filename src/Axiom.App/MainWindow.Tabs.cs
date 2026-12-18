@@ -79,6 +79,7 @@ public sealed partial class MainWindow
         WireEditorContextMenu(tab);
         WireAuthoringInput(tab);
         _previewScrollSynchronization.Attach(editor);
+        _liveDocuments.Add(tab);
         _items.Add(tab);
         ScheduleSpelling(tab);
         ApplyRememberedTabOrder();
@@ -115,6 +116,7 @@ public sealed partial class MainWindow
         tab.Header.Description = tab.Session.Path ?? "Unsaved Markdown document";
         tab.Header.IdentityText = tab.Session.DocumentId is null ? "▤" : "◇";
         tab.Header.Title = (tab.Session.Path is { } path ? Path.GetFileName(path) : "Untitled") + (tab.Session.IsDirty ? " *" : "") + (tab.Session.Conflict is null ? "" : " ⚠");
+        WorkStreamChanged();
         if (ReferenceEquals(Current, tab))
         {
             Title             = tab.Header.Title + " — Axiom Markdown";
@@ -124,17 +126,33 @@ public sealed partial class MainWindow
 
     private async Task CloseTabAsync(EditorTab? tab)
     {
-        if (tab is null || !await ResolveDirtyAsync(tab))
+        if (tab is null) return;
+        var reference = StreamReference(tab);
+        var shared = reference is not null && _workStreams is { } arrangement
+                     && arrangement.Streams.Any(stream => stream.Id != arrangement.ActiveId
+                                                         && stream.References.Contains(reference, WorkspacePathBoundary.Comparer));
+        if (!shared && !await ResolveDirtyAsync(tab))
         {
             return;
         }
 
         _tabHistory.Cancel();
-        _previewScrollSynchronization.Detach(tab.Editor);
-        tab.SpellingCancellation?.Cancel();
-        tab.SpellingCancellation?.Dispose();
+        if (reference is not null && _workStreams is { } current)
+        {
+            var active = current.Active;
+            _workStreams = current.Replace(active with
+            {
+                References = active.References.Where(item => !WorkspacePathBoundary.Comparer.Equals(item, reference)).ToArray()
+              , SelectedReference = null
+            });
+        }
         _items.Remove(tab);
-        await _state.DeleteDraftAsync(tab.Session.DraftKey);
+        if (!shared)
+        {
+            ReleaseLiveDocument(tab);
+            await _state.DeleteDraftAsync(tab.Session.DraftKey);
+        }
+        WorkStreamChanged();
         if (_items.Count == 0)
         {
             AddTab(_documents.NewDocument());

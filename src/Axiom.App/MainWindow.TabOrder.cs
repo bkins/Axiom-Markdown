@@ -37,6 +37,11 @@ public sealed partial class MainWindow
 
     private void RememberTabOrder()
     {
+        if (_workStreams is not null)
+        {
+            WorkStreamChanged();
+            return;
+        }
         var entries = _items.Select(tab => new TabOrderEntry(tab.Session.DraftKey, tab.Session.Path)).ToList();
         new TabOrderStore(_paths.Root).Save(new TabOrderSnapshot { Entries = entries });
         _rememberedTabOrder = entries;
@@ -58,6 +63,7 @@ public sealed partial class MainWindow
 
     private void ApplyRememberedTabOrder()
     {
+        if (_projectingWorkStream || _workStreams is not null) return;
         if (_rememberedTabOrder.Count == 0 || _items.Count < 2) return;
         var ordered = _items.OrderBy(RememberedPosition).ToArray();
         var active = Current;

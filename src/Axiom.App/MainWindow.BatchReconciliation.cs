@@ -23,7 +23,7 @@ public sealed partial class MainWindow
         }
         finally
         {
-            foreach (var tab in affected.Where(_items.Contains)) tab.Editor.IsEnabled = true;
+            foreach (var tab in affected.Where(_liveDocuments.Contains)) tab.Editor.IsEnabled = true;
             WatchDocuments();
         }
     }
@@ -36,6 +36,7 @@ public sealed partial class MainWindow
         if (plan.Operation == MarkdownBatchOperation.Move)
         {
             var destination = _workspaceOperations.Resolve(plan.Root, item.DestinationRelative!);
+            RemapWorkspacePaths(source, destination);
             var paths = new List<(EditorTab Tab, string NewPath)>();
             foreach (var tab in affected)
             {
@@ -60,6 +61,7 @@ public sealed partial class MainWindow
         {
             await _state.DeleteDraftAsync(tab.Session.DraftKey);
             _items.Remove(tab);
+            ReleaseLiveDocument(tab);
         }
         RememberTabOrder();
     }

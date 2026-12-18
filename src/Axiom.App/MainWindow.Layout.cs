@@ -32,7 +32,11 @@ public sealed partial class MainWindow
         _tabs.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<EditorTab>((tab, _) => tab?.Header);
         _tabs.SelectionChanged += (_, _) =>
         {
-            if (!_selectingTab) ActivateCurrent();
+            if (!_selectingTab && !_projectingWorkStream)
+            {
+                ActivateCurrent();
+                WorkStreamChanged();
+            }
         };
         _viewMode.SelectionChanged += (_, _) =>
         {

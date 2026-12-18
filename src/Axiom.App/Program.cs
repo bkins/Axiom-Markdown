@@ -6,6 +6,7 @@ namespace Axiom.App;
 
 internal static class Program
 {
+    internal static string? WorkStreamProbeRoot { get; private set; }
     internal static string? StartupDocument { get; private set; }
     internal static string? ProbeRoot { get; private set; }
     internal static string? PaletteProbeRoot { get; private set; }
@@ -43,6 +44,12 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--work-stream-probe")
+        {
+            WorkStreamProbeRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(WorkStreamProbeRoot)) throw new IOException("Choose a fresh work-stream evidence directory.");
+            Environment.SetEnvironmentVariable("AXIOM_MARKDOWN_STATE_ROOT", Path.Combine(WorkStreamProbeRoot, "state"));
+        }
         if (args.Length == 2 && args[0] == "--ui-follow-up-probe")
         {
             UiFollowUpProbeRoot = Path.GetFullPath(args[1]);

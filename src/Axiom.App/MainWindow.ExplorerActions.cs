@@ -118,6 +118,7 @@ public sealed partial class MainWindow
         {
             await Task.Run(() => _workspaceOperations.Move(root, node.RelativePath, destinationRelative));
             moved = true;
+            RemapWorkspacePaths(source, destination);
             foreach (var tab in affected)
             {
                 var relative = Path.GetRelativePath(source, tab.Session.Path!);
@@ -219,6 +220,7 @@ public sealed partial class MainWindow
         foreach (var tab in affected)
         {
             _items.Remove(tab);
+            ReleaseLiveDocument(tab);
         }
 
         if (_items.Count == 0)

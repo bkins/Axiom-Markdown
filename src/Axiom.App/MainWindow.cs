@@ -99,7 +99,7 @@ public sealed partial class MainWindow : Window
     private bool _protecting;
     private bool _checkingExternal;
     private EditorTab? Current => _tabs.SelectedItem as EditorTab;
-    private IEnumerable<EditorTab> Documents => _items;
+    private IEnumerable<EditorTab> Documents => _liveDocuments;
 
     public MainWindow()
     {

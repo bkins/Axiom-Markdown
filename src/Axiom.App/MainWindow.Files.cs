@@ -42,14 +42,43 @@ public sealed partial class MainWindow
         ValidateMarkdownPath(path);
         if (Documents.FirstOrDefault(tab => SamePath(tab.Session.Path, path)) is { } existing)
         {
+            if (!_items.Contains(existing)) _items.Add(existing);
             _tabs.SelectedItem = existing;
+            WorkStreamChanged();
             RevealActiveFolderDocument();
             RememberRecentDocument(path);
             return;
         }
 
+        if (_deferredDrafts.Contains(DocumentSession.FileDraftKey(path)))
+        {
+            await OpenDeferredDraftAsync(path);
+            return;
+        }
         AddTab(await _documents.OpenAsync(path));
         RememberRecentDocument(path);
+    }
+
+    private async Task OpenDeferredDraftAsync(string path)
+    {
+        var draft = (await _state.GetRecoverableDraftsAsync()).FirstOrDefault(item => SamePath(item.FilePath, path));
+        if (draft is not null)
+        {
+            var answer = await ChoiceDialog.ShowAsync(this, "Recover unsaved Markdown", "There is a deferred draft for this file."
+                                                    , "Recover", "Discard draft", "Keep for later");
+            if (answer == "Keep for later") return;
+            if (answer == "Recover")
+            {
+                AddTab(DocumentSession.Recover(draft, (await _files.ReadAsync(path)).Text));
+                _deferredDrafts.Remove(draft.DraftKey);
+                _deferredDrafts.Remove(DocumentSession.FileDraftKey(path));
+                return;
+            }
+            await _state.DeleteDraftAsync(draft.DraftKey);
+            _deferredDrafts.Remove(draft.DraftKey);
+        }
+        _deferredDrafts.Remove(DocumentSession.FileDraftKey(path));
+        await OpenAsync(path);
     }
 
     private async Task SaveAsync(EditorTab? tab
@@ -118,6 +147,7 @@ public sealed partial class MainWindow
             throw new IOException("That destination is open in another tab.");
         }
 
+        var previousReference = StreamReference(tab);
         if (SamePath(tab.Session.Path, path))
         {
             await _documents.SaveAsync(tab.Session);
@@ -127,6 +157,7 @@ public sealed partial class MainWindow
             await _documents.SaveAsAsync(tab.Session, path);
         }
 
+        RemapWorkStreamReference(previousReference, StreamReference(tab));
         SynchronizeEditorWithSavedText(tab);
         RefreshHeader(tab);
         WatchDocuments();
@@ -154,7 +185,7 @@ public sealed partial class MainWindow
         }
     }
 
-    private async Task<bool> ResolveDirtyAsync(EditorTab tab)
+    private async Task<bool> ResolveDirtyAsync(EditorTab tab, bool stageDiscard = false)
     {
         if (!tab.Session.IsDirty)
         {
@@ -178,7 +209,7 @@ public sealed partial class MainWindow
             return !tab.Session.IsDirty;
         }
 
-        await _state.DeleteDraftAsync(tab.Session.DraftKey);
+        if (!stageDiscard) await _state.DeleteDraftAsync(tab.Session.DraftKey);
         return true;
     }
 

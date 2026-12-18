@@ -297,3 +297,12 @@ Open **Explorer workspace menu…** in the edition you want to use. When you swi
 
 To switch editions, open the other edition and choose its **Use Axiom** button. To remove the command, choose **Remove Explorer command**. Axiom uses the usual workspace switch behavior and keeps the existing Markdown file association.
 In Axiom Markdown, find this setting under **View → Appearance and controls**.
+
+
+## Work-streams
+
+Open a workspace, then use the Work-stream selector in Workspace Files. General is available in every workspace. Select **Create…** and choose **Start empty** or **Use current open tabs**. The second option shares open documents without copying their contents. Switch from the selector, or use **Manage…** to rename, reorder or delete a stream. General is always available.
+
+A work-stream remembers tab order and the selected tab. Unsaved tabs, including untitled documents, remain open in the background when you switch. A stream with a draft shows **Unsaved edits**. If you delete the last stream that holds an open draft, the draft moves to General with its edits intact. Files you open from outside the workspace stay visible across switches.
+
+Open the same workspace again to restore its last stream. Axiom reports unavailable files and restores the tabs it can open. Saving and responding to recovery prompts still work through the normal editor commands.
