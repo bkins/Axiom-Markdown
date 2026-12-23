@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
-    <Version>0.3.5</Version>
-    <InformationalVersion Condition="'$(InformationalVersion)' == ''">0.3.5+dev</InformationalVersion>
+    <Version>0.3.6</Version>
+    <InformationalVersion Condition="'$(InformationalVersion)' == ''">0.3.6+dev</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Company>Ben Hopkins</Company>
     <Authors>Ben Hopkins</Authors>

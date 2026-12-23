@@ -1,5 +1,4 @@
-# Axiom Markdown 0.3.5
+# Axiom Markdown 0.3.6
 
-- Save named tab arrangements within a workspace and resume the last work-stream.
-- Keep unsaved and untitled drafts in the background while switching.
-- See which work-streams have unsaved edits and keep external tabs visible.
+- Open local folder and file links from Markdown Preview with `file:///` paths, including paths outside the workspace.
+- Confirm the destination to open folders in File Explorer and files in their Windows default app.
