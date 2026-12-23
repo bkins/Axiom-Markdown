@@ -201,6 +201,18 @@ Relative links such as `Nested/Target.md#live-heading` open the target's current
 
 For a saved source inside the open workspace, links must stay inside that workspace. A saved source outside it uses its own parent folder as its local scope. An unsaved document can follow explicit relative targets when a workspace is open; otherwise save it or open a workspace first. Following links never saves dirty buffers or inserts an identity marker. Back/Forward retains the previous locations. Linked folders/files and inaccessible targets are excluded; incomplete folder discovery does not claim a unique wiki name. External web/mail links still require confirmation.
 
+
+### Open a linked folder or file in Windows
+
+Use a `file:///` link with a Windows drive letter and forward slashes. Encode spaces as `%20` and literal `#` signs as `%23`.
+
+```markdown
+[Project folder](file:///C:/Project%20Files/)
+[Open report](file:///C:/Project%20Files/Report.pdf)
+```
+
+Click the link in Preview and choose **Open in Windows**. Folders open in File Explorer. Files open in their Windows default app. The path can be outside the workspace. Ordinary relative Markdown links still use Axiom navigation.
+
 ### Current-document outline and structure
 
 The outline shows the current unsaved document's headings with heading-level markers and indentation. Markdown edition opens it through View > Document outline or its outline tool button. Full Axiom retains its Outline tab and existing heading navigation. If the source changes before a selection is used, the outline refreshes; choose the current heading again. Navigation returns focus to the source editor.

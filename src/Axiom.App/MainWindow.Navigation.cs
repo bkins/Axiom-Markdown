@@ -158,6 +158,12 @@ public sealed partial class MainWindow
             return;
         }
 
+        if (WindowsPathLink.IsExplicit(destination))
+        {
+            await WindowsPathLink.OpenAsync(this, destination);
+            return;
+        }
+
         if (Uri.TryCreate(destination, UriKind.Absolute, out var external))
         {
             if (external.Scheme is not "http" and not "https" and not "mailto")

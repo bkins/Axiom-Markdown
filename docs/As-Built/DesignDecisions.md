@@ -385,3 +385,7 @@ The shared `WorkbenchDocumentViewMode` defines Split, EditorOnly and PreviewOnly
 The window owns live documents separately from the visible tab collection. A workspace arrangement projects ordered references over those documents. Named references are relative to the normalized workspace root, and untitled references use the existing recovery key. The versioned arrangement lives in an additive table in the existing editor-state database. Markdown sources do not carry arrangement metadata.
 
 A stream switch prepares its destination, protects dirty live documents, saves the arrangement in a SQLite statement, and then changes the visible tabs. Draft protection is committed before the arrangement, so a failed arrangement save can leave a valid recovery draft and the previous view. Existing protection, external-change checks and explicit shutdown choices apply to hidden drafts. General holds drafts that would otherwise lose their final reference. External tabs follow window scope. The selector derives its unsaved marker from live draft state. Full adoption is tracked by ENH-358.
+
+## Windows path links (ENH-370)
+
+Both editions route explicit `file:///` drive-letter links through the same Windows launch policy, after the preview resolves the link to the current Markdown source. The confirmation shows the decoded path before any filesystem lookup. Explorer handles directories and Windows Shell handles existing files. Relative Markdown links, navigation history and exports use their existing paths.
