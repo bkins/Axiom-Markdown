@@ -131,14 +131,16 @@ public sealed partial class MainWindow
             }
         }
 
-        if (eventArgs.Key == Key.H && eventArgs.KeyModifiers == KeyModifiers.Control && Current?.Editor.IsKeyboardFocusWithin == true)
+        if (eventArgs.Key == Key.H && eventArgs.KeyModifiers == KeyModifiers.Control && Current?.Editor?.IsKeyboardFocusWithin == true)
         {
             eventArgs.Handled = true;
             await _sharedCommands.ExecuteAsync("editor.find");
             return;
         }
-        if (eventArgs.Key == Key.V && eventArgs.KeyModifiers == KeyModifiers.Control && Current?.Editor.IsKeyboardFocusWithin == true
-            && _sharedCommands.Find("editor.pasteImage") is { } imagePaste && imagePaste.Availability().Enabled)
+        if (eventArgs is { Key: Key.V, KeyModifiers: KeyModifiers.Control } 
+         && Current?.Editor?.IsKeyboardFocusWithin == true
+         && _sharedCommands.Find("editor.pasteImage") is { } imagePaste 
+         && imagePaste.Availability().Enabled)
         {
             var pasteEditor = Current.Editor;
             eventArgs.Handled = true;
@@ -188,7 +190,10 @@ public sealed partial class MainWindow
         }
 
         var commandId = WorkbenchShortcutRouter.Find(_shortcutBindings, eventArgs);
-        if (commandId is null || NativeShortcutIds.Contains(commandId) || commandId.StartsWith("editor.format.", StringComparison.Ordinal) && Current?.Editor.IsKeyboardFocusWithin != true)
+        if (commandId is null 
+         || NativeShortcutIds.Contains(commandId) 
+         || commandId.StartsWith("editor.format.", StringComparison.Ordinal) 
+         && Current?.Editor?.IsKeyboardFocusWithin != true)
         {
             return;
         }
