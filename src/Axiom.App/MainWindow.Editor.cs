@@ -6,10 +6,12 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using AvaloniaEdit;
 using AvaloniaEdit.Highlighting;
 using Axiom.Core;
@@ -43,105 +45,77 @@ public sealed partial class MainWindow
 
     private async Task FindAsync()
     {
-        if (Current is not { } tab)
+        if (Current is not { } tab) return;
+        var document = tab.Editor.Document;
+        var draftKey = tab.Session.DraftKey;
+        var window = new WorkbenchFindReplaceWindow(tab.Editor, () => !_closing && _items.Contains(tab)
+            && ReferenceEquals(Current, tab) && tab.Session.DraftKey == draftKey && ReferenceEquals(tab.Editor.Document, document));
+        await window.ShowDialog(this);
+        if (ReferenceEquals(Current, tab)) tab.Editor.TextArea.Focus();
+    }
+
+    private void OnMenuKeyUp(object?      sender
+                           , KeyEventArgs eventArgs)
+    {
+        if (_menuKeyboard?.HandleKeyUp(eventArgs) is not { FocusMenu: true })
         {
             return;
         }
 
-        var find = new TextBox { PlaceholderText = "Find text" };
-        var replace = new TextBox { PlaceholderText = "Replace with" };
-        var status = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        var next = new Button { Content = "Find next" };
-        var one = new Button { Content = "Replace" };
-        var all = new Button { Content = "Replace all" };
-        var window = new Window
-                     {
-                         Title                 = "Find and replace"
-                       , Width                 = 480
-                       , Height                = 255
-                       , WindowStartupLocation = WindowStartupLocation.CenterOwner
-                     };
-        void Next()
-        {
-            if (string.IsNullOrEmpty(find.Text))
-            {
-                return;
-            }
-
-            var text = tab.Editor.Text;
-            var start = Math.Min(text.Length, tab.Editor.SelectionStart + tab.Editor.SelectionLength);
-            var at = text.IndexOf(find.Text, start, StringComparison.OrdinalIgnoreCase);
-            if (at < 0)
-            {
-                at = text.IndexOf(find.Text, StringComparison.OrdinalIgnoreCase);
-            }
-
-            if (at < 0)
-            {
-                status.Text = "No match.";
-                return;
-            }
-
-            tab.Editor.Select(at, find.Text.Length);
-            tab.Editor.ScrollToLine(tab.Editor.Document.GetLineByOffset(at).LineNumber);
-            status.Text = "Match selected in editor.";
-        }
-
-        next.Click += (_, _) => Next();
-        one.Click += (_, _) =>
-        {
-            if (!string.IsNullOrEmpty(find.Text) && tab.Editor.SelectedText.Equals(find.Text
-                                                                                 , StringComparison.OrdinalIgnoreCase))
-            {
-                tab.Editor.Document.Replace(tab.Editor.SelectionStart
-                                          , tab.Editor.SelectionLength
-                                          , replace.Text ?? "");
-            }
-
-            Next();
-        };
-        all.Click += (_, _) =>
-        {
-            if (string.IsNullOrEmpty(find.Text))
-            {
-                return;
-            }
-
-            tab.Editor.Document.Replace(0
-                                      , tab.Editor.Document.TextLength
-                                      , tab.Editor.Text.Replace(find.Text
-                                                              , replace.Text ?? ""
-                                                              , StringComparison.OrdinalIgnoreCase));
-            status.Text = "All matches replaced; use Undo to restore.";
-        };
-        window.Content = new StackPanel
-                         {
-                             Margin   = new Thickness(15)
-                           , Spacing  = 10
-                           , Children =
-                             {
-                                 find
-                               , replace
-                               , new WrapPanel
-                                 {
-                                     Children =
-                                     {
-                                         next
-                                       , one
-                                       , all
-                                     }
-                                 }
-                               , status
-                             }
-                         };
-        await window.ShowDialog(this);
+        FocusMainMenu();
+        eventArgs.Handled = true;
     }
 
     private async void OnKeyDown(object?      sender
                                , KeyEventArgs eventArgs)
     {
+        var menuAction = _menuKeyboard?.HandleKeyDown(eventArgs);
+        if (menuAction is not null)
+        {
+            eventArgs.Handled = true;
+            if (menuAction.FocusMenu)
+            {
+                FocusMainMenu();
+            }
+            else
+            {
+                OpenMainMenu(menuAction.Section);
+            }
+
+            return;
+        }
+
+        if (HandleFocusedViewKey(eventArgs))
+        {
+            eventArgs.Handled = true;
+            return;
+        }
+        if (eventArgs.Key == Key.F1 && eventArgs.KeyModifiers == KeyModifiers.None)
+        {
+            eventArgs.Handled = true;
+            await ShowHelpAsync(HelpContext());
+            return;
+        }
+        if (eventArgs.Key == Key.Tab && eventArgs.KeyModifiers is KeyModifiers.Control or (KeyModifiers.Control | KeyModifiers.Shift))
+        {
+            eventArgs.Handled = true;
+            if (!_busy && !_closing) await QueueTabCycleAsync(eventArgs.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1);
+            return;
+        }
         if (eventArgs.Key == Key.Apps || eventArgs.Key == Key.F10 && eventArgs.KeyModifiers == KeyModifiers.Shift)
         {
+            if (_tabs.IsKeyboardFocusWithin)
+            {
+                var focused = eventArgs.Source as Control;
+                var header = focused as WorkbenchTabHeader ?? focused?.GetVisualAncestors().OfType<WorkbenchTabHeader>().FirstOrDefault();
+                header ??= (focused?.DataContext as EditorTab)?.Header ?? Current?.Header;
+                if (header is not null)
+                {
+                    _keyboardContextTarget = header;
+                    eventArgs.Handled = true;
+                    return;
+                }
+            }
             if (_folderFiles.IsKeyboardFocusWithin)
             {
                 _keyboardContextTarget = _folderFiles;
@@ -157,55 +131,73 @@ public sealed partial class MainWindow
             }
         }
 
-        if (eventArgs.KeyModifiers == KeyModifiers.Alt || eventArgs.Key == Key.F10 && eventArgs.KeyModifiers == KeyModifiers.None)
+        if (eventArgs.Key == Key.H && eventArgs.KeyModifiers == KeyModifiers.Control && Current?.Editor?.IsKeyboardFocusWithin == true)
         {
-            var menuIndex = eventArgs.Key switch
+            eventArgs.Handled = true;
+            await _sharedCommands.ExecuteAsync("editor.find");
+            return;
+        }
+        if (eventArgs is { Key: Key.V, KeyModifiers: KeyModifiers.Control } 
+         && Current?.Editor?.IsKeyboardFocusWithin == true
+         && _sharedCommands.Find("editor.pasteImage") is { } imagePaste 
+         && imagePaste.Availability().Enabled)
+        {
+            var pasteEditor = Current.Editor;
+            eventArgs.Handled = true;
+            ImageAssetSnapshot? clipboardImage = null;
+            try
             {
-                Key.F => 0,
-                Key.E => 1,
-                Key.M => 2,
-                Key.T => 3,
-                Key.V => 4,
-                Key.H => 5,
-                Key.F10 => 6,
-                _ => -1
-            };
-            if (menuIndex >= 0)
+                clipboardImage = await ReadClipboardImageFileAsync();
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
             {
-                eventArgs.Handled = true;
-                OpenMainMenu(menuIndex == 6 ? -1 : menuIndex);
+                _status.Text = "Clipboard image file could not be pasted: " + error.Message;
                 return;
             }
+            catch (Exception error) when (error is InvalidOperationException or NotSupportedException or System.Runtime.InteropServices.ExternalException)
+            {
+                // Continue with bitmap or ordinary text paste when the clipboard has no usable file list.
+            }
+            if (clipboardImage is null)
+            {
+                try
+                {
+                    using var bitmap = await ReadClipboardBitmapAsync();
+                    if (bitmap is not null) clipboardImage = SnapshotBitmap(bitmap);
+                }
+                catch (Exception error) when (error is IOException or ArgumentException or InvalidOperationException or NotSupportedException or System.Runtime.InteropServices.ExternalException)
+                {
+                    // Continue with the editor's regular text paste when no supported image is available.
+                }
+            }
+
+            if (_closing || !ReferenceEquals(Current?.Editor, pasteEditor) || !pasteEditor.IsKeyboardFocusWithin) return;
+            if (clipboardImage is not null)
+            {
+                _shortcutClipboardImage = clipboardImage;
+                try
+                {
+                    await _sharedCommands.ExecuteAsync("editor.pasteImage");
+                }
+                finally
+                {
+                    _shortcutClipboardImage = null;
+                }
+                return;
+            }
+            pasteEditor.Paste();
+            return;
         }
 
-        if (eventArgs.KeyModifiers.HasFlag(KeyModifiers.Control))
+        var commandId = WorkbenchShortcutRouter.Find(_shortcutBindings, eventArgs);
+        if (commandId is null 
+         || NativeShortcutIds.Contains(commandId) 
+         || commandId.StartsWith("editor.format.", StringComparison.Ordinal) 
+         && Current?.Editor?.IsKeyboardFocusWithin != true)
         {
-            Func<Task>? action = eventArgs.Key switch
-            {
-                Key.R                when eventArgs.KeyModifiers.HasFlag(KeyModifiers.Shift) => ToggleReadingModeAsync,
-                Key.N => () => NewAsync(),
-                Key.O => OpenPickerAsync,
-                Key.S => eventArgs.KeyModifiers.HasFlag(KeyModifiers.Shift) ? SaveAllAsync : () => SaveAsync(Current
-                                                                                                           , false),
-                Key.W => () => CloseTabAsync(Current),
-                Key.F => FindAsync,
-                Key.B => () =>
-                {
-                    Format(MarkdownEditKind.Bold);
-                    return Task.CompletedTask;
-                },
-                Key.I => () =>
-                {
-                    Format(MarkdownEditKind.Italic);
-                    return Task.CompletedTask;
-                },
-                _ => null
-            };
-            if (action is not null)
-            {
-                eventArgs.Handled = true;
-                await RunAsync(action);
-            }
+            return;
         }
+        eventArgs.Handled = true;
+        await _sharedCommands.ExecuteAsync(commandId);
     }
 }

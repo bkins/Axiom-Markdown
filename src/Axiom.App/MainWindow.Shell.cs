@@ -30,15 +30,7 @@ public sealed partial class MainWindow
                                                                          , 0)
                                          , Padding         = new Thickness(8)
                                        };
-    private readonly Border _statusBar = new()
-                                         {
-                                             BorderThickness = new Thickness(0
-                                                                           , 1
-                                                                           , 0
-                                                                           , 0)
-                                           , Padding         = new Thickness(8
-                                                                           , 5)
-                                         };
+    private readonly WorkbenchStatusBar _statusBar = new();
     private readonly Border _noticeBar = new()
                                          {
                                              Padding   = new Thickness(10
@@ -53,14 +45,8 @@ public sealed partial class MainWindow
                                                                              , 0)
                                              , Padding         = new Thickness(8)
                                            };
-    private readonly Border _toolRail = new()
-                                        {
-                                            BorderThickness = new Thickness(1
-                                                                          , 0
-                                                                          , 0
-                                                                          , 0)
-                                        };
-    private readonly Grid _workbench = new() { ColumnDefinitions = new ColumnDefinitions("280,5,*,5,0,44") };
+    private readonly WorkbenchToolRail _toolRail = new();
+    private readonly WorkbenchFrame _workbench = new();
     private readonly ListBox _outline = new();
     private readonly TextBlock _statistics = new();
     private readonly TextBlock _recoveryStatus = new()
@@ -77,7 +63,7 @@ public sealed partial class MainWindow
                                                                                   , 0)
                                                 , TextTrimming      = TextTrimming.CharacterEllipsis
                                               };
-    private readonly StackPanel _captionButtons = new() { Orientation = Orientation.Horizontal };
+    private readonly WorkbenchCaptionButtons _captionButtons = new();
     private readonly List<Button> _menuButtons = [];
     private readonly List<MenuItem> _commandGroups = [];
     private Button _mainMenuButton = null!;
@@ -86,54 +72,33 @@ public sealed partial class MainWindow
     private Control BuildCommandBar()
     {
         Styles.Add(new StyleInclude(new Uri("avares://Axiom.Markdown/")) { Source = new Uri("avares://Axiom.Markdown/ShellStyles.axaml") });
-        var commands = new StackPanel
-                       {
-                           Orientation       = Orientation.Horizontal
-                         , Spacing           = 3
-                         , VerticalAlignment = VerticalAlignment.Center
-                       };
-        commands.Children.Add(IconButton("New document"
-                                       , "New unsaved document — Ctrl+N"
-                                       , "M12 5V19 M5 12H19"
-                                       , NewAsync));
-        commands.Children.Add(IconButton("Open document"
-                                       , "Open Markdown — Ctrl+O"
-                                       , "M3 7H10L12 9H21V20H3Z M3 7V4H10L12 7"
-                                       , OpenPickerAsync));
-        commands.Children.Add(IconButton("Save document"
-                                       , "Save document — Ctrl+S"
-                                       , "M4 3H17L21 7V21H3V3Z M7 3V10H17V3 M7 21V14H17V21"
-                                       , () => SaveAsync(Current
-                                                       , false)));
-        _readingMode = IconButton("Toggle reading mode"
-                                , "Reading mode — Ctrl+Shift+R"
-                                , "M2 12Q12 0 22 12Q12 24 2 12 M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12"
-                                , ToggleReadingModeAsync);
-        commands.Children.Add(_readingMode);
-        commands.Children.Add(IconButton("Application settings"
-                                       , "Editor and appearance settings"
-                                       , "M12 3V6 M12 18V21 M3 12H6 M18 12H21 M5 5L7 7 M17 17L19 19 M5 19L7 17 M17 7L19 5 M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12"
-                                       , ShowEditorSettingsAsync));
-        var menu = new MenuFlyout();
+        var commands = _topCommands;
         var groups = BuildMenu();
+        RegisterToolbarCommands();
         foreach (var group in groups.Items.OfType<MenuItem>().ToArray())
         {
             groups.Items.Remove(group);
             _commandGroups.Add(group);
-            menu.Items.Add(group);
         }
+
+        var menu = WorkbenchMenu.Compose(_commandGroups);
+        _menuKeyboard = new WorkbenchMenuKeyboard(menu);
+        menu.Opening += (_, _) => _sharedMenuBuilder.Refresh();
 
         _mainMenuButton = new Button
                           {
-                              Content = new WorkbenchIcon("M4 6H20 M4 12H20 M4 18H20")
+                              Content = new WorkbenchIcon(WorkbenchIcons.GeometryFor("menu"))
                             , Flyout  = menu
                           };
         _mainMenuButton.Classes.Add("toolbar-icon");
         _mainMenuButton.Classes.Add("quiet-menu");
         AutomationProperties.SetName(_mainMenuButton, "Main menu: File Edit Format Tools View Help");
-        ToolTip.SetTip(_mainMenuButton, "Main menu — F10; Alt+F/E/M/T/V/H opens a section");
+        ToolTip.SetTip(_mainMenuButton, "Main menu — Alt or F10; Alt+F/E/M/T/V/H opens an available section");
         _menuButtons.Add(_mainMenuButton);
         commands.Children.Insert(0, _mainMenuButton);
+        InitializeFileActionRow();
+        commands.Children.Add(_fileActionToggle);
+        ApplyToolbarPreferences();
         var titleRegion = new Border
                           {
                               Child      = _windowTitle
@@ -141,69 +106,23 @@ public sealed partial class MainWindow
                             , MinWidth   = 40
                           };
         WindowDecorationProperties.SetElementRole(titleRegion, WindowDecorationsElementRole.TitleBar);
-        AddCaptionButton("Minimize Axiom Markdown"
-                       , WindowDecorationsElementRole.MinimizeButton
-                       , () => WindowState = WindowState.Minimized);
-        AddCaptionButton("Maximize or restore Axiom Markdown"
-                       , WindowDecorationsElementRole.MaximizeButton
-                       , () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized);
-        AddCaptionButton("Close Axiom Markdown", WindowDecorationsElementRole.CloseButton, Close);
-        var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
-        layout.Children.Add(commands);
-        layout.Children.Add(titleRegion);
-        layout.Children.Add(_captionButtons);
-        Grid.SetColumn(titleRegion, 1);
-        Grid.SetColumn(_captionButtons, 2);
+        _captionButtons.Attach(this, "Axiom Markdown");
+        var layout = new WorkbenchTitleBar();
+        layout.SetRegions(commands, titleRegion, _captionButtons);
         _commandBar.Child = layout;
         return _commandBar;
     }
 
-    private void AddCaptionButton(string                       name
-                                , WindowDecorationsElementRole role
-                                , Action                       action)
+    private void OpenMainMenu(string? section = null)
     {
-        var geometry = role switch
-        {
-            WindowDecorationsElementRole.MinimizeButton => "M4 12H20",
-            WindowDecorationsElementRole.MaximizeButton => "M5 5H19V19H5Z",
-            _ => "M5 5L19 19 M19 5L5 19"
-        };
-        var button = new Button
-                     {
-                         Content                    = new WorkbenchIcon(geometry)
-                                   {
-                                       Width  = 12
-                                     , Height = 12
-                                   }
-                       , HorizontalContentAlignment = HorizontalAlignment.Center
-                       , VerticalContentAlignment   = VerticalAlignment.Center
-                     };
-        button.Classes.Add("caption");
-        if (role == WindowDecorationsElementRole.CloseButton)
-        {
-            button.Classes.Add("close");
-        }
-
-        AutomationProperties.SetName(button, name);
-        WindowDecorationProperties.SetElementRole(button, role);
-        button.Click += (_, _) => action();
-        _captionButtons.Children.Add(button);
+        ExitFocusedView();
+        WorkbenchMenu.Open(_mainMenuButton, section);
     }
 
-    private void OpenMainMenu(int section = -1)
+    private void FocusMainMenu()
     {
-        _mainMenuButton.Focus();
-        _mainMenuButton.Flyout?.ShowAt(_mainMenuButton);
-        if (section < 0)
-        {
-            return;
-        }
-
-        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-        {
-            _commandGroups[section].Focus();
-            _commandGroups[section].IsSubMenuOpen = true;
-        });
+        ExitFocusedView();
+        _mainMenuButton.Focus(NavigationMethod.Tab);
     }
 
     private Button IconButton(string     name
@@ -219,39 +138,51 @@ public sealed partial class MainWindow
         return button;
     }
 
-    private GridSplitter ShellSplitter(int column)
+    private GridSplitter ShellSplitter(int column, string accessibleName)
     {
         var splitter = new GridSplitter
                        {
                            Width               = 5
                          , HorizontalAlignment = HorizontalAlignment.Stretch
                          , ResizeDirection     = GridResizeDirection.Columns
+                         , ResizeBehavior      = GridResizeBehavior.PreviousAndNext
                        };
         Grid.SetColumn(splitter, column);
+        AutomationProperties.SetName(splitter, accessibleName);
+        WirePaneSplitter(splitter);
         _splitters.Add(splitter);
         return splitter;
     }
 
     private Task ToggleReadingModeAsync()
     {
+        ExitFocusedView();
         _viewMode.SelectedIndex = _viewMode.SelectedIndex == 2 ? 0 : 2;
         return Task.CompletedTask;
     }
 
     private void ApplyShellLayout()
     {
-        ExtendClientAreaToDecorationsHint     = _preferences.CompactTitleBar && OperatingSystem.IsWindows();
-        ExtendClientAreaTitleBarHeightHint    = 38;
-        WindowDecorations                     = ExtendClientAreaToDecorationsHint ? WindowDecorations.BorderOnly : WindowDecorations.Full;
-        _captionButtons.IsVisible             = ExtendClientAreaToDecorationsHint;
+        WorkbenchWindowChrome.Apply(this, _captionButtons, _preferences.CompactTitleBar);
+        _toolRail.IsVisible = _toolRail.HasActions;
+        _workbench.ColumnDefinitions[5].Width = new GridLength(_toolRail.HasActions ? 44 : 0);
         _sidebar.IsVisible                    = _preferences.ShowFileNavigator;
         _splitters[0].IsVisible               = _preferences.ShowFileNavigator;
-        _workbench.ColumnDefinitions[0].Width = new GridLength(_preferences.ShowFileNavigator ? 280 : 0);
+        var available = Math.Max(620, Bounds.Width - (_helpHost.IsVisible ? WorkbenchPaneGeometry.HelpWidth(_helpWidth, Bounds.Width) : 0));
+        var navigatorWidth = WorkbenchPaneGeometry.SidebarWidth(_paneLayout.NavigatorWidth, available);
+        _workbench.ColumnDefinitions[0].Width = new GridLength(_preferences.ShowFileNavigator ? navigatorWidth : 0);
         _workbench.ColumnDefinitions[1].Width = new GridLength(_preferences.ShowFileNavigator ? 5 : 0);
-        _outlineHost.IsVisible                = _preferences.ShowOutline;
-        _splitters[1].IsVisible               = _preferences.ShowOutline;
-        _workbench.ColumnDefinitions[3].Width = new GridLength(_preferences.ShowOutline ? 5 : 0);
-        _workbench.ColumnDefinitions[4].Width = new GridLength(_preferences.ShowOutline ? 250 : 0);
+        var showToolPane = _preferences.ShowOutline || _helpHost.IsVisible || _contentSearchShown;
+        _contentSearchHost.IsVisible           = _contentSearchShown && !_helpHost.IsVisible;
+        _outlineHost.IsVisible                = _preferences.ShowOutline && !_helpHost.IsVisible && !_contentSearchShown;
+        _splitters[1].IsVisible               = showToolPane;
+        _workbench.ColumnDefinitions[3].Width = new GridLength(showToolPane ? 5 : 0);
+        var sidebarWidth = _preferences.ShowFileNavigator ? navigatorWidth : 0;
+        var toolWidth = _helpHost.IsVisible ? WorkbenchPaneGeometry.HelpWidth(_helpWidth, Bounds.Width)
+            : _contentSearchShown ? WorkbenchPaneGeometry.ToolWidth(_paneLayout.SearchWidth, available, sidebarWidth)
+            : _preferences.ShowOutline ? WorkbenchPaneGeometry.ToolWidth(_paneLayout.OutlineWidth, available, sidebarWidth, minimum: 200) : 0;
+        _workbench.ColumnDefinitions[4].Width = new GridLength(toolWidth);
+        ApplyFocusedViewLayout();
         foreach (var button in _menuButtons)
         {
             button.Classes.Set("quiet-menu", _preferences.MenuStyle == MenuStyle.Quiet);
@@ -266,12 +197,11 @@ public sealed partial class MainWindow
             return;
         }
 
-        _windowTitle.Text = tab.Header.Text + " — Axiom Markdown";
+        _windowTitle.Text = tab.Header.Title + " — Axiom Markdown";
         var caret = tab.Editor.TextArea.Caret;
         var words = tab.Session.Text.Split((char[]? )null, StringSplitOptions.RemoveEmptyEntries).Length;
         _statistics.Text = $"{words:N0} words · Ln {caret.Line}, Col {caret.Column}";
         ToolTip.SetTip(_statistics, tab.Session.Path ?? "Unsaved Markdown document");
-        ToolTip.SetTip(_readingMode
-                     , tab.ViewMode == 2 ? "Return to split editing — Ctrl+Shift+R" : "Reading mode — Ctrl+Shift+R");
+
     }
 }

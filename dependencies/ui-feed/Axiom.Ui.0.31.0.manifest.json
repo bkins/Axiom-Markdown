@@ -1,0 +1,382 @@
+{
+  "package": "Axiom.Ui.0.31.0.nupkg",
+  "version": "0.31.0",
+  "informationalVersion": "0.31.0+4e292dd7b3fc",
+  "sourceRepository": "https://github.com/bkins/Axiom-Markdown",
+  "sourceCommit": "4e292dd7b3fc35f77af59758b116baf0134eb8bf",
+  "sha256": "2FF422D8BE849D1C1EC12251DBE631C90617D62A8889132F3EE80CFEA4B6D42A",
+  "files": [
+    {
+      "path": "src/Axiom.Ui/Axiom.Ui.csproj",
+      "sha256": "AACB11CD042EF0B63ED3F6B67490F9C0B9F598280F46957EAC70376D0EEA540E"
+    },
+    {
+      "path": "src/Axiom.Ui/IWorkbenchCommandSource.cs",
+      "sha256": "85E4586E07E10DF99DAD259071125CC0E0041A20441F86475A77A0D4462641C0"
+    },
+    {
+      "path": "src/Axiom.Ui/README.md",
+      "sha256": "F7609B6D125005DBB175F19463A000DB10F096D8D7A9D69DB3B6F9D43000EE8A"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchActionRow.cs",
+      "sha256": "4BEC5B58871EDBFE57BA45DB80E5A2C6EF33249D486214F46D96F4E7D111E21F"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchAppearance.cs",
+      "sha256": "0F4D6BE4623F64E93B66BC29E355B947DF57F20C46A27048215FA4CABD056393"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchAppearanceFields.cs",
+      "sha256": "A7D01B92437606D7372DA044EE42D86CF08261F569BEFC9EED23FEF4F66A22F9"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchAppearanceValues.cs",
+      "sha256": "3AF7CEA7258CBCABF0A2080BE883D6FD1AA090A5C6B4002A606D4D9C66933D74"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchAuthoringGesture.cs",
+      "sha256": "1BDC707D9D1322C2DBE38603F8CD8BDCF5375E7E2EAC83B58B257A1562C368B5"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchAuthoringKeys.cs",
+      "sha256": "9F7CADDAE222E3A601BBCC18BF5AA9A4A51A5477D01B9C06EE9247E578418349"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchBatchAction.cs",
+      "sha256": "6A520F7A6A4F5053616D05B6BFB68B74DCE41C463BC063000C42CB4F70F7F24D"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchCaptionButtons.cs",
+      "sha256": "4B38EA876C41C75834D79D2663F3317A0F439C3E499EEC61F9B531E25823FE51"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchCommand.cs",
+      "sha256": "C19F2E336EAEA020CFE5C8FA02D6BCEA11436007592325C5B130BC84291E5C43"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchCommandAvailability.cs",
+      "sha256": "C4F2B27134632E38C174C1CBB7F27DAE66F0BCB712C216A3CE6DF17DAA063845"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchCommandBinding.cs",
+      "sha256": "47343CFE031101D4C67E2E12E0DA014CED0BBF15816B9FFA748621423878312D"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchCommandPaletteEntry.cs",
+      "sha256": "F739DD861CABE46067E60E71FD5142A184F96388E4438ED445878F60F9FD9D95"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchCommandPaletteWindow.cs",
+      "sha256": "DDFB21F252D7026310039BB447368BEDA786AE35D8BE797D33F38643DDA30A00"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchCommandPanel.cs",
+      "sha256": "4F69A1AEF5860DF7F6569681BA7DFC5ED85533009B8C9C546AC3989E1E128B15"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchCommandPresenter.cs",
+      "sha256": "AF54D7FF84EB60F32C7AD7A733CF541425D60FD8BAB2F514358A81470DCC7A9F"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchCommandRegistry.cs",
+      "sha256": "0642D4A3014720549858AF2F6F4634EB11EABCF5552F5578C06E55DDF443EED1"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchCommandSource.cs",
+      "sha256": "D7361384DD9B9B6743B7838EBD4A9E45871E09E000B48D410B307538EF107ABE"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchDensity.cs",
+      "sha256": "D9BDA924FD0568375B24617273875C860A36A4C2B1DEE466BD659F49A183F953"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchDocumentChoiceWindow.cs",
+      "sha256": "E6003BCFA72B95E13FA6809B16DF7329D4EE1A3F07878809E3E5740F2A4A8883"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchEditorAppearance.cs",
+      "sha256": "C2BA9EBA938036E74316CF1E7593831846044D758D2F94647AEA155E5B9DE052"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchEditorFields.cs",
+      "sha256": "768DCAB441519CD8D511EBE6D5289A68875EBEAE38265C9BBFEF11A4CCC7D86A"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchEditorValues.cs",
+      "sha256": "3E167B55FC4732882BF79F5C80FDFEAF64986113386E6E653704A110C1D2B08B"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchEndOfLineElementGenerator.cs",
+      "sha256": "B183A35CE877CD7C4372013B4E8665ED21610B88B200933AF91D761A5FB1D15D"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchEndOfLineTextElement.cs",
+      "sha256": "085A563000949899935B2DE8B1CF619BF16F144AA8ED2A272B2037606145472A"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchFileAction.cs",
+      "sha256": "79787919C9B4C4677496F50561E5928A853DD17741E13FEA68D91179824EE520"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchFileBatchActions.cs",
+      "sha256": "A75622CD260D45E7D0DF4697BE0810B312637E210FF56A2D5861C44B87ACE4E0"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchFileFilter.cs",
+      "sha256": "643D37FC4B303446226209922C7C52CB8E973E5B4274FE46030574737D2F9917"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchFileTransferActions.cs",
+      "sha256": "8C989D50CFF0F5B40C3FAEFFD5E4E1A306752797C237DE64A32CC9A033AB6278"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchFrame.cs",
+      "sha256": "A49CF0459D9FE07964FC3155ACACB5EF7373E5A6D9D8F5F845DFB8DFC08719CB"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchHelpActions.cs",
+      "sha256": "77145E3EB47C3ED32085D5BE118C3F1ED71E17F56127ADC6664D8AA0765B6373"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchHelpBrowser.cs",
+      "sha256": "228223D90FDF47D327F55DAA830EE720EC197E7498BC1EAF24F577CED2266ADC"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchHelpMatch.cs",
+      "sha256": "53242B18EF73FB9577361E666538CA384E1AAF7350E2FCC09920A9AB129A995C"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchHelpNavigation.cs",
+      "sha256": "8439A42DBDFC19CE1510FE518B337754C9C249553012EC821F80AD720F37C413"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchHelpTopic.cs",
+      "sha256": "E052A7A5536D15A8ECD491D260C08275CA934B631CEB7E024AB9ACDC1E8B6A80"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchIcon.cs",
+      "sha256": "FB57B1FA14F70EDF71F0F3A6AB6B833ED66B3953049B0C0DC3F15540C203684D"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchIcons.cs",
+      "sha256": "89C242551A2935654882C21128DEED81533F6401348B9E56CD52EE97183A2147"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchLocationHistory.cs",
+      "sha256": "6220F90C87872AC0848FCCBFBD1AD818E664D803A0640839DCD743039F02ED5B"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchMarkdownAction.cs",
+      "sha256": "2907B3A17AB3F48C17D5783F05D93EAEDBFB4E6E726B6191F92093072AF488FB"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchMarkdownActions.cs",
+      "sha256": "C850C8EA11CA838186684B9F75918BCCF8A522BC516FA9F102737963D107BBC2"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchMenu.cs",
+      "sha256": "F80B1757683206FBFE1EECF82837D51C9C4CE3C13B602A181605432EFB4E5661"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchMenuBuilder.cs",
+      "sha256": "4BE9E7BBF5CEFB0AFD151774F28D70F5F54285A5A7E675A4EB4713F44A52769B"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchOutlinePresentation.cs",
+      "sha256": "122095459075C91BB94AF657AF2094B58736D52B8986F13CC8CB195BD29D345A"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPalette.cs",
+      "sha256": "F8E3192B981E62AD1D870C81F30EC3231E8B9CAA5DBF99170BF3F587420C9B97"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPaletteCommand.cs",
+      "sha256": "767FACCE574120A6BBDE124F2091857BF34BF68573BF89C65908844C09206264"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPaneGeometry.cs",
+      "sha256": "0ED5EFB2CE820ADF95F19BA7E802B902F0CA718D27496B4EC3C5801F475A178F"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPreviewFields.cs",
+      "sha256": "687DEF37D9E7A1AC3A8A9401231BCB9AE8A7342B012B393465483F98C072AC21"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPreviewLocation.cs",
+      "sha256": "7A54B65624FE366AD535734ACB5FDF085FBE631749218C1EDC266EC124F4749A"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPreviewScrollContext.cs",
+      "sha256": "1658BB53270DAB57604F680A6A2A2D37FA3369FB21A9AF8FC42ACC68D8E327A3"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPreviewScrollController.cs",
+      "sha256": "C5828B27B18466EDB7F4751216974F175C7D7675BB587A8E4C6A0C4F0AE850DE"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPreviewScrollPresentation.cs",
+      "sha256": "CF159FC1C22AA6AA2D9992F18436DB4C9974091EBB70831BE216C293FE25ADC4"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPreviewScrollScript.cs",
+      "sha256": "1072B9857336A5E72B207E5AC289A0B5B2C8C2DF50FAD22E697174379E8E5A46"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPreviewScrollSnapshot.cs",
+      "sha256": "DB5EB699B83BE9DC8E435B24F3D9437C4FBAA621816C5B5FFC3A925F9529F9AE"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPreviewValues.cs",
+      "sha256": "635BB8A3E5AC7DB5CEAB7DC8997B3D45A384B3ED28383B00EE1AD3E1FD1EB35D"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchPreviewViewKeys.cs",
+      "sha256": "CF65F13474D60695D886700B687189961E08F9322A79D60120537B2C0B67B09F"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchRecentItem.cs",
+      "sha256": "2E01D997083FA404A9589DF6E94EE0AD032395ED9894CFE77AD7B3E4D482F6CF"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchRecentWindow.cs",
+      "sha256": "E24C6D5030C8085C6266C8FD1F8BD362FB48F9C4A45701231F3AFFEC961ACA0C"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchSettingsWindow.cs",
+      "sha256": "1873787D72D90C6CE7902296AA2E8049ECCBEEF3CA0A6A1D26C3AB3D823D5E28"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchShell.cs",
+      "sha256": "F5610DD889C04B841E6C993070A016E8BD8F013A04580B22103D58899ED69609"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchShortcutField.cs",
+      "sha256": "2B1EBE83820335235E1B8351FA1E380BEB0A7E310228E3B269214D90ABB296A4"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchShortcutRouter.cs",
+      "sha256": "4B96D582C6BC93C67448ADC5D3F8EC99F52FC5EE7834C6B5C871B78035846638"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchShortcutRules.cs",
+      "sha256": "76BCD60635E8A90FF6B2F501CF0BFCA81515E14D64F73C043377DDA9D0BD52A1"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchShortcutWindow.cs",
+      "sha256": "9C7FDC6CC38D40CA011D73DA90DB1472737334ADA5341F43FD69D696BC0080D0"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchStatusBar.cs",
+      "sha256": "761EEBE8279CA0360056CBEB309A32680E8CC5D063B6930B2D5C19AF7C84A544"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchStructureBrowserWindow.cs",
+      "sha256": "CA9DB7A095C555F0637C4537C963193954392859CA17F5D9DA50F5CA0B3CE8A0"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchStructureRow.cs",
+      "sha256": "1013D31AD3CF5BD8FCA2E03B94D2514A9AD25022B4A9D9D18DC011B607C162E3"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchStyles.axaml",
+      "sha256": "0E18F8E037AD6A12D64A6CF6314AD785A192E5194B9B03E62D6066B31D71E656"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchTabDragController.cs",
+      "sha256": "4AAD176C5E98A7252F40379242B1ABD8EF3BC2A67B3A3C4D3040F4C5CD81788D"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchTabDragOptions.cs",
+      "sha256": "DB13F405A4E0D45C9E7E5E428E63313DCA5CCCB0ACEB9B8D57BFC470A4D41DE5"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchTabDragSession.cs",
+      "sha256": "79DC8F6B83F2FD3D82FC8A9C04A8F0CC71871B55064AACFDCA1BF276E7D5197B"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchTabDragState.cs",
+      "sha256": "3F296988B86F65FCE6FB98C207E38A34F3C56960D03D9AEDEDEB7D4D93794104"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchTabHeader.cs",
+      "sha256": "72EFA39C9EDEE180A809010545171CA7E6B7D024B4746E6B578145CD0CBE0023"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchTabHistory.cs",
+      "sha256": "1210A10DD3D64D3DB2F065E1FA2ABE6E9E12A621ED698DDAFB1DEE934BD16B73"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchTabStrip.cs",
+      "sha256": "88315F8288AD3D9741381B004E2382BAF8F42EB598A6084E92ABD4E3814D4F3B"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchTextSearchPanel.cs",
+      "sha256": "7DA9B8B89A3B5A7F1B3522412DC2090C405BF0C87D69B4E1D1B3E55B3178B63E"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchTextSearchRow.cs",
+      "sha256": "7C70F7B12055754236C136C3C676F34E30D8CCEEDB467F8C9B94967F5AFCC245"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchTitleBar.cs",
+      "sha256": "C5424532C4082E09D8179088FC606E3EFE7C20661BD9B43DA97690638DCC8E3A"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchToolAction.cs",
+      "sha256": "EAD274CF9760FDF273CC80995138E2AC0EC65524966ED5EB2DF8D2AE29D6B9A4"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchToolbarChoice.cs",
+      "sha256": "C14A72D42FA79974F0D1DCB9E053EAF3F680AC45F38546EC8BCFA26F137E715E"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchToolbarCommand.cs",
+      "sha256": "D214010495B0FAE589A0F50B0D84BEBCE48D9DDCBBF44638BEE6612FDE8EBB76"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchToolbarLayout.cs",
+      "sha256": "DC07CA83C99C3E90236A50914686FED84C3B272E8600913D19F5260E64D9A8BA"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchToolbarPlacement.cs",
+      "sha256": "641FFCD114932063DFD67D09AEB6B19C663A5AA2B2ED0119F89B12C841C0AF8C"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchToolbarSettings.cs",
+      "sha256": "1A1577B8764EF9C79E71A277E99EF2C2EDB735BED187FA3575E6E06107EE26DE"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchToolbarWindow.cs",
+      "sha256": "1D8790D7CE819107E66C338621D15BB5CDCC72A2C7054F7A68E30CF4C3BEA6DC"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchToolRail.cs",
+      "sha256": "E6C1B272372311B94F47C45D510EC3921799868CBF3D72CEC35F508586A2B676"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchTreeNavigation.cs",
+      "sha256": "B20948EF9BA151460CEBD02B2075695D3F6237A88764D08ECF3BB74A86A9D3C8"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchTreeSelection.cs",
+      "sha256": "7B0247C43A8B6E22937378AF8131C5A7A635C5E5E359E333854BF44151CD5ED3"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchUnicodeCatalog.cs",
+      "sha256": "C341B4232BFC8EFD3E1D9E8B6BC8320D7ABDE5B86E1D7DD19E8E196E4682BE23"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchUnicodeWindow.cs",
+      "sha256": "8F72A2138366A15AE38796D619C4517D7C587F1DF8A447FD5678CF91194E78AB"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchViewBar.cs",
+      "sha256": "F2384A6093E11BC9CA212FAD768AF0566742F37C97EB59CC9CBE66F50098E870"
+    },
+    {
+      "path": "src/Axiom.Ui/WorkbenchWindowChrome.cs",
+      "sha256": "29639C92B781D7039BC50BB914AEA9907A20A657FFBB4BC2C4BBA830E7499551"
+    }
+  ]
+}

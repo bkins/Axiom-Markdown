@@ -21,25 +21,23 @@ public sealed partial class MainWindow
 {
     private void ApplyPreferences(bool save = true)
     {
-        _appearance           = _preferences.Appearance;
-        RequestedThemeVariant = _appearance switch
-        {
-            AppearancePreference.Light => ThemeVariant.Light,
-            AppearancePreference.Dark => ThemeVariant.Dark,
-            _ => ThemeVariant.Default
-        };
-        var dark = _appearance == AppearancePreference.Dark || _appearance == AppearancePreference.System && ActualThemeVariant == ThemeVariant.Dark;
-        Background              = new SolidColorBrush(Color.Parse(dark ? "#111827" : "#FFFFFF"));
-        Foreground              = new SolidColorBrush(Color.Parse(dark ? "#E5E7EB" : "#1F2937"));
-        _folderFiles.Background = new SolidColorBrush(Color.Parse(dark ? "#1F2937" : "#F3F4F6"));
+        _appearance             = _preferences.Appearance;
+        RequestedThemeVariant   = WorkbenchAppearance.RequestedVariant(_appearance.ToString());
+        var palette             = WorkbenchAppearance.Resolve(_appearance.ToString(), ActualThemeVariant);
+        Background              = palette.Page;
+        Foreground              = palette.Text;
         _folderFiles.Foreground = Foreground;
         ApplyShellLayout();
-        ApplyShellColors(dark);
+        ApplyToolbarPreferences();
+        ApplyShellColors(palette);
         foreach (var tab in Documents)
         {
-            tab.Editor.WordWrap = _preferences.WordWrap;
-            tab.Editor.FontSize = _preferences.FontSize;
+            WorkbenchEditorAppearance.Apply(tab.Editor, _preferences.FontSize, _preferences.WordWrap
+                                          , new WorkbenchEditorValues(_preferences.HighlightCurrentLine, _preferences.ShowNonPrintingCharacters, _preferences.TabWidth));
             ApplyEditorColors(tab.Editor);
+            tab.CodeColorizer.Dark = palette.IsDark;
+            tab.Editor.TextArea.TextView.Redraw();
+            ScheduleSpelling(tab);
         }
 
         if (save)
@@ -47,38 +45,43 @@ public sealed partial class MainWindow
             new EditorPreferencesStore(_paths.Root).Save(_preferences);
         }
 
+        RefreshFileActionRow();
+        ApplyFocusedViewLayout();
         RenderPreview();
     }
 
     private void ApplyEditorColors(TextEditor editor)
     {
-        var dark = _appearance == AppearancePreference.Dark || _appearance == AppearancePreference.System && ActualThemeVariant == ThemeVariant.Dark;
-        editor.Background         = new SolidColorBrush(Color.Parse(dark ? "#111827" : "#FFFFFF"));
-        editor.Foreground         = new SolidColorBrush(Color.Parse(dark ? "#E5E7EB" : "#1F2937"));
-        editor.SyntaxHighlighting = MarkdownHighlighting.Create(dark);
+        var palette = WorkbenchAppearance.Resolve(_appearance.ToString(), ActualThemeVariant);
+        editor.Background         = palette.Page;
+        editor.Foreground         = palette.Text;
+        editor.SyntaxHighlighting = MarkdownHighlighting.Create(palette.IsDark);
     }
 
-    private void ApplyShellColors(bool dark)
+    private void ApplyShellColors(WorkbenchPalette palette)
     {
-        var page = Background;
-        var surface = new SolidColorBrush(Color.Parse(dark ? "#1F2937" : "#F3F4F6"));
-        var border = new SolidColorBrush(Color.Parse(dark ? "#374151" : "#CBD5E1"));
-        _commandBar.Background   = surface;
-        _commandBar.BorderBrush  = border;
-        _statusBar.Background    = page;
-        _statusBar.BorderBrush   = border;
-        _sidebar.BorderBrush     = border;
-        _folderFiles.Background  = page;
-        _outlineHost.Background  = surface;
-        _outlineHost.BorderBrush = border;
-        _outline.Background      = surface;
-        _toolRail.Background     = surface;
-        _toolRail.BorderBrush    = border;
-        _noticeBar.Background    = new SolidColorBrush(Color.Parse(dark ? "#451A03" : "#FEF3C7"));
-        _notice.Foreground       = new SolidColorBrush(Color.Parse(dark ? "#FDE68A" : "#78350F"));
+        _fileActionRow.Background      = palette.Surface;
+        _fileActionRow.BorderBrush     = palette.Border;
+        _commandBar.Background         = palette.Surface;
+        _sideCommandHost.Background    = palette.Surface;
+        _commandBar.BorderBrush        = palette.Border;
+        _statusBar.ApplyPalette(palette);
+        _sidebar.BorderBrush           = palette.Border;
+        _folderFiles.Background        = palette.Page;
+        _outlineHost.Background        = palette.Surface;
+        _outlineHost.BorderBrush       = palette.Border;
+        _helpHost.Background           = palette.Surface;
+        _contentSearchHost.Background  = palette.Surface;
+        _contentSearchHost.BorderBrush = palette.Border;
+        _helpPanel?.SetAppearance(_appearance);
+        _outline.Background            = palette.Surface;
+        _toolRail.Background           = palette.Surface;
+        _toolRail.BorderBrush          = palette.Border;
+        _noticeBar.Background          = palette.WarningPage;
+        _notice.Foreground             = palette.WarningText;
         foreach (var splitter in _splitters)
         {
-            splitter.Background = border;
+            splitter.Background = palette.Border;
         }
     }
 

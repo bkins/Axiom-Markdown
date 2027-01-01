@@ -14,6 +14,7 @@ using AvaloniaEdit;
 using AvaloniaEdit.Highlighting;
 using Axiom.Core;
 using Axiom.Infrastructure;
+using Axiom.Ui;
 
 namespace Axiom.App;
 
@@ -44,19 +45,18 @@ public sealed partial class MainWindow
                 }
 
                 tab.RemoteImages.Clear();
-                if (tab.Session.Conflict is not null)
+                if (tab.Session.Conflict is not null && _items.Contains(tab))
                 {
-                    var choice = await ChoiceDialog.ShowAsync(this
-                                                            , "File changed outside Axiom Markdown"
-                                                            , "Both your buffer and the saved file changed. Keep editing without overwriting, reload the saved file, or deliberately keep your local version for the next Save."
-                                                            , "Reload saved file"
-                                                            , "Keep local version"
-                                                            , "Keep editing");
-                    if (choice == "Reload saved file")
+                    var conflict = tab.Session.Conflict;
+                    var dialog = new WorkbenchExternalChangeWindow("Resolve external change — Axiom Markdown"
+                                                                  , conflict.LocalText
+                                                                  , conflict.ExternalText);
+                    var choice = await dialog.ShowDialog<WorkbenchExternalChangeChoice>(this);
+                    if (choice == WorkbenchExternalChangeChoice.ReloadFromDisk)
                     {
                         tab.Session.Reload(await _files.ReadAsync(path));
                     }
-                    else if (choice == "Keep local version")
+                    else if (choice == WorkbenchExternalChangeChoice.UseLocal)
                     {
                         tab.Session.KeepLocalAfterConflict();
                     }
@@ -76,6 +76,7 @@ public sealed partial class MainWindow
     private Task HandleRenameAsync(string oldPath
                                  , string newPath)
     {
+        RemapWorkspacePaths(oldPath, newPath);
         foreach (var tab in Documents.Where(tab => SamePath(tab.Session.Path, oldPath)))
         {
             tab.Session.UpdatePath(newPath);

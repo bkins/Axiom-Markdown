@@ -70,6 +70,16 @@ internal static class ReviewProbe
                 checks.Add(check.Key, check.Value);
             }
 
+            foreach (var check in window.VerifyToolbarForReview(root))
+            {
+                checks.Add(check.Key, check.Value);
+            }
+
+            foreach (var check in await window.VerifySettingsForReviewAsync(root))
+            {
+                checks.Add(check.Key, check.Value);
+            }
+
             await window.ProtectForReviewAsync();
             checks["EditingDoesNotSilentlySave"] = await File.ReadAllTextAsync(sample) == source && window.ActiveForReview.Session.IsDirty;
             var state = new EditorStateStore(new AppDataPaths(Path.Combine(root, "state")));

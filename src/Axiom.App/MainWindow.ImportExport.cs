@@ -14,11 +14,15 @@ using AvaloniaEdit;
 using AvaloniaEdit.Highlighting;
 using Axiom.Core;
 using Axiom.Infrastructure;
+using Axiom.Templates;
+using Axiom.Ui;
 
 namespace Axiom.App;
 
 public sealed partial class MainWindow
 {
+    internal Func<CancellationToken, Task<string?>>? TemplatePathForTesting { get; set; }
+
     private async Task ImportAsync()
     {
         FeatureAccess.Require(OptionalFeature.Import);
@@ -35,6 +39,51 @@ public sealed partial class MainWindow
             return;
         }
 
+        await ImportPathAsync(path);
+    }
+
+    internal async Task CreateUnsavedFromTemplateAsync()
+    {
+        FeatureAccess.Require(OptionalFeature.Import);
+        string? path;
+        if (TemplatePathForTesting is not null)
+        {
+            path = await TemplatePathForTesting(_lifetime.Token);
+        }
+        else
+        {
+            var selected = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title          = "Choose a read-only Markdown template"
+              , AllowMultiple = false
+              , FileTypeFilter = [MarkdownType]
+            });
+            path = selected.FirstOrDefault()?.TryGetLocalPath();
+        }
+        if (path is null) return;
+
+        FeatureAccess.Require(OptionalFeature.Import);
+        var template = await PlainTemplateReader.ReadAsync(path, _lifetime.Token);
+        var initialTitle = Path.GetFileNameWithoutExtension(path);
+        var date = DateOnly.FromDateTime(DateTime.Today);
+        var preview = new WorkbenchPlainTemplateWindow(path, template, initialTitle
+            , title => DocumentTemplateService.Expand(template, title, date));
+        if (!await preview.ShowDialog<bool>(this)) return;
+
+        FeatureAccess.Require(OptionalFeature.Import);
+        var session = _documents.NewDocument();
+        session.UpdateText(preview.ExpandedText);
+        if (session.DocumentId is not null)
+            throw new InvalidDataException("A plain template unexpectedly carried an Axiom document identity.");
+        await _documents.ProtectAsync(session, _lifetime.Token);
+        FeatureAccess.Require(OptionalFeature.Import);
+        AddTab(session);
+        _status.Text = "Created a protected unsaved document from the reviewed template. The template source was not changed.";
+    }
+
+    private async Task ImportPathAsync(string path)
+    {
+        FeatureAccess.Require(OptionalFeature.Import);
         var result = await DocumentImportProgressWindow.RunAsync(this, path, _lifetime.Token);
         if (result is null || !await new DocumentImportPreviewWindow(result).ShowDialog<bool>(this))
         {
@@ -44,8 +93,9 @@ public sealed partial class MainWindow
         FeatureAccess.Require(OptionalFeature.Import);
         var session = _documents.NewDocument();
         session.UpdateText(result.Markdown);
-        AddTab(session);
         await _documents.ProtectAsync(session);
+        FeatureAccess.Require(OptionalFeature.Import);
+        AddTab(session);
         _status.Text = "Imported into a new unsaved document. " + string.Join(" ", result.Warnings);
     }
 
@@ -57,7 +107,7 @@ public sealed partial class MainWindow
             return;
         }
 
-        var snapshot = new ExportSnapshot(tab.Session.Text, tab.Session.Path);
+        var snapshot = CaptureExportSnapshot(tab);
         var types = new[]
         {
             ("HTML", "html")

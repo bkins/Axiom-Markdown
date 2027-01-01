@@ -16,7 +16,12 @@ public sealed class WorkspaceOperationsTests : IDisposable
     {
         if (_junction is { } junction)
         {
-            RunFixtureScript("Remove-Item -LiteralPath '" + junction.Replace("'", "''") + "' -Force -ErrorAction Stop");
+            var fullJunction = Path.GetFullPath(junction);
+            if (!WorkspacePathBoundary.Contains(_root, fullJunction) || !File.GetAttributes(fullJunction).HasFlag(FileAttributes.ReparsePoint))
+            {
+                throw new IOException("Refusing junction cleanup outside the owned workspace fixture.");
+            }
+            Directory.Delete(fullJunction, recursive: false);
         }
 
         Directory.Delete(_root, true);
@@ -128,7 +133,7 @@ public sealed class WorkspaceOperationsTests : IDisposable
     }
 
     [Fact]
-    public void JunctionSourcesDestinationsAndNestedContentsAreRejected()
+    public async Task JunctionSourcesDestinationsAndNestedContentsAreRejected()
     {
         if (!OperatingSystem.IsWindows())
         {
@@ -154,6 +159,17 @@ public sealed class WorkspaceOperationsTests : IDisposable
         Assert.Throws<IOException>(() => _operations.Move(_root, "source", "new-source"));
         Assert.Equal("keep", File.ReadAllText(Path.Combine(_root, "Note.md")));
         Assert.True(Directory.Exists(link));
+        await File.WriteAllTextAsync(Path.Combine(target, "Linked.md"), "linked original");
+        var reviewed = new SavedDocumentMoveService(Path.Combine(_root, "state"));
+        await Assert.ThrowsAsync<IOException>(() => reviewed.ReviewAsync(_root, Path.Combine(link, "Linked.md"), "Moved.md"));
+        await Assert.ThrowsAsync<IOException>(() => reviewed.ReviewAsync(_root, Path.Combine(_root, "Note.md"), "source/linked/Moved.md"));
+        Assert.Equal("linked original", await File.ReadAllTextAsync(Path.Combine(target, "Linked.md")));
+        var batch = new MarkdownBatchService(Path.Combine(_root, "state"));
+        await Assert.ThrowsAsync<IOException>(() => batch.ReviewAsync(_root, MarkdownBatchOperation.Move, [new("Note.md", true), new("source", false)], "target"));
+        Assert.Equal("keep", await File.ReadAllTextAsync(Path.Combine(_root, "Note.md")));
+        Assert.False(File.Exists(Path.Combine(target, "Note.md")));
+
+
     }
 
     private static void RunFixtureScript(string script)

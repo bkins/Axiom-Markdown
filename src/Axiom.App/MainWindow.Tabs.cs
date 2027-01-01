@@ -40,9 +40,8 @@ public sealed partial class MainWindow
         editor.Options.EnableHyperlinks      = false;
         editor.Options.EnableEmailHyperlinks = false;
         ApplyEditorColors(editor);
-        editor.Options.HighlightCurrentLine            = true;
-        editor.TextArea.TextView.CurrentLineBackground = new SolidColorBrush(Color.Parse("#187B9BD1"));
-        editor.TextArea.TextView.CurrentLineBorder     = null;
+        WorkbenchEditorAppearance.Apply(editor, _preferences.FontSize, _preferences.WordWrap
+                                      , new WorkbenchEditorValues(_preferences.HighlightCurrentLine, _preferences.ShowNonPrintingCharacters, _preferences.TabWidth));
         editor.TextArea.Caret.PositionChanged += (_, _) =>
         {
             if (ReferenceEquals(Current?.Editor, editor))
@@ -52,48 +51,23 @@ public sealed partial class MainWindow
         };
         AutomationProperties.SetName(editor, "Markdown source editor");
         var tab = new EditorTab(session, editor);
-        var close = new Button
-                    {
-                        Content = "×"
-                      , Padding = new Thickness(5
-                                              , 0)
-                      , Margin  = new Thickness(7
-                                              , 0
-                                              , 0
-                                              , 0)
-                    };
-        AutomationProperties.SetName(close, "Close document");
-        close.MinWidth   = close.MinHeight = 28;
-        close.Background = new SolidColorBrush(Color.Parse("#B91C1C"));
-        close.Foreground = Brushes.White;
-        ToolTip.SetTip(close, "Close document; unsaved changes offer Save, Discard or Cancel");
-        close.Click += async (_, eventArgs6) =>
+        tab.CodeColorizer.Dark = WorkbenchAppearance.Resolve(_appearance.ToString(), ActualThemeVariant).IsDark;
+        editor.TextArea.TextView.LineTransformers.Add(tab.CodeColorizer);
+        editor.TextArea.TextView.BackgroundRenderers.Add(tab.SpellingUnderline);
+        tab.Header = new WorkbenchTabHeader { Tag = tab };
+        tab.Header.CloseRequested += async (_, _) => await RunAsync(() => CloseTabAsync(tab));
+        tab.Header.ContextRequested += (_, eventArgs) =>
         {
-            eventArgs6.Handled = true;
-            await RunAsync(() => CloseTabAsync(tab));
+            BuildTabContextMenu(tab).Open(tab.Header);
+            eventArgs.Handled = true;
         };
-        var label = new TextBlock
-                    {
-                        VerticalAlignment = VerticalAlignment.Center
-                      , FontSize          = 14
-                    };
-        tab.Header = label;
-        var item = new TabItem
-                   {
-                       Header = new StackPanel
-                                {
-                                    Orientation = Orientation.Horizontal
-                                  , Children    =
-                                    {
-                                        label
-                                      , close
-                                    }
-                                }
-                     , Tag    = tab
-                   };
         editor.TextChanged += (_, _) =>
         {
+            if (_pendingLocationPreview is { } pending && ReferenceEquals(pending.Tab, tab)) _pendingLocationPreview = null;
             session.UpdateText(editor.Text);
+            tab.CodeColorizer.Update([]);
+            editor.TextArea.TextView.Redraw();
+            ScheduleSpelling(tab);
             RefreshHeader(tab);
             RefreshDocumentChrome();
             if (ReferenceEquals(Current, tab))
@@ -102,10 +76,14 @@ public sealed partial class MainWindow
                 _previewTimer.Start();
             }
         };
-        tab.Item = item;
         WireEditorContextMenu(tab);
-        _items.Add(item);
-        _tabs.SelectedItem = item;
+        WireAuthoringInput(tab);
+        _previewScrollSynchronization.Attach(editor);
+        _liveDocuments.Add(tab);
+        _items.Add(tab);
+        ScheduleSpelling(tab);
+        ApplyRememberedTabOrder();
+        _tabs.SelectedItem = tab;
         RefreshHeader(tab);
         WatchDocuments();
         return tab;
@@ -113,37 +91,68 @@ public sealed partial class MainWindow
 
     private void ActivateCurrent()
     {
+        _pendingLocationPreview = null;
+        _previewScrollSynchronization?.Reset();
+        if (!_cyclingTabSelection) _tabHistory.Cancel();
         _editorHost.Content     = Current?.Editor;
-        _viewMode.SelectedIndex = Current?.ViewMode ?? 0;
+        _viewMode.SelectedIndex = (int)(Current?.ViewMode ?? WorkbenchDocumentViewMode.Split);
         ApplyView();
+        RefreshOutline();
         RenderPreview();
         if (Current is { } tab)
         {
+            RefreshCodeColoring(tab);
             RefreshHeader(tab);
-            tab.Editor.Focus();
+            if (!_tabHistory.IsCycling) _tabHistory.Remember(tab, _items);
+            _tabs.ScrollIntoView(tab);
+            _editorHost.UpdateLayout();
+            tab.Editor.TextArea.Focus();
+            RevealActiveFolderDocument();
         }
     }
 
     private void RefreshHeader(EditorTab tab)
     {
-        ToolTip.SetTip(tab.Item, tab.Session.Path ?? "Unsaved Markdown document");
-        tab.Header.Text = (tab.Session.Path is { } path ? Path.GetFileName(path) : "Untitled") + (tab.Session.IsDirty ? " *" : "") + (tab.Session.Conflict is null ? "" : " ⚠");
+        tab.Header.Description = tab.Session.Path ?? "Unsaved Markdown document";
+        tab.Header.IdentityText = tab.Session.DocumentId is null ? "▤" : "◇";
+        tab.Header.Title = (tab.Session.Path is { } path ? Path.GetFileName(path) : "Untitled") + (tab.Session.IsDirty ? " *" : "") + (tab.Session.Conflict is null ? "" : " ⚠");
+        WorkStreamChanged();
         if (ReferenceEquals(Current, tab))
         {
-            Title             = tab.Header.Text + " — Axiom Markdown";
+            Title             = tab.Header.Title + " — Axiom Markdown";
             _windowTitle.Text = Title;
         }
     }
 
     private async Task CloseTabAsync(EditorTab? tab)
     {
-        if (tab is null || !await ResolveDirtyAsync(tab))
+        if (tab is null) return;
+        var reference = StreamReference(tab);
+        var shared = reference is not null && _workStreams is { } arrangement
+                     && arrangement.Streams.Any(stream => stream.Id != arrangement.ActiveId
+                                                         && stream.References.Contains(reference, WorkspacePathBoundary.Comparer));
+        if (!shared && !await ResolveDirtyAsync(tab))
         {
             return;
         }
 
-        _items.Remove(tab.Item);
-        await _state.DeleteDraftAsync(tab.Session.DraftKey);
+        _tabHistory.Cancel();
+        if (reference is not null && _workStreams is { } current)
+        {
+            var active = current.Active;
+            _workStreams = current.Replace(active with
+            {
+                References = active.References.Where(item => !WorkspacePathBoundary.Comparer.Equals(item, reference)).ToArray()
+              , SelectedReference = null
+            });
+        }
+        _items.Remove(tab);
+        if (!shared)
+        {
+            ReleaseLiveDocument(tab);
+            await _state.DeleteDraftAsync(tab.Session.DraftKey);
+        }
+        WorkStreamChanged();
         if (_items.Count == 0)
         {
             AddTab(_documents.NewDocument());

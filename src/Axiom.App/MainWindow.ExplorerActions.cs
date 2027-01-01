@@ -10,7 +10,7 @@ public sealed partial class MainWindow
     private readonly MarkdownWorkspaceOperations _workspaceOperations = new();
     private Task OpenExplorerNodeAsync(WorkspaceTreeNode node)
     {
-        return OpenAsync(_workspaceOperations.Resolve(_folder!, node.RelativePath));
+        return OpenFolderTreeNodeAsync(node);
     }
 
     private static string ContainerRelativePath(WorkspaceTreeNode? node)
@@ -118,6 +118,7 @@ public sealed partial class MainWindow
         {
             await Task.Run(() => _workspaceOperations.Move(root, node.RelativePath, destinationRelative));
             moved = true;
+            RemapWorkspacePaths(source, destination);
             foreach (var tab in affected)
             {
                 var relative = Path.GetRelativePath(source, tab.Session.Path!);
@@ -218,7 +219,8 @@ public sealed partial class MainWindow
         _workspaceOperations.Recycle(root, node.RelativePath);
         foreach (var tab in affected)
         {
-            _items.Remove(tab.Item);
+            _items.Remove(tab);
+            ReleaseLiveDocument(tab);
         }
 
         if (_items.Count == 0)
@@ -226,6 +228,7 @@ public sealed partial class MainWindow
             AddTab(_documents.NewDocument());
         }
 
+        if (_items.Count > 0 && _tabs.SelectedIndex < 0) _tabs.SelectedIndex = 0;
         WatchDocuments();
         await SetFolderAsync(root);
     }
@@ -233,11 +236,7 @@ public sealed partial class MainWindow
     private Task RevealExplorerItemAsync(WorkspaceTreeNode node)
     {
         var path = _workspaceOperations.Resolve(_folder!, node.RelativePath);
-        var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
-        var start = new System.Diagnostics.ProcessStartInfo(explorer) { UseShellExecute = false };
-        start.ArgumentList.Add("/select," + path);
-        System.Diagnostics.Process.Start(start)?.Dispose();
-        return Task.CompletedTask;
+        return WorkbenchWindowsExplorer.ShowAsync(path);
     }
 
     private static void RequireItemName(string name)

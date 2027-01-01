@@ -10,14 +10,14 @@ public sealed partial class MainWindow
 {
     private void ApplyView()
     {
-        _editorHost.IsVisible                    = _viewMode.SelectedIndex != 2;
-        _preview.IsVisible                       = _viewMode.SelectedIndex != 1;
-        _documentGrid.ColumnDefinitions[0].Width = _viewMode.SelectedIndex == 2 ? new GridLength(0) : new GridLength(1
-                                                                                                                   , GridUnitType.Star);
-        _documentGrid.ColumnDefinitions[1].Width = new GridLength(_viewMode.SelectedIndex == 0 ? 5 : 0);
-        _documentGrid.ColumnDefinitions[2].Width = _viewMode.SelectedIndex == 1 ? new GridLength(0) : new GridLength(1
-                                                                                                                   , GridUnitType.Star);
+        var mode = Current?.ViewMode ?? WorkbenchDocumentViewMode.Split;
+        _editorHost.IsVisible                    = mode != WorkbenchDocumentViewMode.PreviewOnly;
+        _preview.IsVisible                       = mode != WorkbenchDocumentViewMode.EditorOnly;
+        WorkbenchPaneGeometry.ApplyDocumentView(_documentGrid, mode, _paneLayout.EditorFraction);
+        if (_splitters.Count > 2) _splitters[2].IsVisible = _editorHost.IsVisible && _preview.IsVisible;
+        ApplyFocusedViewLayout();
         RefreshDocumentChrome();
+        RefreshFeatureMenus();
     }
 
     private void BuildUserInterface()
@@ -27,51 +27,60 @@ public sealed partial class MainWindow
         Height            = 800;
         MinWidth          = 1000;
         MinHeight         = 580;
-        _tabs.Height      = 40;
         _tabs.ItemsSource = _items;
-        _tabs.SelectionChanged += (_, _) => ActivateCurrent();
+        InitializeTabDrag();
+        _tabs.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<EditorTab>((tab, _) => tab?.Header);
+        _tabs.SelectionChanged += (_, _) =>
+        {
+            if (!_selectingTab && !_projectingWorkStream)
+            {
+                ActivateCurrent();
+                WorkStreamChanged();
+            }
+        };
         _viewMode.SelectionChanged += (_, _) =>
         {
-            if (Current is { } tab)
+            if (Current is { } tab && _viewMode.SelectedIndex >= 0)
             {
-                tab.ViewMode = _viewMode.SelectedIndex;
+                tab.ViewMode = (WorkbenchDocumentViewMode)_viewMode.SelectedIndex;
             }
 
             ApplyView();
         };
-        var root = new DockPanel();
+        var root = new WorkbenchShell();
         var commands = BuildCommandBar();
-        DockPanel.SetDock(commands, Dock.Top);
-        root.Children.Add(commands);
         BuildNoticeBar();
-        DockPanel.SetDock(_noticeBar, Dock.Top);
-        root.Children.Add(_noticeBar);
         BuildStatusBar();
-        DockPanel.SetDock(_statusBar, Dock.Bottom);
-        root.Children.Add(_statusBar);
         _sidebar.Child = BuildFileNavigator();
         _workbench.Children.Add(_sidebar);
-        _workbench.Children.Add(ShellSplitter(1));
+        _workbench.Children.Add(ShellSplitter(1, "Resize file navigator"));
         var documents = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
         documents.Children.Add(_tabs);
         documents.Children.Add(_documentGrid);
         Grid.SetRow(_documentGrid, 1);
         _workbench.Children.Add(documents);
         Grid.SetColumn(documents, 2);
-        _workbench.Children.Add(ShellSplitter(3));
+        _workbench.Children.Add(ShellSplitter(3, "Resize tool pane"));
         BuildOutlinePane();
         _workbench.Children.Add(_outlineHost);
         Grid.SetColumn(_outlineHost, 4);
+        _workbench.Children.Add(_helpHost);
+        Grid.SetColumn(_helpHost, 4);
+        BuildContentSearchPanel();
+        _workbench.Children.Add(_contentSearchHost);
+        Grid.SetColumn(_contentSearchHost, 4);
         _workbench.Children.Add(_toolRail);
         Grid.SetColumn(_toolRail, 5);
         _documentGrid.Children.Add(_editorHost);
-        _documentGrid.Children.Add(ShellSplitter(1));
+        _documentGrid.Children.Add(ShellSplitter(1, "Resize editor and preview"));
         _documentGrid.Children.Add(_preview);
         Grid.SetColumn(_preview, 2);
-        root.Children.Add(_workbench);
+        InitializeFocusedViews();
+        root.Compose([_focusedViewBar, commands, _documentCommands, _fileActionRow, _noticeBar], _statusBar, _sideCommandHost, _workbench);
         Content = root;
+        SizeChanged += (_, _) => ApplyShellLayout();
         AutomationProperties.SetName(_notice, "Preview content changes and external resources");
-        AutomationProperties.SetName(_folderFiles, "Markdown files in open folder");
+        AutomationProperties.SetName(_folderFiles, "Markdown files in open workspace");
         AutomationProperties.SetName(_tabs, "Open Markdown documents");
         AutomationProperties.SetName(_preview, "Rendered Markdown preview");
     }
@@ -116,20 +125,8 @@ public sealed partial class MainWindow
         _status.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
         _status.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;
         _buildIdentity.Text  = ApplicationBuildIdentity.FromAssembly(typeof(MainWindow).Assembly).InformationalVersion;
-        var layout = new Grid
-                     {
-                         RowDefinitions    = new RowDefinitions("Auto,Auto")
-                       , ColumnDefinitions = new ColumnDefinitions("*,Auto")
-                     };
-        layout.Children.Add(_status);
-        layout.Children.Add(_recoveryStatus);
-        Grid.SetColumn(layout.Children[1], 1);
-        layout.Children.Add(_statistics);
-        Grid.SetRow(_statistics, 1);
-        layout.Children.Add(_buildIdentity);
-        Grid.SetRow(_buildIdentity, 1);
-        Grid.SetColumn(_buildIdentity, 1);
-        _statusBar.Child = layout;
+        InitializeOperationFeedback();
+        _statusBar.Compose(_operationMessage, [_recoveryStatus], [_statistics], _buildIdentity, [_operationProgress, _searchOperationProgress]);
         AutomationProperties.SetName(_statistics, "Source words and caret position");
         AutomationProperties.SetName(_buildIdentity, "Application version");
     }

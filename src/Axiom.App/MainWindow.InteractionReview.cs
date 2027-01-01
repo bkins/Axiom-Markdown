@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
 using Axiom.Core;
+using Axiom.Ui;
 
 namespace Axiom.App;
 
@@ -26,6 +27,30 @@ public sealed partial class MainWindow
                                                                                                                   , "View"
                                                                                                                   , "Help"
                                                                                                                 }) && _menuButtons.Count == 1;
+        var viewMenu = _commandGroups.Single(group => Equals(group.Header, "_View"));
+        var topLevelActions = _commandGroups.SelectMany(group => group.Items.OfType<MenuItem>()).ToArray();
+        var clipboardImageAction = topLevelActions.Single(item => WorkbenchCommandPresenter.GetCommandId(item) == "editor.pasteImage");
+        var contentSearchAction = viewMenu.Items.OfType<MenuItem>()
+            .SelectMany(group => group.Items.OfType<MenuItem>())
+            .Single(item => WorkbenchCommandPresenter.GetCommandId(item) == "view.contentSearch");
+        var imagePickerAction = topLevelActions.Single(item => WorkbenchCommandPresenter.GetCommandId(item) == "editor.insertImage");
+        checks["ImmediateMenuActionsDoNotUseDialogEllipses"] = clipboardImageAction.Header?.ToString() == "Paste clipboard image"
+            && contentSearchAction.Header?.ToString() == "Search workspace contents";
+        checks["ImagePickerRetainsItsDialogEllipsis"] = imagePickerAction.Header?.ToString() == "Insert image…";
+        var viewActions = viewMenu.Items.OfType<MenuItem>()
+            .SelectMany(group => group.Items.OfType<MenuItem>())
+            .Select(WorkbenchCommandPresenter.GetCommandId)
+            .ToArray();
+        checks["ViewActionsAreGroupedByPurpose"] = viewMenu.Items.OfType<MenuItem>().Select(group => group.Header?.ToString()).SequenceEqual(new[]
+        {
+            "Layout and focus"
+          , "Navigation"
+          , "Panels"
+          , "Reading and preview"
+          , "Editor"
+          , "Appearance and controls"
+        }) && viewActions.All(id => id is not null) && viewActions.Distinct(StringComparer.Ordinal).Count() == viewActions.Length
+            && viewActions.Length >= 25 && viewActions.All(id => _sharedCommands.Find(id!) is not null);
         UpdateLayout();
         checks["CaptionIconsCentered"] = _captionButtons.Children.OfType<Button>().All(button =>
         {
@@ -55,7 +80,8 @@ public sealed partial class MainWindow
         await Task.Delay(100);
         checks["EditorContextFormatsSelection"] = originalTab.Session.Text.Contains("**Axiom**");
         BuildEditorContextMenu(originalTab.Editor).Items.OfType<MenuItem>()
-                                                        .Single(item => Equals(item.Header, "Undo"))
+                                                        .SelectMany(group => group.Items.OfType<MenuItem>())
+                                                        .Single(item => WorkbenchCommandPresenter.GetCommandId(item) == "editor.undo")
                                                         .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         await Task.Delay(100);
         checks["EditorContextUndoRestoresDirtyBuffer"] = originalTab.Session.Text == text && originalTab.Session.IsDirty;
@@ -126,8 +152,8 @@ public sealed partial class MainWindow
         await _documents.ProtectAsync(movingTab.Session);
         checks["MovedDraftUsesNewPath"] = (await _state.GetRecoverableDraftsAsync()).Any(draft => draft.DraftKey == movingTab.Session.DraftKey && draft.FilePath == movingTab.Session.Path && draft.Text.EndsWith(" retained"));
         await _documents.SaveAsync(movingTab.Session);
-        _items.Remove(movingTab.Item);
-        _tabs.SelectedItem = originalTab.Item;
+        _items.Remove(movingTab);
+        _tabs.SelectedItem = originalTab;
         await MoveExplorerItemAsync(folder, Path.Combine("Target", "Bundle"), confirm: false);
         checks["FolderMovePreservesDocumentsAndAssets"] = File.ReadAllText(Path.Combine(workspace
                                                                                       , "Target"

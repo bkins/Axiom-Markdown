@@ -22,11 +22,16 @@ internal sealed class EditorTab(DocumentSession session
 {
     internal DocumentSession Session { get; } = session;
     internal TextEditor Editor { get; } = editor;
-    internal TabItem Item { get; set; } = null!;
-    internal TextBlock Header { get; set; } = null!;
+    internal WorkbenchCodeColorizer CodeColorizer { get; } = new();
+    internal WorkbenchSpellingUnderline SpellingUnderline { get; } = new();
+    internal IReadOnlyList<Axiom.Spelling.SpellingIssue> SpellingIssues { get; set; } = [];
+    internal HashSet<string> IgnoredSpelling { get; } = new(StringComparer.OrdinalIgnoreCase);
+    internal CancellationTokenSource? SpellingCancellation { get; set; }
+    internal WorkbenchTabHeader Header { get; set; } = null!;
     internal string Token { get; set; } = Guid.NewGuid().ToString("N");
     internal Dictionary<string, string> RemoteImages { get; } = new(StringComparer.Ordinal);
     internal SanitizedPreview? Report { get; set; }
     internal DocumentStructure? Structure { get; set; }
-    internal int ViewMode { get; set; }
+    internal DocumentStructure? LiveStructure { get; set; }
+    internal WorkbenchDocumentViewMode ViewMode { get; set; } = WorkbenchDocumentViewMode.Split;
 }

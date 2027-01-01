@@ -13,70 +13,57 @@ namespace Axiom.App;
 
 public sealed partial class MainWindow
 {
+    private Button _openWorkspaceButton = null!;
+
     private Control BuildFileNavigator()
     {
         var actions = new MenuFlyout();
-        var open = new MenuItem { Header = "Open folder…" };
-        open.Click += async (_, _) => await RunAsync(OpenFolderAsync);
-        var refresh = new MenuItem { Header = "Refresh folder" };
-        refresh.Click += async (_, _) =>
-        {
-            if (_folder is { } folder)
-            {
-                await RunAsync(() => SetFolderAsync(folder));
-            }
-        };
-        actions.Items.Add(open);
-        actions.Items.Add(refresh);
+        actions.Items.Add(_sharedPresenter.CreateMenuItem("folder.refresh")!);
+        actions.Opening += (_, _) => RefreshFeatureMenus();
         var more = new Button
                    {
                        Content = "…"
                      , Flyout  = actions
                    };
         more.Classes.Add("toolbar-icon");
-        AutomationProperties.SetName(more, "Folder actions");
+        AutomationProperties.SetName(more, "Workspace actions");
         var filter = IconButton("Show or hide file filter"
-                              , "Filter Markdown filenames"
+                              , "Filter Markdown filenames — Ctrl+Shift+L"
                               , "M3 4H21L14 12V20L10 18V12Z"
                               , () =>
         {
-            _folderFilter.IsVisible = !_folderFilter.IsVisible;
-            if (_folderFilter.IsVisible)
-            {
-                _folderFilter.Focus();
-            }
-            else
-            {
-                _folderFilter.Text = "";
-            }
-
+            FileFilter.Toggle();
             return Task.CompletedTask;
         });
-        var heading = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
+        var heading = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto") };
         heading.Children.Add(new TextBlock
                              {
                                  Text              = "Workspace Files"
                                , FontWeight        = FontWeight.SemiBold
                                , VerticalAlignment = VerticalAlignment.Center
                              });
+        heading.Children.Add(_folderSelectionCount);
+        Grid.SetColumn(_folderSelectionCount, 1);
         heading.Children.Add(filter);
         heading.Children.Add(more);
-        Grid.SetColumn(filter, 1);
-        Grid.SetColumn(more, 2);
-        _folderLabel.Text             = "Open a folder to browse Markdown documents.";
+        Grid.SetColumn(filter, 2);
+        Grid.SetColumn(more, 3);
+        _folderLabel.Text             = "Open a workspace to browse Markdown documents.";
         _folderLabel.FontSize         = 12;
         _folderLabel.Opacity          = 0.7;
-        _folderFilter.IsVisible       = false;
+        _folderFilterPanel.IsVisible  = false;
         _folderFilter.PlaceholderText = "Filter files…";
         _folderFilter.TextChanged += (_, _) => FilterFolder();
-        _folderFiles.ItemTemplate = new FuncTreeDataTemplate<WorkspaceTreeNode>((node, _) => new TextBlock
-                                                                                             {
-                                                                                                 Text         = (node.IsDocument ? "▤  " : "▸  ") + node.Name
-                                                                                               , Margin       = new Thickness(0
-                                                                                                                            , 3)
-                                                                                               , TextTrimming = TextTrimming.CharacterEllipsis
-                                                                                             }
-                                                                              , node => node.Children);
+        _folderFilter.KeyDown += (_, eventArgs) => FileFilter.HandleKeyDown(eventArgs);
+        AutomationProperties.SetName(_folderFilter, "Filter workspace files");
+        AutomationProperties.SetName(_folderFilterStatus, "Filename filter status");
+        var clearFilter = new Button { Content = "×" };
+        AutomationProperties.SetName(clearFilter, "Clear filename filter");
+        clearFilter.Click += (_, _) => FileFilter.Clear();
+        _folderFilterPanel.Children.Add(_folderFilter);
+        _folderFilterPanel.Children.Add(clearFilter);
+        Grid.SetColumn(clearFilter, 1);
+        _folderFiles.ItemTemplate = new FuncTreeDataTemplate<WorkspaceTreeNode>((node, _) => FolderTreeLabel(node), node => node.Children);
         _folderFiles.Styles.Add(new Style(selector => selector.OfType<TreeViewItem>())
                                 {
                                     Setters =
@@ -85,36 +72,41 @@ public sealed partial class MainWindow
                                                  , new Binding(nameof(WorkspaceTreeNode.IsExpanded)) { Mode = BindingMode.TwoWay })
                                     }
                                 });
+        InitializeFolderSelection();
         _folderFiles.DoubleTapped += async (_, _) =>
         {
-            if (!_suppressExplorerOpen)
-            {
-                await OpenSelectedFolderDocumentAsync();
-            }
+            if (_suppressExplorerOpen || SelectedFolderItems().Length > 1) return;
+            if (_folderFiles.SelectedItem is WorkspaceTreeNode { IsDocument: true }) return;
+
+            await OpenSelectedFolderDocumentAsync();
         };
         _folderFiles.ContextRequested += ShowExplorerContextMenu;
         InitializeExplorerDrag();
         _folderFiles.KeyDown += async (_, eventArgs) =>
         {
-            if (eventArgs.Key != Key.Enter)
+            if (eventArgs.Key != Key.Enter || eventArgs.KeyModifiers != KeyModifiers.None)
             {
                 return;
             }
 
             eventArgs.Handled = true;
-            await OpenSelectedFolderDocumentAsync();
+            if (SelectedFolderItems().Length > 1) await RunAsync(() => RunSelectedFolderItemsAsync(MarkdownBatchOperation.Open));
+            else await OpenSelectedFolderDocumentAsync();
         };
+        _openWorkspaceButton           = ActionButton("Open Workspace…", OpenFolderAsync);
+        _openWorkspaceButton.IsVisible = _folder is null;
         var header = new StackPanel
                      {
                          Spacing  = 6
                        , Children =
                          {
                              heading
-                           , _folderFilter
+                           , _folderFilterPanel
+                           , _folderFilterStatus
                            , _folderLabel
+                           , BuildWorkStreamControls()
                            , new Separator()
-                           , ActionButton("Open folder…"
-                                        , OpenFolderAsync)
+                           , _openWorkspaceButton
                          }
                      };
         var navigator = new DockPanel();
@@ -124,26 +116,31 @@ public sealed partial class MainWindow
         return navigator;
     }
 
+    private static TextBlock FolderTreeLabel(WorkspaceTreeNode node)
+    {
+        var prefix = node.Heading is { } entry ? "H" + entry.Level + "  " : node.IsPlaceholder ? "…  " : node.IsGroup || node.IsPinned ? "★  " : node.IsDocument ? "▤  " : "▸  ";
+        var label = new TextBlock
+        {
+            Text         = prefix + node.Name
+          , Margin       = new Thickness(0, 3)
+          , TextTrimming = TextTrimming.CharacterEllipsis
+        };
+        AutomationProperties.SetName(label, node.Description);
+        return label;
+    }
+
     private async Task OpenSelectedFolderDocumentAsync()
     {
-        if (_folderFiles.SelectedItem is WorkspaceTreeNode { IsDocument: true } node && _folder is { } root)
+        if (_folderFiles.SelectedItem is WorkspaceTreeNode node && !node.IsPlaceholder && !node.IsGroup && !node.IsFolder)
         {
-            await RunAsync(() => OpenAsync(Path.Combine(root, node.RelativePath)));
+            await RunAsync(() => OpenFolderTreeNodeAsync(node));
         }
     }
 
     private void BuildOutlinePane()
     {
         AutomationProperties.SetName(_outline, "Document outline");
-        _outline.ItemTemplate = new FuncDataTemplate<DocumentHeading>((heading, _) => new TextBlock
-                                                                                      {
-                                                                                          Text         = heading.Text
-                                                                                        , Margin       = new Thickness((heading.Level - 1) * 12
-                                                                                                                     , 4
-                                                                                                                     , 0
-                                                                                                                     , 4)
-                                                                                        , TextTrimming = TextTrimming.CharacterEllipsis
-                                                                                      });
+        WorkbenchOutlinePresentation.Apply<DocumentHeading>(_outline, heading => heading.Text, heading => heading.Level);
         _outline.SelectionChanged += (_, _) =>
         {
             if (_outline.SelectedItem is not DocumentHeading heading || Current is not { } tab)
@@ -151,15 +148,16 @@ public sealed partial class MainWindow
                 return;
             }
 
-            if (tab.Structure?.SourceText != tab.Session.Text)
+            if (!ReferenceEquals(tab, _outlineOwner) || _outlineSource != tab.Session.Text)
             {
                 RefreshOutline();
+                _status.Text = "Outline refreshed after document changes. Choose a current heading.";
                 return;
             }
 
             tab.Editor.ScrollToLine(heading.Source.LineNumber);
             tab.Editor.TextArea.Caret.Offset = heading.Source.Offset;
-            tab.Editor.Focus();
+            tab.Editor.TextArea.Focus();
         };
         var close = ActionButton("×", ToggleOutlineAsync);
         AutomationProperties.SetName(close, "Close document outline");
@@ -182,30 +180,23 @@ public sealed partial class MainWindow
         content.Children.Add(header);
         content.Children.Add(_outline);
         _outlineHost.Child = content;
-        var outlineButton = IconButton("Toggle document outline"
-                                     , "Show or hide Markdown headings"
-                                     , "M4 5H20 M4 10H16 M4 15H20 M4 20H14"
-                                     , ToggleOutlineAsync);
-        _toolRail.Child = new StackPanel
-                          {
-                              Margin   = new Thickness(4)
-                            , Children =
-                              {
-                                  outlineButton
-                              }
-                          };
+        InitializeToolRail();
     }
 
     private Task ToggleOutlineAsync()
     {
+        ExitFocusedView();
+        var replacingPane = _contentSearchShown || _helpHost.IsVisible;
+        _contentSearchShown = false;
+        _helpHost.IsVisible = false;
         _preferences = _preferences with
 
         {
-            ShowOutline = !_preferences.ShowOutline
+            ShowOutline = replacingPane || !_preferences.ShowOutline
         };
         ApplyPreferences();
+        PersistPaneLayout();
         return Task.CompletedTask;
     }
 
-    private void RefreshOutline() => _outline.ItemsSource = Current?.Structure?.Headings;
 }

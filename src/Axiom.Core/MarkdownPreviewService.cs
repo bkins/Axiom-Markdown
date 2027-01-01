@@ -22,16 +22,19 @@ public sealed partial class MarkdownPreviewService
                                            , AppearancePreference                 appearance
                                            , string?                              folder
                                            , string                               token
-                                           , IReadOnlyDictionary<string, string>? trustedImages = null)
+                                           , IReadOnlyDictionary<string, string>? trustedImages = null
+                                           , bool                                 showLineNumbers = false
+                                           , bool                                 showNavigation = true
+                                           , bool                                 preserveLineBreaks = true)
     {
         return RenderContent(_structure.Parse(markdown)
                            , documentPath
                            , appearance
                            , folder
                            , token
-                           , false
-                           , true
-                           , true
+                           , showLineNumbers
+                           , showNavigation
+                           , preserveLineBreaks
                            , trustedImages);
     }
 

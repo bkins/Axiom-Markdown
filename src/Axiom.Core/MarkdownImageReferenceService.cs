@@ -102,9 +102,9 @@ public sealed partial class MarkdownImageReferenceService
         return candidate.StartsWith(prefix, comparison);
     }
 
-    private static bool TouchesCanonicalIdentity(string text
-                                               , int    start
-                                               , int    length)
+    public static bool TouchesCanonicalIdentity(string text
+                                              , int    start
+                                              , int    length)
     {
         if (DocumentIdCodec.Find(text) is null)
         {

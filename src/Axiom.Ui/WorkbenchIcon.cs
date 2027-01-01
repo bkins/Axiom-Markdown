@@ -3,11 +3,11 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Data;
 using Avalonia.Media;
 
-namespace Axiom.App;
+namespace Axiom.Ui;
 
-internal sealed class WorkbenchIcon : Viewbox
+public sealed class WorkbenchIcon : Viewbox
 {
-    internal WorkbenchIcon(string geometry)
+    public WorkbenchIcon(string geometry)
     {
         Width = Height = 17;
         var path = new Avalonia.Controls.Shapes.Path
@@ -22,7 +22,10 @@ internal sealed class WorkbenchIcon : Viewbox
         path.Bind(Shape.StrokeProperty
                 , new Binding("Foreground")
                   {
-                      RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor) { AncestorType = typeof(Button) }
+                      RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor)
+                                       {
+                                           AncestorType = typeof(Button)
+                                       }
                   });
         Child = path;
     }

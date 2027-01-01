@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Axiom Markdown guided walkthrough</title>
+  <style>
+    :root { color-scheme: light dark; font: 1rem/1.6 system-ui, sans-serif; }
+    body { max-width: 52rem; margin: 0 auto; padding: 2rem; }
+    header, nav, main { margin-block: 1.5rem; }
+    nav { display: flex; align-items: center; gap: 1rem; }
+    button { font: inherit; padding: .45rem .8rem; }
+    button:focus-visible { outline: 3px solid #3478d4; outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    section { border-inline-start: .25rem solid #3478d4; padding-inline: 1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Axiom Markdown guided walkthrough</h1>
+    <p>This offline walkthrough introduces the Markdown edition. Use the Previous and Next buttons, or read all steps below when scripting is unavailable.</p>
+  </header>
+  <nav aria-label="Walkthrough steps">
+    <button id="previous" type="button" aria-label="Previous walkthrough step">Previous</button>
+    <output id="step-status" aria-live="polite">All 7 steps are shown.</output>
+    <button id="next" type="button" aria-label="Next walkthrough step">Next</button>
+  </nav>
+  <main id="steps">
+    <section>
+      <h2>1. Open a document or workspace</h2>
+      <p>Choose <strong>File &gt; Open</strong> to edit a Markdown file. Choose <strong>File &gt; Open folder</strong> to browse Markdown files in a local workspace.</p>
+    </section>
+    <section>
+      <h2>2. Edit and save deliberately</h2>
+      <p>Type in the editor, use Undo when needed, and press <kbd>Ctrl</kbd>+<kbd>S</kbd> to save. Unsaved changes stay in the current buffer until you save or close the document.</p>
+    </section>
+    <section>
+      <h2>3. Navigate a document</h2>
+      <p>Choose <strong>View &gt; Document outline</strong> to see its headings. Choose <strong>View &gt; Search folder contents</strong> to search saved Markdown text in the open folder.</p>
+    </section>
+    <section>
+      <h2>4. Choose an editing view</h2>
+      <p>Use the view selector to show the editor and preview together, focus on the editor, or focus on the preview. These view choices do not rewrite the document.</p>
+    </section>
+    <section>
+      <h2>5. Find commands and formatting</h2>
+      <p>Open the command palette to search commands available in this edition. The Format menu offers the Markdown editing actions backed by the current document.</p>
+    </section>
+    <section>
+      <h2>6. Read Help offline</h2>
+      <p>Press <kbd>F1</kbd> or choose <strong>Help &gt; Offline User Guide</strong>. Search the bundled guide and follow a result without connecting to the internet.</p>
+    </section>
+    <section>
+      <h2>7. Review local diagnostics</h2>
+      <p>Choose <strong>Help &gt; Diagnostics and local data</strong> to inspect build, runtime and local-state metadata. The report does not include document text or log contents.</p>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const steps = [...document.querySelectorAll("#steps > section")];
+      const previous = document.querySelector("#previous");
+      const next = document.querySelector("#next");
+      const status = document.querySelector("#step-status");
+      let current = 0;
+      const show = () => {
+        steps.forEach((step, index) => {
+          step.hidden = index !== current;
+          step.setAttribute("aria-current", index === current ? "step" : "false");
+        });
+        status.textContent = `Step ${current + 1} of ${steps.length}`;
+        previous.disabled = current === 0;
+        next.disabled = current === steps.length - 1;
+      };
+      previous.addEventListener("click", () => { if (current > 0) { current -= 1; show(); } });
+      next.addEventListener("click", () => { if (current < steps.length - 1) { current += 1; show(); } });
+      show();
+    })();
+  </script>
+</body>
+</html>

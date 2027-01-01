@@ -13,3 +13,8 @@ Apply Clean Code and SOLID principles. Give each class/record its own file, incl
 Keep unrelated findings in the existing backlog with an ID. Preserve exact review candidates and human/security acceptance boundaries. Update implementation evidence, architecture/design decisions and user documentation when applicable. Never mark a security or human review accepted from automated checks.
 
 The existing multi-project board remains the implementation-state authority. App Hub remains Ben's current handoff tracker; preserve one record per project and use its revision-safe tools rather than editing handoff storage directly.
+
+
+## Check applicability across both Axiom editions
+
+Before selecting or implementing a bug fix or enhancement, inspect Full Axiom and Axiom Markdown and record whether the story applies to both or to one edition, with the reason. Keep behavior aligned for features both editions provide. Use the shared component when it owns the behavior, and verify every affected edition independently. An edition-specific feature does not need to be added to the other edition to satisfy this check.

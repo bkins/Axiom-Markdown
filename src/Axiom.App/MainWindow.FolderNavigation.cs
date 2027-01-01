@@ -23,7 +23,7 @@ public sealed partial class MainWindow
     {
         var choices = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
                                                                   {
-                                                                      Title         = "Open Markdown folder"
+                                                                      Title         = "Open Markdown workspace"
                                                                     , AllowMultiple = false
                                                                   });
         if (choices.FirstOrDefault()?.TryGetLocalPath() is not { } root)
@@ -36,8 +36,23 @@ public sealed partial class MainWindow
 
     internal async Task SetFolderAsync(string root)
     {
+        InvalidateContentSearch();
+        _contentSearch.Status.Text = "Workspace refreshed; run search for current saved Markdown.";
         var files = await _files.ListMarkdownFilesAsync(root);
+        await LoadWorkStreamsAsync(root);
+        if (_folder is null || !SamePath(_folder, root))
+        {
+            _folderFiles.SelectedItems.Clear();
+            _folderFiles.ItemsSource = Array.Empty<WorkspaceTreeNode>();
+            _locationHistory.Clear();
+            _pendingLocationPreview = null;
+            _folderHeadingExpansion.Clear();
+            _folderOutlineDocuments.Clear();
+            _folderOutlineGeneration++;
+        }
         _folder            = Path.GetFullPath(root);
+        _openWorkspaceButton.IsVisible = false;
+        _workspacePins     = await _workspacePinService.GetPinsAsync(_folder, _lifetime.Token);
         _folderDirectories = files.Folders ?? [];
         _folderLabel.Text  = _folder;
         _folderPaths       = files.Files.Select(path => Path.GetRelativePath(_folder, path)).Order(StringComparer.OrdinalIgnoreCase).ToArray();
@@ -53,24 +68,51 @@ public sealed partial class MainWindow
             return;
         }
 
-        var paths = _folderPaths.Where(path => string.IsNullOrEmpty(_folderFilter.Text) || path.Contains(_folderFilter.Text
-                                                                                                       , StringComparison.OrdinalIgnoreCase));
-        var directories = _folderDirectories.Where(path => string.IsNullOrEmpty(_folderFilter.Text) || Path.GetRelativePath(root
-                                                                                                                          , path).Contains(_folderFilter.Text
-                                                                                                                                         , StringComparison.OrdinalIgnoreCase));
-        var tree = WorkspaceTreeBuilder.Build(root, paths.Select(path => Path.Combine(root, path)), directories);
-        if (!string.IsNullOrEmpty(_folderFilter.Text))
+        var previous = CaptureFolderSelection();
+        foreach (var document in _folderOutlineDocuments.Values) RememberFolderHeadingExpansion(document);
+        var expanded = EnumerateFolderNodes(_folderFiles.Items.OfType<WorkspaceTreeNode>()).Where(node => node.IsFileSystemItem && node.IsExpanded)
+            .Select(node => node.RelativePath).ToHashSet(WorkspacePathBoundary.Comparer);
+        var filter = _folderFilter.Text?.Trim() ?? "";
+        var paths = _folderPaths.Where(path => filter.Length == 0 || path.Contains(filter, StringComparison.OrdinalIgnoreCase));
+        var directories = _folderDirectories.Where(path => filter.Length == 0
+            || Path.GetRelativePath(root, path).Contains(filter, StringComparison.OrdinalIgnoreCase));
+        var matches = paths.ToArray();
+        var tree = WorkspaceTreeBuilder.Build(root, matches.Select(path => Path.Combine(root, path)), directories).ToList();
+        var pinned = _workspacePins.Where(pin => filter.Length == 0 || pin.RelativePath.Contains(filter, StringComparison.OrdinalIgnoreCase))
+                                   .Select(pin => new WorkspaceTreeNode(Path.GetFileName(pin.RelativePath)
+                                                                      , pin.RelativePath
+                                                                      , true
+                                                                      , []
+                                                                      , pinned: true
+                                                                      , pinAlias: true))
+                                   .ToArray();
+        if (pinned.Length > 0)
+        {
+            tree.Insert(0, new WorkspaceTreeNode("Pinned"
+                                               , string.Empty
+                                               , false
+                                               , pinned
+                                               , group: true));
+        }
+        InitializeFolderOutlines(tree);
+        if (filter.Length > 0)
         {
             ExpandFilteredTree(tree);
         }
 
+        foreach (var node in EnumerateFolderNodes(tree).Where(node => node.IsFileSystemItem && expanded.Contains(node.RelativePath))) node.IsExpanded = true;
         _folderFiles.ItemsSource = tree;
+        FileFilter.UpdateStatus(matches.Length);
+        RestoreFolderSelection(previous);
+        if (_folderFiles.SelectedItems.Count == 0) RevealActiveFolderDocument();
+        RefreshFileActionRow();
     }
 
     private static void ExpandFilteredTree(IEnumerable<WorkspaceTreeNode> nodes)
     {
         foreach (var node in nodes)
         {
+            if (!node.IsFolder) continue;
             node.IsExpanded = true;
             ExpandFilteredTree(node.Children);
         }

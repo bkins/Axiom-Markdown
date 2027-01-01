@@ -35,6 +35,16 @@ public sealed class MarkdownWorkspaceOperations
                      , string destinationRelative)
     {
         var source = Resolve(root, sourceRelative);
+        var destination = ValidateMove(root, sourceRelative, destinationRelative);
+        if (Directory.Exists(source)) Directory.Move(source, destination);
+        else File.Move(source, destination, false);
+
+        return destination;
+    }
+
+    public string ValidateMove(string root, string sourceRelative, string destinationRelative)
+    {
+        var source = Resolve(root, sourceRelative);
         var destination = Resolve(root, destinationRelative);
         var folder = Directory.Exists(source);
         if (!folder && !File.Exists(source))
@@ -53,18 +63,21 @@ public sealed class MarkdownWorkspaceOperations
         }
 
         RequireNewDestination(destination);
-        if (folder)
-        {
-            ValidateFolderContents(root, source);
-            Directory.Move(source, destination);
-        }
+        if (folder) ValidateFolderContents(root, source);
+        else RequireMarkdown(destination);
+        return destination;
+    }
+
+    public string ValidateRecycle(string root, string relative)
+    {
+        var source = Resolve(root, relative);
+        if (Directory.Exists(source)) ValidateFolderContents(root, source);
         else
         {
-            RequireMarkdown(destination);
-            File.Move(source, destination, false);
+            if (!File.Exists(source)) throw new FileNotFoundException("The selected item no longer exists.", source);
+            RequireMarkdown(source);
         }
-
-        return destination;
+        return source;
     }
 
     public string CreateDocument(string root
@@ -112,10 +125,9 @@ public sealed class MarkdownWorkspaceOperations
             throw new PlatformNotSupportedException("Recycle Bin operations require Windows.");
         }
 
-        var source = Resolve(root, relative);
+        var source = ValidateRecycle(root, relative);
         if (Directory.Exists(source))
         {
-            ValidateFolderContents(root, source);
             FileSystem.DeleteDirectory(source
                                      , UIOption.OnlyErrorDialogs
                                      , RecycleOption.SendToRecycleBin
@@ -144,7 +156,7 @@ public sealed class MarkdownWorkspaceOperations
         }
     }
 
-    private static void RequireMarkdown(string path)
+    internal static void RequireMarkdown(string path)
     {
         if (Path.GetExtension(path).ToLowerInvariant() is not ".md" and not ".markdown")
         {
@@ -158,15 +170,15 @@ public sealed class MarkdownWorkspaceOperations
         return string.Equals(first, second, WorkspacePathBoundary.Comparison);
     }
 
-    private static bool IsVersionControlDirectory(string name)
+    internal static bool IsVersionControlDirectory(string name)
     {
         return name.Equals(".git", StringComparison.OrdinalIgnoreCase) || name.Equals(".hg"
                                                                                     , StringComparison.OrdinalIgnoreCase) || name.Equals(".svn"
                                                                                                                                        , StringComparison.OrdinalIgnoreCase);
     }
 
-    private static void ValidateAncestors(string root
-                                        , string path)
+    internal static void ValidateAncestors(string root
+                                         , string path)
     {
         var current = path;
         while (WorkspacePathBoundary.Contains(root, current, includeRoot: true))

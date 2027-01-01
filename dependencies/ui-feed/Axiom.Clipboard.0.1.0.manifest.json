@@ -1,0 +1,30 @@
+{
+  "package": "Axiom.Clipboard.0.1.0.nupkg",
+  "version": "0.1.0",
+  "informationalVersion": "0.1.0+af1d593",
+  "sourceCommit": "af1d5930d017865d633e429884ccd2d61d616c33",
+  "sha256": "25A1549760C744592A840B485FDD7C501D0BBD0D2B700AE6AC9FD63E802C9CE7",
+  "assemblySha256": "E08F25EBB4A97CB3F0FC81A8BD3FD371977AE8D0F5170F5D378E561F642482B0",
+  "files": [
+    {
+      "path": "src/Axiom.Clipboard/Axiom.Clipboard.csproj",
+      "sha256": "B6DA8DD29891A10866309622DBE03FA95D8D626CC16C4F4B587EEAEBCC9D812B"
+    },
+    {
+      "path": "src/Axiom.Clipboard/ClipboardHtmlConversion.cs",
+      "sha256": "82648CCE8ABC558DBC22E24DCD4EF115BC9ECD4D1C6AC66D4548B3B57BAD43C6"
+    },
+    {
+      "path": "src/Axiom.Clipboard/ClipboardHtmlConverter.cs",
+      "sha256": "4DE81138D21FFF60E99F01AA5A57853518D3323A44AF5103103EC527E4CC8C8D"
+    },
+    {
+      "path": "src/Axiom.Clipboard/ClipboardHtmlFragment.cs",
+      "sha256": "16643B33100617DBCA011FF196A3CAAFE632BE7CC5EE168D2D51B75D574C54AE"
+    },
+    {
+      "path": "src/Axiom.Clipboard/ClipboardLinkFormatter.cs",
+      "sha256": "48BC6668345F66333FFE2E328BDFA3D299D11E51372A671009B338B1AF2954E8"
+    }
+  ]
+}

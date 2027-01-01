@@ -1,3 +1,4 @@
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -21,8 +22,11 @@ public sealed partial class MainWindow
 
         _keyboardContextTarget = null;
         eventArgs.Handled      = true;
-        var menu = ReferenceEquals(target, _folderFiles) ? BuildExplorerContextMenu(_folderFiles.SelectedItem as WorkspaceTreeNode) : ReferenceEquals(target
-                                                                                                                                                    , Current?.Editor) ? BuildEditorContextMenu(Current!.Editor) : null;
+        var menu = target is WorkbenchTabHeader { Tag: EditorTab tab }
+            ? BuildTabContextMenu(tab)
+            : ReferenceEquals(target, _folderFiles)
+                ? BuildExplorerContextMenu(_folderFiles.SelectedItem as WorkspaceTreeNode)
+                : ReferenceEquals(target, Current?.Editor) ? BuildEditorContextMenu(Current!.Editor) : null;
         if (menu is null)
         {
             return;
@@ -40,17 +44,15 @@ public sealed partial class MainWindow
         menu.Open(target);
     }
 
-    private MenuItem ContextAction(string     label
-                                 , Func<Task> action
-                                 , bool       enabled = true)
+    private MenuItem ContextAction(string                                  commandId
+                                 , string                                  label
+                                 , Func<Task>                              action
+                                 , Func<WorkbenchCommandAvailability>       availability)
     {
-        var item = new MenuItem
-                   {
-                       Header    = label
-                     , IsEnabled = enabled
-                   };
-        item.Click += async (_, _) => await RunAsync(action);
-        return item;
+        var source = new WorkbenchCommandSource(id => id == commandId
+            ? new WorkbenchCommand(commandId, label, () => RunAsync(action), availability)
+            : null);
+        return new WorkbenchCommandPresenter(source).CreateMenuItem(commandId)!;
     }
 
     private void WireEditorContextMenu(EditorTab tab)
@@ -58,74 +60,44 @@ public sealed partial class MainWindow
         tab.Editor.ContextRequested += (_, eventArgs) =>
         {
             var editor = tab.Editor;
-            if (eventArgs.TryGetPosition(editor.TextArea.TextView, out var point) && editor.TextArea.TextView.GetPosition(point + editor.TextArea.TextView.ScrollOffset) is { } position)
-            {
-                var offset = editor.Document.GetOffset(position.Line, position.Column);
-                if (offset < editor.SelectionStart || offset > editor.SelectionStart + editor.SelectionLength)
-                {
-                    editor.Select(offset, 0);
-                }
-            }
+            WorkbenchEditorContextSession.ApplyPointerTarget(editor, eventArgs.TryGetPosition(editor.TextArea.TextView, out var point) ? point : null);
 
-            _tabs.SelectedItem = tab.Item;
-            BuildEditorContextMenu(editor).Open(editor);
+            _tabs.SelectedItem = tab;
+            _keyboardContextMenu?.Close();
+            var menu = BuildEditorContextMenu(editor);
+            _keyboardContextMenu = menu;
+            menu.Closed += (_, _) =>
+            {
+                if (ReferenceEquals(_keyboardContextMenu, menu)) _keyboardContextMenu = null;
+            };
+            menu.Open(editor);
             eventArgs.Handled = true;
         };
     }
 
     private ContextMenu BuildEditorContextMenu(TextEditor editor)
     {
-        var menu = new ContextMenu();
-        void Add(string label
-               , Action action
-               , bool   enabled = true)
-        {
-            menu.Items.Add(ContextAction(label
-                                       , () =>
-            {
-                action();
-                editor.Focus();
-                return Task.CompletedTask;
-            }
-                                       , enabled));
-        }
-
-        Add("Undo", () => editor.Undo(), editor.Document.UndoStack.CanUndo);
-        Add("Redo", () => editor.Redo(), editor.Document.UndoStack.CanRedo);
-        menu.Items.Add(new Separator());
-        Add("Cut", editor.Cut, editor.SelectionLength > 0);
-        Add("Copy", editor.Copy, editor.SelectionLength > 0);
-        Add("Paste", editor.Paste);
-        Add("Select all", editor.SelectAll);
-        menu.Items.Add(new Separator());
-        menu.Items.Add(ContextAction("Find and replace…", FindAsync));
-        var formatting = new MenuItem { Header = "Format" };
-        foreach (var entry in new[]
-        {
-            ("Bold", MarkdownEditKind.Bold)
-          , ("Italic", MarkdownEditKind.Italic)
-          , ("Heading 1", MarkdownEditKind.Heading1)
-          , ("Heading 2", MarkdownEditKind.Heading2)
-          , ("Bulleted list", MarkdownEditKind.UnorderedList)
-          , ("Numbered list", MarkdownEditKind.OrderedList)
-          , ("Task list", MarkdownEditKind.TaskList)
-          , ("Link", MarkdownEditKind.Link)
-          , ("Code block", MarkdownEditKind.FencedCode)
-          , ("Table", MarkdownEditKind.Table)
-        }
-
-        )
-        {
-            formatting.Items.Add(ContextAction(entry.Item1
-                                             , () =>
-            {
-                Format(entry.Item2);
-                return Task.CompletedTask;
-            }));
-        }
-
-        menu.Items.Add(formatting);
+        var tab = Documents.FirstOrDefault(candidate => ReferenceEquals(candidate.Editor, editor));
+        var session = new WorkbenchEditorContextSession(editor, () => tab is not null && ReferenceEquals(Current, tab)
+            && _items.Contains(tab) && !_closing, () => !_busy);
+        var menu = WorkbenchEditorContextMenu.Create(_sharedCommands, session);
+        ApplyImmediateMarkdownContextLabels(menu);
+        if (tab is not null) AddSpellingMenu(menu, tab);
         return menu;
+    }
+
+    private static void ApplyImmediateMarkdownContextLabels(ContextMenu menu)
+    {
+        var insertGroup = menu.Items.OfType<MenuItem>().FirstOrDefault(group => Equals(group.Header, "Insert"));
+        var pasteImage = insertGroup?.Items.OfType<MenuItem>()
+            .FirstOrDefault(item => WorkbenchCommandPresenter.GetCommandId(item) == "editor.pasteImage");
+        if (pasteImage is null)
+        {
+            return;
+        }
+
+        pasteImage.Header = "Paste image";
+        AutomationProperties.SetName(pasteImage, "Paste image");
     }
 
     private static TreeViewItem? ExplorerItem(object? source)
@@ -138,10 +110,9 @@ public sealed partial class MainWindow
     {
         var item = ExplorerItem(eventArgs.Source);
         var node = item?.DataContext as WorkspaceTreeNode;
-        if (node is not null)
-        {
-            _folderFiles.SelectedItem = node;
-        }
+        if (node?.IsPlaceholder == true || node?.IsGroup == true) return;
+        node = FolderFileActionTarget(node);
+        SelectFolderContextTarget(node);
 
         BuildExplorerContextMenu(node).Open(item ?? (Control)_folderFiles);
         eventArgs.Handled = true;
@@ -149,51 +120,60 @@ public sealed partial class MainWindow
 
     private ContextMenu BuildExplorerContextMenu(WorkspaceTreeNode? node)
     {
-        var menu = new ContextMenu();
-        void Add(string     title
-               , Func<Task> action)
+        if (node?.IsPlaceholder == true || node?.IsGroup == true) return new ContextMenu();
+        node = FolderFileActionTarget(node);
+        var selected = SelectedFolderItems();
+        var useSelection = node is not null && _folderFiles.SelectedItems.Contains(node);
+        if (useSelection && selected.Length == 1) node = selected[0];
+        var commands = useSelection && selected.Length > 1 ? BuildBatchExplorerCommands(selected) : BuildExplorerCommands(node);
+        return BuildFileActionContextMenu(commands);
+    }
+
+    private ContextMenu BuildDocumentFileContextMenu(EditorTab tab)
+    {
+        return BuildFileActionContextMenu(BuildDocumentFileCommands(tab));
+    }
+
+    private IReadOnlyList<WorkbenchCommand> BuildDocumentFileCommands(EditorTab tab)
+    {
+        var folder = _folder;
+        var path   = tab.Session.Path;
+        if (folder is null || path is null || !WorkspacePathBoundary.Contains(folder, path))
         {
-            menu.Items.Add(ContextAction(title, action, _folder is not null));
+            return [];
         }
 
-        if (node is { IsDocument: true })
+        var node = new WorkspaceTreeNode(Path.GetFileName(path), Path.GetRelativePath(folder, path), true, []);
+        return BuildExplorerCommands(node).Select(command => command with
         {
-            Add("Open", () => OpenExplorerNodeAsync(node));
-        }
-
-        Add("New file…", () => CreateExplorerItemAsync(node, false));
-        Add("New folder…", () => CreateExplorerItemAsync(node, true));
-        if (node is not null)
-        {
-            menu.Items.Add(new Separator());
-            Add("Rename…", () => RenameExplorerItemAsync(node));
-            Add("Move…", () => ChooseExplorerMoveAsync(node));
-            if (node.IsDocument)
+            Availability = () =>
             {
-                Add("Duplicate…", () => DuplicateExplorerDocumentAsync(node));
-            }
-
-            Add("Recycle…", () => RecycleExplorerItemAsync(node));
-            menu.Items.Add(new Separator());
-            Add("Copy path"
-              , async () =>
-            {
-                if (Clipboard is { } clipboard)
+                var available = command.Availability();
+                if (!available.Enabled) return available;
+                if (!_items.Contains(tab) || !SamePath(tab.Session.Path, path) || !SamePath(_folder, folder))
                 {
-                    await clipboard.SetTextAsync(Path.Combine(_folder!, node.RelativePath));
+                    return new(false, "The document or workspace changed. Open the menu again.");
                 }
-            });
-            Add("Show in File Explorer", () => RevealExplorerItemAsync(node));
-        }
-
-        Add("Refresh"
-          , async () =>
-        {
-            if (_folder is { } root)
-            {
-                await SetFolderAsync(root);
+                if (command.Id.StartsWith("workspace.manage.", StringComparison.Ordinal)
+                    && (tab.Session.IsDirty || tab.Session.Conflict is not null))
+                {
+                    return new(false, "Save the target document and resolve its conflict before changing its file.");
+                }
+                return available;
             }
-        });
+        }).ToArray();
+    }
+
+    private static ContextMenu BuildFileActionContextMenu(IReadOnlyList<WorkbenchCommand> commands)
+    {
+        var menu = new ContextMenu();
+        var source = new WorkbenchCommandSource(id => commands.FirstOrDefault(command => command.Id == id));
+        var presenter = new WorkbenchCommandPresenter(source);
+        foreach (var command in commands)
+        {
+            if (command.Id is "workspace.manage.rename" or "workspace.copyPath") menu.Items.Add(new Separator());
+            menu.Items.Add(presenter.CreateMenuItem(command.Id)!);
+        }
         return menu;
     }
 }

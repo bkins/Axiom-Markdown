@@ -44,7 +44,9 @@ public sealed class DocumentService(IDocumentFileStore     files
                                 , CancellationToken cancellationToken = default)
     {
         var snapshot = session.Text;
-        var file = await files.WriteAsync(path, snapshot, cancellationToken);
+        var file = files is IDocumentSaveAsFileStore saveAsFiles
+            ? await saveAsFiles.WriteAsAsync(session.Path, path, snapshot, cancellationToken)
+            : await files.WriteAsync(path, snapshot, cancellationToken);
         var latest = session.Text;
         session.UpdateText(file.Text);
         session.MarkSaved(file.Path, file.LastWriteUtc);

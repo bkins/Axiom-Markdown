@@ -19,6 +19,9 @@ namespace Axiom.App;
 
 public sealed partial class MainWindow
 {
+    private Microsoft.Web.WebView2.Core.CoreWebView2? _previewBrowser;
+    private ContextMenu? _previewContextMenu;
+
     private void RenderPreview()
     {
         if (!_ready || Current is not { } tab)
@@ -28,15 +31,21 @@ public sealed partial class MainWindow
 
         try
         {
+            _previewLocationToken = null;
+            _previewScrollSynchronization?.Reset();
             tab.Token     = Guid.NewGuid().ToString("N");
-            tab.Structure = new MarkdownStructureService().Parse(tab.Session.Text);
+            tab.Structure = GetLiveStructure(tab);
             RefreshOutline();
+            RefreshCurrentFolderOutline(tab);
             tab.Report               = _renderer.RenderWithReport(tab.Session.Text
                                                                 , tab.Session.Path
                                                                 , _appearance
                                                                 , _folder
                                                                 , tab.Token
-                                                                , FeatureAccess.Evaluate(OptionalFeature.RemoteContent).Allowed ? tab.RemoteImages : null);
+                                                                , FeatureAccess.Evaluate(OptionalFeature.RemoteContent).Allowed ? tab.RemoteImages : null
+                                                                , showLineNumbers: _preferences.ShowPreviewLineNumbers
+                                                                , showNavigation: _preferences.ShowPreviewNavigation
+                                                                , preserveLineBreaks: _preferences.PreserveLineBreaks);
             _notice.Text             = tab.Report.Changes.Count > 0 ? $"Preview sanitized: {tab.Report.Changes.Count} type(s) of content removed or changed. Markdown source is unchanged." : "";
             _noticeDetails.IsVisible = tab.Report.Changes.Count > 0;
             var blocked = tab.Report.RemoteImages.Count(url => !tab.RemoteImages.ContainsKey(url) || !FeatureAccess.Evaluate(OptionalFeature.RemoteContent).Allowed);
@@ -49,6 +58,7 @@ public sealed partial class MainWindow
             _revokeRemote.IsVisible = tab.RemoteImages.Count > 0;
             _noticeBar.IsVisible    = !string.IsNullOrWhiteSpace(_notice.Text) || _loadRemote.IsVisible || _revokeRemote.IsVisible;
             _html.Load(_preview, tab.Report.Html);
+            RefreshFeatureMenus();
         }
         catch (Exception error)
         {
@@ -59,7 +69,34 @@ public sealed partial class MainWindow
 
     private void HardenPreview()
     {
-        PreviewBrowserPolicy.Attach(_preview, _html);
+        PreviewBrowserPolicy.Attach(_preview, _html, hostContextMenu: true);
+        if (OperatingSystem.IsWindows() && _preview.TryGetPlatformHandle() is IWindowsWebView2PlatformHandle handle)
+        {
+            _previewBrowser = Microsoft.Web.WebView2.Core.CoreWebView2.CreateFromComICoreWebView2(handle.CoreWebView2);
+            _previewBrowser.ContextMenuRequested += OnPreviewContextMenuRequested;
+        }
+    }
+
+    private void OnPreviewContextMenuRequested(object? sender
+                                             , Microsoft.Web.WebView2.Core.CoreWebView2ContextMenuRequestedEventArgs eventArgs)
+    {
+        eventArgs.Handled = true;
+        var tab = Current;
+        if (tab is null) return;
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (_closing || !ReferenceEquals(Current, tab) || !_items.Contains(tab)) return;
+            var menu = BuildDocumentFileContextMenu(tab);
+            if (menu.Items.Count == 0) return;
+            _previewContextMenu?.Close();
+            _previewContextMenu = menu;
+            menu.Closed += (_, _) =>
+            {
+                if (ReferenceEquals(_previewContextMenu, menu)) _previewContextMenu = null;
+            };
+            menu.Open(_preview);
+        });
     }
 
     private async Task ObserveDiagramChangesAsync(EditorTab tab
@@ -170,6 +207,11 @@ public sealed partial class MainWindow
                 return;
             }
 
+            if (HandlePreviewViewRequest(uri))
+            {
+                eventArgs3.Cancel = true;
+                return;
+            }
             if (uri.Scheme == "axiom-destination" || uri.Scheme == "axiom-link" || uri.Scheme == "axiom-source" || uri.Scheme == "axiom-task" || uri.Scheme is "http" or "https" or "mailto" || uri.Fragment.Length > 0)
             {
                 eventArgs3.Cancel = true;
@@ -193,8 +235,10 @@ public sealed partial class MainWindow
             try
             {
                 var token = tab.Token;
+                await ConfirmPreviewLocationAsync(tab, token);
+                await _preview.InvokeScript(WorkbenchPreviewViewKeys.Install);
                 await _preview.InvokeScript(MermaidPreviewRenderer.BuildScript(token
-                                                                             , _appearance == AppearancePreference.Dark));
+                                                                             , ActualThemeVariant == ThemeVariant.Dark));
                 await ObserveDiagramChangesAsync(tab, token);
             }
             catch (Exception error)

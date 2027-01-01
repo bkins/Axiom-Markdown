@@ -1,30 +1,34 @@
-# Axiom Markdown 0.2.1 review
+# Axiom Markdown 0.3.4 review
 
-Status: **0.2.1+9432d162414b** is ready for ENH-274's four interaction fixes. Exact post-package evidence is recorded in [the delivery record](DELIVERY.md). ENH-270 retains human/security acceptance; previous candidates remain retained.
+Status: separate local unsigned Explorer image-file clipboard follow-up to ENH-329. The exact candidate identity is in its generated package manifest and root review packet. Ben accepted exact 0.3.3+86a5fd7a1186 for UAT; its package remains unchanged. Retained 0.3.2, [0.3.1](REVIEW-0.3.1.md), 0.3.0 and 0.2.1 candidates keep separate histories. This checklist does not imply 0.3.4 candidate acceptance, Security approval, release or organizational distribution.
 
-## Automation can test
+## Automation evidence
 
-- [x] Exact-commit Release build and automated tests; no excluded-feature source/dependency contamination.
-- [x] Packaged native WebView2 (38 checks, including menus, moves, caption centering and keyboard-popup lifecycle): retained Markdown/HTML/Mermaid, visible sanitation details, blocked remote images, no document scripts/event handlers and unchanged source bytes.
-- [x] Recovery persistence, explicit Save, save-in-flight typing, external conflicts and selected Git operations.
-- [x] Import warning/source protection and HTML/DOCX/TXT/EPUB/ODT export; native PDF smoke check.
-- [x] Each feature rejects direct service calls when disabled; policy precedence and malformed settings fail closed.
-- [x] Portable/installer payload hashes, isolated product/state/feed, dependency inventory/SBOM and NuGet advisory report.
-- [x] Independently observed native keyboard editing and Ctrl+S saved-file verification.
+- [x] The prior 0.3.0 baseline records source evidence for all 98 reviewed Full/Markdown assignments, plus the Markdown-only walkthrough and diagnostics. Its delivery record remains in the frozen 0.3.0 candidate.
+- [x] Markdown Release solution passed 442/442 and the coding standards audit checked 574 maintained C# files with zero findings; Axiom.Ui 0.52.0 remains unchanged.
+- [x] Source editor-context probe passed 37/37 with independent saved-file hash verification, including Ctrl+V file-image routing, bitmap paste, safe draft insertion, original-file retention and explicit Save asset behavior. Packaged verification is recorded separately in the candidate packet. The prior 0.3.3 UI 15/15 and file-actions 19/19 checks remain in its retained packet.
+- [ ] Exact 0.3.4 package manifest, native probe output and SHA-256 verification are recorded in [the delivery record](DELIVERY-0.3.4.md) and candidate packet after packaging.
 
-- [x] Source audit passes across 198 maintained C# files; responsibility/design review recorded separately in As-Built. Source trailing whitespace check passes.
+Automated checks do not replace the human review below. The 0.2.1 crash occurred in the old item-template lambda while Avalonia recycled a virtualized row; “Other item” was the selected heading, not evidence that the document text was malformed.
 
-## Human needs to test
+## Human review
 
-- [ ] Verify the hamburger groups, mouse/keyboard context menus, selection preservation, file and folder drag moves, move/cancel/dirty-document safeguards, empty-folder destinations and centered caption buttons. Confirm Move/Recycle dialogs before applying them; try Recycle/restore only on a disposable item. Relative references are not rewritten.
+Ben accepted the 0.3.3 candidate UAT. For 0.3.4, focus on the Explorer image-file paste regression below; the [AXIOM-IN-064 UI checklist](REVIEW-UI-FOLLOW-UP.md) remains available for cumulative checks. The broad screenshot probe has a baseline failure separately tracked as ENH-345.
 
-- [ ] Compare the compact command/title bar, tabs, navigator and outline with original Axiom. Try quiet/rounded menus, both title-bar modes, light/dark/system themes, pane resizing, heading selection and reading mode; report visual differences that matter.
-- [ ] Launch the exact portable candidate with its isolated launcher; review font/theme, layout, tabs, view modes, keyboard access, screen reader and relevant DPI settings.
-- [ ] Open representative work Markdown. Confirm preview sanitation notices/details, remote-content warning and blocked/default choice, deliberate external-link navigation, local images and Mermaid. Source must remain unchanged until you edit/save.
-- [ ] Import representative HTML/DOCX, inspect warnings and conversion quality, save images and reopen; try the export formats you need, especially PDF pagination and raw-HTML simplification.
-- [ ] Review Git history/stage/commit and the terminal in a disposable repository; confirm organization policy expectations and the terminal's general command-execution boundary.
-- [ ] Have Security review the public source, architecture, removed/retained features, dependencies/notices, local plaintext drafts/cache, network/process behavior and fixed HKLM deployment controls. Record any required feature denials or physical exclusions.
-- [ ] Before team distribution, complete the organization's installer/signing/update-feed review and real installed-update checks. Record exact approved commit/package hashes and any restrictions.
+- [ ] Launch the exact `payload/Start-Axiom-Markdown.cmd` candidate and confirm it uses a separate review state. Compare the compact title/command bar, tabs, navigator, outline and status layout with original Axiom.
+- [ ] Open View and inspect the six submenus: Layout and focus, Navigation, Panels, Reading and preview, Editor, and Appearance and controls. Confirm the commands are easy to find and backed controls remain available as expected.
+- [ ] Select “Other item” and other outline headings repeatedly while scrolling and changing documents. Confirm no crash and that caret/focus moves to the selected heading. Try document structure browsing, links and task/code nodes.
+- [ ] Try hamburger/menu mouse and keyboard access, editor/file/folder context menus, shortcuts, command palette, tab navigation, search, split/focused/reading views, pane resizing, themes and toolbar customization.
+- [ ] Single-click and double-click a Markdown filename in Workspace Files. Confirm both open the document without changing outline expansion; use the disclosure arrow to expand/collapse.
+- [ ] Edit and explicitly Save a disposable document; check caret, selection and Undo, then press Ctrl+S again. Confirm the tab keeps the original filename and the second save does not open Save As. Exercise recovery and an external-change conflict without overwriting another version.
+- [ ] Review offline Help and the Guided walkthrough. Open Diagnostics and local data and confirm it shows only app/runtime/path/file metadata, not document, log, credential or database contents.
+- [ ] Open representative Markdown and inspect preview sanitation notices, remote-image defaults, external-link confirmation, local images/Mermaid, imports and exports. Confirm source is unchanged until explicit editing/saving.
+- [ ] In a disposable workspace, review file/folder selection, move/cancel/dirty-document safeguards, empty-folder destinations, batch actions, Copy/Paste and Recycle behavior. Relative links are not rewritten.
+- [ ] Confirm immediate actions such as Paste clipboard image, Paste image and Search folder contents have no dialog ellipsis; controls that open a picker or window retain one.
+- [ ] In a disposable repository, review Git and terminal controls and the effective organization policy. Terminal policy is an application gate, not an OS sandbox.
+- [ ] Review keyboard order, screen-reader names, contrast, themes and relevant 100/150/200% DPI settings on the exact candidate.
+- [ ] In a disposable workspace, copy one supported local PNG, JPEG, GIF or BMP in Windows File Explorer and press Ctrl+V with the Markdown editor focused. Confirm its image enters the recoverable draft, Undo removes it, explicit Save creates one owned companion asset and a relative Markdown reference, and the original image file stays unchanged. Repeat a screenshot/bitmap and ordinary text paste to confirm their previously reported behavior still works. Report the exact file type and outcome under ENH-329.
+- [ ] Have Security review the source, architecture, retained/excluded features, dependencies/notices, local plaintext drafts/cache, network/process behavior and fixed machine-policy controls. Record any required restrictions.
+- [ ] Before team distribution, complete the organization's installer/signing/update-feed review and real installed-update checks. Record approved source/package hashes and restrictions.
 
-Do not mark these checks accepted from silence, packaging, source publication or automated evidence. Full Axiom's prior candidates, stable opener, held CP work and deferred PDF/OCR remain separate.
-
+Full Axiom's workspace knowledge catalog, Full-style state maintenance and registration remain edition-specific and are not added to Markdown. Do not infer acceptance from the test results, local candidate, source availability or silence. Full Axiom's prior candidates and CP/PDF/OCR holds remain separate.

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <InformationalVersion>0.1.0+development</InformationalVersion>
+    <PackageId>Axiom.Spelling</PackageId>
+    <Description>Shared offline English spelling for Axiom editions.</Description>
+    <RepositoryUrl>https://github.com/bkins/Axiom-Markdown</RepositoryUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WeCantSpell.Hunspell" Version="7.0.1" />
+    <EmbeddedResource Include="Assets/Spellcheck/en.*" />
+    <Content Include="Assets/Spellcheck/*LICENSE.txt" Pack="true" PackagePath="contentFiles/any/any/ThirdPartyNotices/" PackageCopyToOutput="true" />
+    <None Include="Assets/Spellcheck/package-lock.json" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+</Project>

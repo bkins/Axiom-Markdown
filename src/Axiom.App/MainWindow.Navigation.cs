@@ -34,7 +34,18 @@ public sealed partial class MainWindow
             {
                 await RunAsync(async () =>
                 {
-                    if (path is not null)
+                    if (WorkspaceActivation.IsWorkspace(path))
+                    {
+                        if (WorkspaceActivation.TryGetFolder(path, out var folder))
+                        {
+                            await SetFolderAsync(folder);
+                        }
+                        else
+                        {
+                            _status.Text = "The requested local workspace is unavailable.";
+                        }
+                    }
+                    else if (path is not null)
                     {
                         await OpenAsync(path);
                     }
@@ -63,6 +74,17 @@ public sealed partial class MainWindow
 
         if (uri.Scheme.StartsWith("axiom-", StringComparison.Ordinal))
         {
+            if (uri.Scheme == "axiom-task")
+            {
+                if (!_closing && !tab.Editor.IsReadOnly
+                    && WorkbenchPreviewTaskRequest.TryParse(uri, tab.Token, out var offset, out var wasChecked)
+                    && PreviewTaskToggle.TryToggle(structure, tab.Session.Text, offset, wasChecked, out var replacement))
+                {
+                    tab.Token = Guid.NewGuid().ToString("N");
+                    tab.Editor.Document.Replace(offset, 1, replacement.ToString());
+                }
+                return;
+            }
             var parts = uri.AbsolutePath.Trim('/').Split('/');
             if (parts.Length < 2 || parts[0] != tab.Token || structure.SourceText != tab.Session.Text)
             {
@@ -93,16 +115,6 @@ public sealed partial class MainWindow
                 return;
             }
 
-            if (uri.Scheme == "axiom-task" && parts.Length == 3 && PreviewTaskToggle.TryToggle(structure
-                                                                                             , tab.Session.Text
-                                                                                             , number
-                                                                                             , parts[2] == "1"
-                                                                                             , out var replacement))
-            {
-                tab.Editor.Document.Replace(number, 1, replacement.ToString());
-                return;
-            }
-
             if (uri.Scheme != "axiom-link" || number < 0 || number >= structure.Links.Count)
             {
                 return;
@@ -126,13 +138,30 @@ public sealed partial class MainWindow
     {
         if (destination.StartsWith('#'))
         {
-            await _preview.InvokeScript("document.getElementById(" + System.Text.Json.JsonSerializer.Serialize(Uri.UnescapeDataString(destination[1..])) + ")?.scrollIntoView()");
+            var previous = await CaptureNavigationLocationAsync(tab);
+            if (!ReferenceEquals(Current, tab) || !PreviewAtCaretAvailability().Enabled) return;
+            var token = tab.Token;
+            var encodedToken = System.Text.Json.JsonSerializer.Serialize(token);
+            var fragment = System.Text.Json.JsonSerializer.Serialize(Uri.UnescapeDataString(destination[1..]));
+            var result = await _preview.InvokeScript($"(() => {{ if (document.documentElement.dataset.linkToken !== {encodedToken}) return false; const heading = document.getElementById({fragment}); if (!heading) return false; heading.scrollIntoView(); return true; }})()");
+            if (ReferenceEquals(Current, tab) && tab.Token == token && result?.Trim().Trim('"') == "true")
+            {
+                _locationHistory.RecordDeparture(previous);
+                RefreshFeatureMenus();
+            }
             return;
         }
 
         if (destination.StartsWith("axiom-wiki:"))
         {
-            destination = Uri.UnescapeDataString(destination[11..]);
+            await FollowLocalDocumentLinkAsync(destination, tab, wiki: true);
+            return;
+        }
+
+        if (WindowsPathLink.IsExplicit(destination))
+        {
+            await WindowsPathLink.OpenAsync(this, destination);
+            return;
         }
 
         if (Uri.TryCreate(destination, UriKind.Absolute, out var external))
@@ -159,18 +188,6 @@ public sealed partial class MainWindow
             throw new IOException("Network-share links are blocked.");
         }
 
-        var baseFolder = tab.Session.Path is { } path ? Path.GetDirectoryName(path) : _folder;
-        if (baseFolder is null)
-        {
-            throw new IOException("Save the document or open a folder before following relative links.");
-        }
-
-        var target = Path.GetFullPath(Path.Combine(baseFolder, Uri.UnescapeDataString(destination.Split('#')[0])));
-        if (Path.GetExtension(target).Length == 0)
-        {
-            target += ".md";
-        }
-
-        await OpenAsync(target);
+        await FollowLocalDocumentLinkAsync(destination, tab, wiki: false);
     }
 }

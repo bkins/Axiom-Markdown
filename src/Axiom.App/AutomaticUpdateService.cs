@@ -34,6 +34,7 @@ internal sealed class AutomaticUpdateService(Func<AutomaticUpdatePreferences, IA
             }
 
             var version = await client.DownloadLatestAsync(cancellationToken, progress);
+            cancellationToken.ThrowIfCancellationRequested();
             if (version is null)
             {
                 return $"No newer update is available on {preferences.Channel}.";
